@@ -1,29 +1,71 @@
-// admissions.go - manages class seat vacancies and online admission applications
-// submitted from admission-form.html.
-// Seat counts are stored in data/seats.json and applications in data/admissions.json.
+/*
+ * admissions.go
+ * Class seat capacities, online admission applications, school statistics,
+ * About page leadership messages, and SMTP guardian notifications
+ *
+ * Seat counts are stored in data/seats.json and applications in data/admissions.json
+ */
 package main
 
 import (
 	"encoding/json"
+	"log"
+	"net/smtp"
 	"os"
 	"path/filepath"
+	"strings"
+	"time"
 )
 
-// SeatConfig holds the available seats for each class and Class 9 group.
+// ----------------------------------------------------------------
+// Data models for seats, leadership quotes, stats, and results
+// ----------------------------------------------------------------
+
+/*
+ * SeatConfig stores available seats per class and Class 9 group
+ */
 type SeatConfig struct {
 	Classes map[string]int `json:"classes"`
 	Groups  map[string]int `json:"groups"`
 }
 
-// SchoolStats holds the "School at a glance" numbers shown on home.html.
-type SchoolStats struct {
-	TotalStudents int `json:"totalStudents"`
-	TotalTeachers int `json:"totalTeachers"`
-	TotalStaff    int `json:"totalStaff"`
-	Established   int `json:"established"`
+/*
+ * LeadershipQuote represents an additional leadership quote card on about.html
+ */
+type LeadershipQuote struct {
+	ID      string `json:"id"`
+	Badge   string `json:"badge"`
+	Name    string `json:"name"`
+	Role    string `json:"role"`
+	Message string `json:"message"`
+	Image   string `json:"image"`
 }
 
-// ResultPDFRecord is an official class result sheet PDF published by the school office.
+/*
+ * SchoolStats holds home page counters, routine/calendar PDFs,
+ * and About page leadership portraits and quotes
+ */
+type SchoolStats struct {
+	TotalStudents         int               `json:"totalStudents"`
+	TotalTeachers         int               `json:"totalTeachers"`
+	TotalStaff            int               `json:"totalStaff"`
+	Established           int               `json:"established"`
+	RoutinePDFs           map[string]string `json:"routinePdfs,omitempty"`
+	CalendarPDF           string            `json:"calendarPdf,omitempty"`
+	ChairpersonName       string            `json:"chairpersonName,omitempty"`
+	ChairpersonRole       string            `json:"chairpersonRole,omitempty"`
+	ChairpersonMessage    string            `json:"chairpersonMessage,omitempty"`
+	ChairpersonImage      string            `json:"chairpersonImage,omitempty"`
+	HeadTeacherName       string            `json:"headTeacherName,omitempty"`
+	HeadTeacherRole       string            `json:"headTeacherRole,omitempty"`
+	HeadTeacherMessage    string            `json:"headTeacherMessage,omitempty"`
+	HeadTeacherImage      string            `json:"headTeacherImage,omitempty"`
+	ExtraLeadershipQuotes []LeadershipQuote `json:"extraLeadershipQuotes,omitempty"`
+}
+
+/*
+ * ResultPDFRecord represents an official result sheet PDF published by the office
+ */
 type ResultPDFRecord struct {
 	ID          string `json:"id"`
 	Exam        string `json:"exam"`
@@ -33,34 +75,270 @@ type ResultPDFRecord struct {
 	PublishedAt string `json:"publishedAt"`
 }
 
-func defaultStats() SchoolStats {
-	return SchoolStats{TotalStudents: 1850, TotalTeachers: 85, TotalStaff: 42, Established: 1948}
+// ----------------------------------------------------------------
+// Default stats, leadership messages, and achievements
+// ----------------------------------------------------------------
+
+const (
+	defaultChairpersonMsg = "Education is part of life itself. Alongside academic learning, the school aims to support students’ personal development, creativity and confidence, helping them discover their abilities.\n\nA supportive learning environment brings together study, sports, cultural activities and co-curricular opportunities. The message emphasises developing students’ physical and mental abilities through participation and care."
+	defaultHeadTeacherMsg = "Science and information technology have an important place in education. The school’s website is intended to connect students, teachers, guardians and former students with information about learning, examinations, results and school activities.\n\nThe message calls for cooperation from teachers, students, guardians and the wider community to help learners become knowledgeable, responsible citizens and contribute to the country’s development."
+)
+
+/*
+ * ensureLeadershipDefaults fills any missing UNO or Head Teacher fields
+ */
+func ensureLeadershipDefaults(st *SchoolStats) {
+
+	if st.ChairpersonName == "" {
+		st.ChairpersonName = "Ferdous Ara"
+	}
+
+	if st.ChairpersonRole == "" {
+		st.ChairpersonRole = "Chairperson · Upazila Nirbahi Officer, Bancharampur"
+	}
+
+	if st.ChairpersonMessage == "" {
+		st.ChairpersonMessage = defaultChairpersonMsg
+	}
+
+	if st.ChairpersonImage == "" {
+		st.ChairpersonImage = "images/teachers/sample-chairperson.png"
+	}
+
+	if st.HeadTeacherName == "" {
+		st.HeadTeacherName = "Mohammad Atikur Rahman"
+	}
+
+	if st.HeadTeacherRole == "" {
+		st.HeadTeacherRole = "Head Teacher"
+	}
+
+	if st.HeadTeacherMessage == "" {
+		st.HeadTeacherMessage = defaultHeadTeacherMsg
+	}
+
+	if st.HeadTeacherImage == "" {
+		st.HeadTeacherImage = "images/teachers/sample-teacher-1.png"
+	}
 }
 
-// One online admission application submitted from admission-form.html.
-type AdmissionApplication struct {
-	ID             string `json:"id"`
-	StudentName    string `json:"student"`
-	StudentBangla  string `json:"studentBangla"`
-	Class          string `json:"class"`
-	Group          string `json:"group"`
-	DOB            string `json:"dob"`
-	Gender         string `json:"gender"`
-	GuardianName   string `json:"guardian"`
-	GuardianPhone  string `json:"phone"`
-	GuardianEmail  string `json:"email"`
-	Address        string `json:"address"`
-	PreviousSchool string `json:"previousSchool"`
-	Status         string `json:"status"`
-	SubmittedAt    string `json:"submittedAt"`
+func defaultStats() SchoolStats {
+
+	st := SchoolStats{
+		TotalStudents: 1850,
+		TotalTeachers: 85,
+		TotalStaff:    42,
+		Established:   1948,
+	}
+
+	ensureLeadershipDefaults(&st)
+
+	return st
 }
+
+func defaultAchievements() []AchievementRecord {
+
+	return []AchievementRecord{
+		{
+			ID:          "ach-default-1",
+			Title:       "Top in the upazila — SSC 2026",
+			Category:    "SSC · 2026",
+			Description: "Our school again led the upazila in SSC 2026, with a 97.89% pass rate and 14 students achieving GPA 5 (A+).",
+			ImagePath:   "images/21.jpg",
+		},
+		{
+			ID:          "ach-default-2",
+			Title:       "District-level swimming achievement",
+			Category:    "Swimming · 2026",
+			Description: "Congratulations to Manju, second runner-up in district-level freestyle, breaststroke and backstroke events at the 2026 Summer Sports Competition.",
+			ImagePath:   "images/4.jpg",
+		},
+		{
+			ID:          "ach-default-3",
+			Title:       "Book Reading Programme · 2026",
+			Category:    "Academics · 2026",
+			Description: "Upazila-level results of the 2026 Book Reading Programme. Congratulations to our four award winners: Md. Akib Ahmed (1st, Group B), Sujoy Saha Mugdha (2nd, Group A), Abdullah Al Alvi (3rd, Group A), and Tasnim Haque Marzia (4th, Group A).",
+			ImagePath:   "images/24.jpg",
+		},
+		{
+			ID:          "ach-default-4",
+			Title:       "District chess runner-up · 2026",
+			Category:    "Sports · 2026",
+			Description: "Jubayer earned runner-up at district level in the Class 9–10 chess group of the 2026 Summer Sports Competition.",
+			ImagePath:   "images/23.jpg",
+		},
+		{
+			ID:          "ach-default-5",
+			Title:       "First place in science & innovation",
+			Category:    "Innovation · 2026",
+			Description: "Our school won first place in the “Startup, Science Project and Innovation Idea Showcasing” programme organised by the Secondary and Higher Education Division, Bancharampur, Brahmanbaria.",
+			ImagePath:   "images/22.jpg",
+		},
+	}
+}
+
+// ----------------------------------------------------------------
+// Online admission application model & SMTP guardian notifications
+// ----------------------------------------------------------------
+
+/*
+ * AdmissionApplication holds one online application submitted from admission-form.html
+ */
+type AdmissionApplication struct {
+	ID                  string `json:"id"`
+	StudentName         string `json:"student"`
+	StudentBangla       string `json:"studentBangla"`
+	Class               string `json:"class"`
+	Group               string `json:"group"`
+	DOB                 string `json:"dob"`
+	BirthRegistration   string `json:"birthRegistration"`
+	Gender              string `json:"gender"`
+	FatherName          string `json:"father"`
+	MotherName          string `json:"mother"`
+	GuardianName        string `json:"guardian"`
+	Relationship        string `json:"relationship"`
+	GuardianPhone       string `json:"phone"`
+	GuardianEmail       string `json:"email"`
+	GuardianNID         string `json:"guardianNid"`
+	Address             string `json:"address"`
+	PermanentAddress    string `json:"permanentAddress"`
+	District            string `json:"district"`
+	Upazila             string `json:"upazila"`
+	PreviousSchool      string `json:"previousSchool"`
+	PreviousResult      string `json:"previousResult"`
+	PreviousRoll        string `json:"previousRoll"`
+	Category            string `json:"category"`
+	CategoryEvidence    string `json:"categoryEvidence"`
+	StudentPhoto        string `json:"studentPhoto"`
+	TransferCertificate string `json:"transferCertificate"`
+	AcademicCertificate string `json:"academicCertificate"`
+	Status              string `json:"status"`
+	SubmittedAt         string `json:"submittedAt"`
+	NotifiedAt          string `json:"notifiedAt,omitempty"`
+	NotificationText    string `json:"notificationText,omitempty"`
+}
+
+/*
+ * smtpConfig holds optional sender credentials from env vars or data/smtp.json
+ */
+type smtpConfig struct {
+	Host string `json:"host"`
+	Port string `json:"port"`
+	User string `json:"user"`
+	Pass string `json:"pass"`
+}
+
+func (a *App) loadSMTPConfig() smtpConfig {
+
+	cfg := smtpConfig{
+		Host: strings.TrimSpace(os.Getenv("SMTP_HOST")),
+		Port: strings.TrimSpace(os.Getenv("SMTP_PORT")),
+		User: strings.TrimSpace(os.Getenv("SMTP_USER")),
+		Pass: strings.ReplaceAll(strings.TrimSpace(os.Getenv("SMTP_PASS")), " ", ""),
+	}
+
+	// fallback to local data/smtp.json if env vars are not set
+	if cfg.Host == "" || cfg.User == "" || cfg.Pass == "" {
+		p := filepath.Join(filepath.Dir(a.file), "smtp.json")
+
+		if raw, err := os.ReadFile(p); err == nil {
+			_ = json.Unmarshal(raw, &cfg)
+			cfg.Pass = strings.ReplaceAll(strings.TrimSpace(cfg.Pass), " ", "")
+		}
+	}
+
+	if cfg.Port == "" {
+		cfg.Port = "587"
+	}
+
+	return cfg
+}
+
+/*
+ * sendSchoolEmail sends an email via SMTP or logs it when SMTP is not configured
+ */
+func (a *App) sendSchoolEmail(to, subject, bodyText string) error {
+
+	to = strings.TrimSpace(to)
+	if to == "" {
+		return nil
+	}
+
+	cfg := a.loadSMTPConfig()
+
+	if cfg.Host == "" || cfg.User == "" || cfg.Pass == "" {
+		log.Printf("[EMAIL-LOG -> %s] Subject: %s | Body: %s", to, subject, bodyText)
+		return nil
+	}
+
+	msg := "From: S. M. Pilot Model School <" + cfg.User + ">\r\n" +
+		"To: " + to + "\r\n" +
+		"Subject: " + subject + "\r\n" +
+		"MIME-Version: 1.0\r\n" +
+		"Content-Type: text/plain; charset=UTF-8\r\n\r\n" +
+		bodyText + "\r\n"
+
+	auth := smtp.PlainAuth("", cfg.User, cfg.Pass, cfg.Host)
+	err := smtp.SendMail(cfg.Host+":"+cfg.Port, auth, cfg.User, []string{to}, []byte(msg))
+
+	if err != nil {
+		log.Printf("[EMAIL-ERROR -> %s] %v", to, err)
+	} else {
+		log.Printf("[EMAIL-SENT -> %s] Subject: %s", to, subject)
+	}
+
+	return err
+}
+
+/*
+ * notifyAdmissionGuardian sends approval or rejection updates to guardian phone and email
+ */
+func (a *App) notifyAdmissionGuardian(app *AdmissionApplication) {
+
+	msg := ""
+	subject := "S. M. Pilot Model School — Admission Application " + app.ID + " (" + app.Status + ")"
+
+	if app.Status == "Approved" {
+		msg = "Dear " + app.GuardianName + ",\n\nCongratulations! The admission application (" + app.ID + ") for " + app.StudentName + " (Class " + app.Class + ") at S. M. Pilot Model School has been APPROVED.\n\nPlease visit the school office with the student's original birth registration certificate and academic documents to complete admission.\n\nRegards,\nOffice of the Headmaster\nS. M. Pilot Model School"
+	} else if app.Status == "Rejected" {
+		msg = "Dear " + app.GuardianName + ",\n\nRegarding admission application " + app.ID + " for " + app.StudentName + " (Class " + app.Class + ") at S. M. Pilot Model School: we are unable to approve the application at this time.\n\nPlease contact the school office if you have any questions.\n\nRegards,\nOffice of the Headmaster\nS. M. Pilot Model School"
+	} else {
+		return
+	}
+
+	app.NotifiedAt = time.Now().Format("2006-01-02 15:04")
+	app.NotificationText = strings.ReplaceAll(msg, "\n\n", " ")
+
+	log.Printf("[SMS -> %s] %s", app.GuardianPhone, app.NotificationText)
+
+	if app.GuardianEmail != "" {
+		go func(to, subj, body string) {
+			_ = a.sendSchoolEmail(to, subj, body)
+		}(app.GuardianEmail, subject, msg)
+	}
+}
+
+// ----------------------------------------------------------------
+// Default seat counts & JSON file persistence helpers
+// ----------------------------------------------------------------
 
 func defaultSeats() SeatConfig {
-	groups := map[string]int{"science": 5, "humanities": 3, "business": 0}
+
+	groups := map[string]int{
+		"science":    5,
+		"humanities": 3,
+		"business":   0,
+	}
+
 	return SeatConfig{
 		Classes: map[string]int{
-			"2": 18, "3": 12, "4": 0, "5": 9,
-			"6": 40, "7": 15, "8": 0,
+			"2":  18,
+			"3":  12,
+			"4":  0,
+			"5":  9,
+			"6":  40,
+			"7":  15,
+			"8":  0,
 			"9":  groups["science"] + groups["humanities"] + groups["business"],
 			"10": 5,
 		},
@@ -88,7 +366,12 @@ func (a *App) resultPDFsFile() string {
 	return filepath.Join(filepath.Dir(a.file), "result_pdfs.json")
 }
 
+/*
+ * loadAdmissions reads seats, admission applications, achievements, stats, and result PDFs
+ */
 func (a *App) loadAdmissions() error {
+
+	// load class seat capacities
 	if data, err := os.ReadFile(a.seatsFile()); err == nil {
 		if err = json.Unmarshal(data, &a.seats); err != nil {
 			return err
@@ -98,10 +381,12 @@ func (a *App) loadAdmissions() error {
 	} else {
 		return err
 	}
+
 	if a.seats.Classes == nil || a.seats.Groups == nil {
 		a.seats = defaultSeats()
 	}
 
+	// load submitted admission applications
 	if data, err := os.ReadFile(a.admissionsFile()); err == nil {
 		if err = json.Unmarshal(data, &a.admissions); err != nil {
 			return err
@@ -110,14 +395,19 @@ func (a *App) loadAdmissions() error {
 		return err
 	}
 
+	// load achievements list
 	if data, err := os.ReadFile(a.achievementsFile()); err == nil {
 		if err = json.Unmarshal(data, &a.achievements); err != nil {
 			return err
 		}
-	} else if !os.IsNotExist(err) {
+	} else if os.IsNotExist(err) {
+		a.achievements = defaultAchievements()
+		_ = a.saveAchievements()
+	} else {
 		return err
 	}
 
+	// load school statistics and leadership defaults
 	if data, err := os.ReadFile(a.statsFile()); err == nil {
 		if err = json.Unmarshal(data, &a.stats); err != nil {
 			return err
@@ -127,10 +417,14 @@ func (a *App) loadAdmissions() error {
 	} else {
 		return err
 	}
+
 	if a.stats.Established == 0 {
 		a.stats = defaultStats()
 	}
 
+	ensureLeadershipDefaults(&a.stats)
+
+	// load result PDFs metadata
 	if data, err := os.ReadFile(a.resultPDFsFile()); err == nil {
 		if err = json.Unmarshal(data, &a.resultPDFs); err != nil {
 			return err
@@ -138,6 +432,7 @@ func (a *App) loadAdmissions() error {
 	} else if !os.IsNotExist(err) {
 		return err
 	}
+
 	return nil
 }
 
@@ -161,29 +456,37 @@ func (a *App) saveAchievements() error {
 	return writeJSONAtomic(a.achievementsFile(), a.achievements)
 }
 
-// Writes any value as formatted JSON to a temporary file and renames it into place.
+/*
+ * writeJSONAtomic writes formatted JSON to a temp file and renames it into place
+ */
 func writeJSONAtomic(target string, v any) error {
+
 	dir := filepath.Dir(target)
 	if err := os.MkdirAll(dir, 0700); err != nil {
 		return err
 	}
+
 	data, err := json.MarshalIndent(v, "", "  ")
 	if err != nil {
 		return err
 	}
+
 	f, err := os.CreateTemp(dir, "tmp-*")
 	if err != nil {
 		return err
 	}
+
 	name := f.Name()
 	defer os.Remove(name)
+
 	if _, err = f.Write(data); err != nil {
 		_ = f.Close()
 		return err
 	}
+
 	if err = f.Close(); err != nil {
 		return err
 	}
+
 	return os.Rename(name, target)
 }
-
