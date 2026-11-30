@@ -19,18 +19,45 @@ type GalleryItem struct {
 	Image string `json:"image"`
 }
 
+func defaultGallery() []GalleryItem {
+	return []GalleryItem{
+		{ID: "g-default-1", Title: "ইয়ুথ অ্যাওয়ার্ড পোর্টাল বিষয়ক ওয়ার্কশপ -২০২৬", Image: "images/1.jpg"},
+		{ID: "g-default-2", Title: "ওয়ার্কশপে অতিথি ও অংশগ্রহণকারীবৃন্দ", Image: "images/2.jpg"},
+		{ID: "g-default-3", Title: "স্কাউট ও আইটি শিক্ষকদের অংশগ্রহণ", Image: "images/3.jpg"},
+		{ID: "g-default-4", Title: "সাঁতারে সাফল্য — পুরস্কার প্রদান", Image: "images/4.jpg"},
+		{ID: "g-default-5", Title: "মঞ্জু ও মারিয়ার সাফল্যে অভিনন্দন", Image: "images/5.jpg"},
+		{ID: "g-default-6", Title: "গ্রীষ্মকালীন ক্রীড়া প্রতিযোগিতা — সাঁতার", Image: "images/6.jpg"},
+		{ID: "g-default-7", Title: "Celebrating team success", Image: "images/7.jpg"},
+		{ID: "g-default-8", Title: "Sports prize presentation", Image: "images/8.jpg"},
+		{ID: "g-default-9", Title: "Teams on the school grounds", Image: "images/9.jpg"},
+		{ID: "g-default-10", Title: "School awards gathering", Image: "images/10.jpg"},
+		{ID: "g-default-11", Title: "Students and teachers together", Image: "images/11.jpg"},
+		{ID: "g-default-12", Title: "A moment of celebration", Image: "images/12.jpg"},
+		{ID: "g-default-13", Title: "Team trophy presentation", Image: "images/13.jpg"},
+		{ID: "g-default-14", Title: "Our school sports team", Image: "images/14.jpg"},
+		{ID: "g-default-15", Title: "Teamwork on the field", Image: "images/15.jpg"},
+		{ID: "g-default-16", Title: "Recognising achievement", Image: "images/16.jpg"},
+		{ID: "g-default-17", Title: "Celebrating sporting success", Image: "images/17.jpg"},
+		{ID: "g-default-18", Title: "Our young achievers", Image: "images/18.jpg"},
+		{ID: "g-default-19", Title: "Student medal presentation", Image: "images/19.jpg"},
+		{ID: "g-default-20", Title: "Student trophy presentation", Image: "images/20.jpg"},
+		{ID: "g-default-21", Title: "Together on campus", Image: "images/21.jpg"},
+	}
+}
+
 func (a *App) galleryFile() string {
 	return filepath.Join(filepath.Dir(a.file), "gallery.json")
 }
 
-// Reads gallery.json at start-up (empty list if none added yet).
+// Reads gallery.json at start-up (seeds the 21 default school photos if gallery.json does not exist yet).
 func (a *App) loadGallery() error {
 	data, err := os.ReadFile(a.galleryFile())
 	if err == nil {
 		return json.Unmarshal(data, &a.gallery)
 	}
 	if os.IsNotExist(err) {
-		a.gallery = nil
+		a.gallery = defaultGallery()
+		_ = a.saveGallery()
 		return nil
 	}
 	return err
