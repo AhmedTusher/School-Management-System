@@ -1,0 +1,471 @@
+/* ==========================================================================
+   S. M. Pilot Model School - Student Dashboard & Attendance Stylesheet
+   ========================================================================== */
+
+/* Student Dashboard Styles */
+.student-dashboard {
+  background: #f1f5f9;
+  color: #0f172a;
+}
+
+.student-dashboard .portal-main {
+  width: min(1140px, 92%);
+}
+
+.student-profile {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  padding: 32px;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 12px;
+  background: linear-gradient(115deg, #edf4fc, #ffffff);
+  box-shadow: 0 4px 6px -1px rgba(15, 23, 42, 0.05);
+}
+
+.student-avatar {
+  width: 96px;
+  height: 96px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid #ffffff;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.1);
+}
+
+.profile-details {
+  flex: 1;
+  min-width: 0;
+}
+
+.profile-role {
+  color: #64748b;
+  font-size: 0.75rem;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+
+.profile-details h1 {
+  font-size: clamp(1.5rem, 3vw, 2.2rem);
+  font-weight: 800;
+  color: #0c1930;
+  margin: 6px 0 14px;
+  overflow-wrap: anywhere;
+}
+
+.profile-details dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 28px;
+  margin: 0;
+}
+
+.profile-details dl div {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+}
+
+.profile-details dt {
+  color: #64748b;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.profile-details dd {
+  font-weight: 700;
+  color: #0f172a;
+  overflow-wrap: anywhere;
+  margin: 0;
+}
+
+.portal-page a.dashboard-notice {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  min-height: 44px;
+  color: #ffffff;
+  background: #0c1930;
+  padding: 12px 20px;
+  border-radius: 8px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow: 0 2px 4px rgba(12, 25, 48, 0.15);
+  transition: all 0.15s ease;
+}
+
+.portal-page a.dashboard-notice:hover {
+  background: #183b63;
+  transform: translateY(-1px);
+}
+
+.student-account {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 22px 0;
+  border-bottom: 1.5px solid #cbd5e1;
+  margin-bottom: 36px;
+}
+
+.student-account span {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.student-account p {
+  margin-top: 4px;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.profile-password {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: #0c1930;
+  text-underline-offset: 4px;
+}
+
+.resources-heading {
+  margin-bottom: 20px;
+}
+
+.resources-heading h2 {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: #0c1930;
+  margin-bottom: 6px;
+}
+
+.resources-heading p {
+  color: #475569;
+  line-height: 1.6;
+}
+
+.student-resource {
+  --resource-accent: #183b63;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 28px;
+  border: 1.5px solid #cbd5e1;
+  border-top: 4px solid var(--resource-accent);
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 4px 6px -1px rgba(15, 23, 42, 0.05);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.student-resource:nth-child(2) {
+  --resource-accent: #0f766e;
+}
+
+.student-resource:nth-child(3) {
+  --resource-accent: #6b21a8;
+}
+
+.student-resource:nth-child(4) {
+  --resource-accent: #b45309;
+}
+
+@media (hover: hover) {
+  .student-resource:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 24px -4px rgba(15, 23, 42, 0.1);
+  }
+}
+
+.student-resource h3 {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--resource-accent);
+  margin: 0;
+}
+
+.student-resource p {
+  color: #475569;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  margin: 0;
+}
+
+.resource-status {
+  margin-top: auto;
+  padding: 5px 10px;
+  border-radius: 6px;
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  color: #64748b;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.attendance-shortcut {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  margin-top: 32px;
+  padding: 26px 30px;
+  background: #ffffff;
+  border: 1.5px solid #cbd5e1;
+  border-left: 5px solid #0c1930;
+  border-radius: 10px;
+  box-shadow: 0 2px 4px rgba(15, 23, 42, 0.04);
+}
+
+.attendance-shortcut h2 {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: #0c1930;
+  margin-bottom: 6px;
+}
+
+.attendance-shortcut p {
+  color: #475569;
+  margin: 0;
+}
+
+.student-support {
+  margin-top: 36px;
+  text-align: center;
+  font-size: 0.95rem;
+  color: #475569;
+}
+
+/* Subject Attendance Module */
+.subject-attendance {
+  margin-top: 30px;
+  padding: 28px;
+  border: 1.5px solid #cbd5e1;
+  border-top: 4px solid #0c1930;
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 4px 6px -1px rgba(15, 23, 42, 0.05);
+}
+
+.attendance-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.attendance-heading h2 {
+  font-size: 1.3rem;
+  font-weight: 800;
+  color: #0c1930;
+  margin-bottom: 8px;
+}
+
+.attendance-heading p {
+  color: #475569;
+}
+
+.attendance-filter {
+  min-width: 220px;
+}
+
+.attendance-filter label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.attendance-empty {
+  margin-top: 24px;
+  border-top: 1.5px solid #e2e8f0;
+  padding-top: 20px;
+  color: #64748b;
+}
+
+.attendance-demo {
+  margin-top: 16px;
+  color: #b45309;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.attendance-summary {
+  margin-top: 20px;
+  padding: 20px 24px;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 8px;
+  background: #f8fafc;
+}
+
+.attendance-summary > div {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0 32px 12px 0;
+}
+
+.attendance-summary span {
+  color: #64748b;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.attendance-summary strong {
+  color: #0c1930;
+  font-size: 2rem;
+  font-weight: 800;
+}
+
+.attendance-table-wrap {
+  margin-top: 18px;
+  overflow-x: auto;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 8px;
+}
+
+.attendance-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #ffffff;
+  font-size: 0.92rem;
+}
+
+.attendance-table caption {
+  text-align: left;
+  padding: 12px 16px;
+  font-weight: 700;
+  color: #0c1930;
+  background: #f8fafc;
+  border-bottom: 1.5px solid #cbd5e1;
+}
+
+.attendance-table th,
+.attendance-table td {
+  text-align: left;
+  padding: 14px 16px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.attendance-table th {
+  background: #0c1930;
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.attendance-table .attendance-present { color: #047857; font-weight: 700; }
+.attendance-table .attendance-absent { color: #dc2626; font-weight: 700; }
+
+/* Student dashboard personal details & academic resource lists */
+.student-personal-card{margin-top:20px}
+.student-personal-card h2{font-size:1.25rem;margin:0 0 14px;color:#142747}
+.student-personal-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px 20px;margin:0}
+.student-personal-grid div{padding:10px 14px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px}
+.student-personal-grid .address-span{grid-column:1 / -1}
+.student-personal-grid dt{font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;color:#475569;font-weight:700;margin-bottom:4px}
+.student-personal-grid dd{margin:0;font-weight:600;color:#0f172a}
+.resource-list{margin:10px 0 0;padding-left:18px;color:#334155;font-size:.92rem;line-height:1.75}
+.subject-pill-list{list-style:none;padding:0;margin:12px 0 0;display:flex;flex-wrap:wrap;gap:8px}
+.subject-pill-list li{padding:5px 12px;border-radius:999px;background:#eef2f7;border:1px solid #cbd5e1;color:#142747;font-size:.85rem;font-weight:600}
+/* Modern Student Profile Layout (Sidebar + 2-Column Bilingual Cards) */
+body.student-dashboard .portal-main{max-width:1440px;padding:0 0 40px;margin:0 auto}
+.sp-shell{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:calc(100vh - 120px);background:#f8fafc;border-top:1px solid #e2e8f0}
+.sp-sidebar{background:#ffffff;border-right:1px solid #e2e8f0;padding:24px 16px;display:flex;flex-direction:column;gap:24px}
+.sp-brand{display:flex;align-items:center;gap:12px;padding:0 8px}
+.sp-brand-icon{width:38px;height:38px;border-radius:10px;background:#2563eb;color:#ffffff;display:grid;place-items:center;font-size:1.15rem;flex-shrink:0}
+.sp-brand strong{display:block;font-size:.82rem;font-weight:800;color:#0f172a;letter-spacing:.02em;line-height:1.25}
+.sp-brand span{display:block;font-size:.72rem;color:#64748b;font-weight:600;margin-top:2px}
+.sp-nav{display:flex;flex-direction:column;gap:4px}
+.sp-nav-item{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:10px;color:#475569!important;font-size:.9rem;font-weight:600!important;text-decoration:none;transition:background .15s,color .15s}
+.sp-nav-item:hover{background:#f1f5f9;color:#0f172a!important}
+.sp-nav-item.active{background:#eff6ff;color:#2563eb!important;font-weight:700!important}
+.sp-nav-icon{width:20px;text-align:center;font-size:1rem;opacity:.85}
+
+.sp-content{padding:28px 36px 48px;min-width:0}
+.sp-topbar{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:22px;flex-wrap:wrap}
+.sp-page-title{font-size:1.45rem;font-weight:800;color:#0f172a;margin:0;letter-spacing:-.02em}
+.sp-topbar-right{display:flex;align-items:center;gap:10px}
+.sp-icon-btn{width:38px;height:38px;border-radius:10px;border:1px solid #e2e8f0;background:#ffffff;display:grid;place-items:center;text-decoration:none;font-size:1rem;color:#475569}
+.sp-icon-btn:hover{background:#f1f5f9}
+.sp-topbar-avatar{width:38px;height:38px;border-radius:50%;background:#dbeafe;color:#1d4ed8;font-size:.84rem;font-weight:800;display:grid;place-items:center}
+
+.sp-hero-card{background:#ffffff;border:1px solid #e2e8f0;border-radius:14px;padding:22px 26px;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;box-shadow:0 1px 2px rgba(15,23,42,.03)}
+.sp-hero-left{display:flex;align-items:center;gap:18px;min-width:0}
+.sp-avatar-circle{width:68px;height:68px;border-radius:50%;background:#2563eb;color:#ffffff;font-size:1.45rem;font-weight:800;display:grid;place-items:center;flex-shrink:0;letter-spacing:.02em}
+.sp-name-row{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.sp-name-row h2{font-size:1.35rem;font-weight:800;color:#0f172a;margin:0}
+.sp-name-bn{font-size:1.02rem;color:#475569;font-weight:600}
+.sp-pill-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.sp-meta-pill{display:inline-flex;align-items:center;padding:4px 11px;border-radius:999px;background:#f1f5f9;color:#334155;font-size:.78rem;font-weight:700}
+.sp-active-pill{display:inline-flex;align-items:center;padding:4px 11px;border-radius:999px;background:#dcfce7;color:#15803d;font-size:.78rem;font-weight:700}
+.sp-hero-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+
+.sp-btn-outline{padding:9px 16px;border-radius:9px;border:1px solid #cbd5e1;background:#ffffff;color:#1e293b;font:inherit;font-size:.86rem;font-weight:700;cursor:pointer;transition:background .15s,border-color .15s}
+.sp-btn-outline:hover{background:#f8fafc;border-color:#94a3b8}
+.sp-btn-sm{padding:6px 12px;font-size:.8rem}
+.sp-btn-primary{padding:9px 18px;border-radius:9px;border:1px solid #2563eb;background:#2563eb;color:#ffffff!important;font:inherit;font-size:.86rem;font-weight:700;cursor:pointer;transition:background .15s}
+.sp-btn-primary:hover{background:#1d4ed8}
+
+.sp-readonly-note{font-size:.82rem;color:#64748b;margin:12px 0 18px;line-height:1.5}
+
+.sp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.sp-card{background:#ffffff;border:1px solid #e2e8f0;border-radius:14px;padding:22px 24px;box-shadow:0 1px 2px rgba(15,23,42,.03);min-width:0}
+.sp-card-title{font-size:.96rem;font-weight:800;color:#0f172a;margin:0 0 14px;padding-bottom:12px;border-bottom:1px solid #f1f5f9}
+.sp-card-title span{font-weight:700;color:#334155}
+.sp-kv-list{margin:0;display:flex;flex-direction:column}
+.sp-kv-list > div{display:grid;grid-template-columns:180px minmax(0,1fr);align-items:baseline;gap:12px;padding:10px 0;border-bottom:1px solid #f1f5f9}
+.sp-kv-list > div:last-child{border-bottom:0;padding-bottom:2px}
+.sp-kv-list dt{font-size:.82rem;color:#64748b;font-weight:600;line-height:1.4}
+.sp-kv-list dt span{color:#94a3b8;font-weight:500}
+.sp-kv-list dd{margin:0;font-size:.9rem;font-weight:700;color:#0f172a;line-height:1.45;overflow-wrap:anywhere}
+.sp-address-text{margin:0;font-size:.9rem;font-weight:600;color:#1e293b;line-height:1.6}
+
+.sp-correction-drawer{margin-bottom:20px;border-color:#93c5fd;background:#f8fbff}
+.sp-correction-form{display:grid;gap:10px}
+.sp-correction-form label{font-size:.85rem;font-weight:700;color:#0f172a}
+.sp-correction-form select,.sp-correction-form textarea{width:100%;padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;font-size:.9rem;background:#fff;color:#0f172a}
+
+@media (max-width:960px){
+  .sp-shell{grid-template-columns:1fr}
+  .sp-sidebar{border-right:0;border-bottom:1px solid #e2e8f0;padding:16px}
+  .sp-nav{flex-direction:row;flex-wrap:wrap}
+  .sp-content{padding:20px 16px 36px}
+  .sp-grid{grid-template-columns:1fr}
+}
+@media (max-width:520px){
+  .sp-kv-list > div{grid-template-columns:1fr;gap:4px}
+}
+
+/* Student Dashboard Mobile Responsive Breakpoints */
+@media (max-width: 680px) {
+  .student-profile {
+    flex-wrap: wrap;
+    padding: 20px;
+    gap: 16px;
+  }
+  .student-avatar {
+    width: 72px;
+    height: 72px;
+  }
+  .student-account {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  .attendance-heading {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .attendance-shortcut {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
