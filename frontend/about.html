@@ -6,11 +6,11 @@
     <title data-bn="আমাদের স্কুল সম্পর্কে | এস. এম. পাইলট মডেল স্কুল">
       About our school | S. M. Pilot Model School
     </title>
-    <link rel="stylesheet" href="css/style.css" />
-    <link rel="stylesheet" href="css/about.css" />
-    <link rel="stylesheet" href="css/language.css" />
-    <script src="js/language.js" defer></script>
-    <script src="js/script.js" defer></script>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="school-pages.css" />
+    <link rel="stylesheet" href="language.css" />
+    <script src="language.js" defer></script>
+    <script src="script.js?v=4" defer></script>
   </head>
   <body class="school-page about-page">
     <header class="shared-page-header">
@@ -139,7 +139,7 @@
             >
               Established in 1948, the school grew from a local effort to expand
               education in Bancharampur, Brahmanbaria. It began as Bancharampur
-              S. M. High School, supported by local education-minded residents.
+              S. M. School, supported by local education-minded residents.
             </p>
 
             <p
@@ -171,10 +171,11 @@
         <h2 id="messages-title" data-bn="বিদ্যালয়ের নেতৃত্বের বার্তা">
           Messages from school leadership
         </h2>
-        <div class="leadership-message-grid">
+        <div class="leadership-message-grid" id="leadershipGrid">
           <article class="leadership-message">
             <figure class="leadership-portrait">
               <img
+                id="aboutChairpersonImg"
                 src="images/teachers/sample-chairperson.png"
                 alt="AI-generated illustrative portrait"
                 width="800"
@@ -185,39 +186,43 @@
             <span class="eyebrow" data-bn="সভাপতির বার্তা"
               >Chairperson’s message</span
             >
-            <h3 data-bn="ফেরদৌস আরা">Ferdous Ara</h3>
+            <h3 id="aboutChairpersonName" data-bn="ফেরদৌস আরা">Ferdous Ara</h3>
             <p
+              id="aboutChairpersonRole"
               class="message-role"
               data-bn="সভাপতি · উপজেলা নির্বাহী অফিসার, বাঞ্ছারামপুর"
             >
               Chairperson · Upazila Nirbahi Officer, Bancharampur
             </p>
 
-            <p
-              data-bn="শিক্ষা জীবনেরই অংশ। প্রাতিষ্ঠানিক শিক্ষার পাশাপাশি শিক্ষার্থীদের ব্যক্তিত্ব,
+            <div id="aboutChairpersonMsg">
+              <p
+                data-bn="শিক্ষা জীবনেরই অংশ। প্রাতিষ্ঠানিক শিক্ষার পাশাপাশি শিক্ষার্থীদের ব্যক্তিত্ব,
 সৃজনশীলতা ও আত্মবিশ্বাসের বিকাশ এবং নিজস্ব প্রতিভা খুঁজে পেতে সহায়তা করা
 বিদ্যালয়ের লক্ষ্য।"
-            >
-              Education is part of life itself. Alongside academic learning, the
-              school aims to support students’ personal development, creativity
-              and confidence, helping them discover their abilities.
-            </p>
+              >
+                Education is part of life itself. Alongside academic learning, the
+                school aims to support students’ personal development, creativity
+                and confidence, helping them discover their abilities.
+              </p>
 
-            <p
-              data-bn="সহযোগিতামূলক শিক্ষার পরিবেশে পড়াশোনা, খেলাধুলা, সাংস্কৃতিক ও সহপাঠক্রমিক
+              <p
+                data-bn="সহযোগিতামূলক শিক্ষার পরিবেশে পড়াশোনা, খেলাধুলা, সাংস্কৃতিক ও সহপাঠক্রমিক
 কার্যক্রম একসাথে শিক্ষার্থীদের এগিয়ে নেয়। অংশগ্রহণ ও যত্নের মাধ্যমে তাদের শারীরিক
 ও মানসিক বিকাশে সহায়তার ওপর এই বার্তায় গুরুত্ব দেওয়া হয়েছে।"
-            >
-              A supportive learning environment brings together study, sports,
-              cultural activities and co-curricular opportunities. The message
-              emphasises developing students’ physical and mental abilities
-              through participation and care.
-            </p>
+              >
+                A supportive learning environment brings together study, sports,
+                cultural activities and co-curricular opportunities. The message
+                emphasises developing students’ physical and mental abilities
+                through participation and care.
+              </p>
+            </div>
           </article>
 
           <article class="leadership-message">
             <figure class="leadership-portrait">
               <img
+                id="aboutHeadTeacherImg"
                 src="images/teachers/sample-teacher-1.png"
                 alt="AI-generated illustrative portrait"
                 width="800"
@@ -228,30 +233,32 @@
             <span class="eyebrow" data-bn="প্রধান শিক্ষকের বার্তা"
               >Head teacher’s message</span
             >
-            <h3 data-bn="মোহাম্মদ আতিকুর রহমান">Mohammad Atikur Rahman</h3>
-            <p class="message-role" data-bn="প্রধান শিক্ষক">Head Teacher</p>
+            <h3 id="aboutHeadTeacherName" data-bn="মোহাম্মদ আতিকুর রহমান">Mohammad Atikur Rahman</h3>
+            <p id="aboutHeadTeacherRole" class="message-role" data-bn="প্রধান শিক্ষক">Head Teacher</p>
 
-            <p
-              data-bn="শিক্ষায় বিজ্ঞান ও তথ্যপ্রযুক্তির গুরুত্বপূর্ণ ভূমিকা রয়েছে। বিদ্যালয়ের
+            <div id="aboutHeadTeacherMsg">
+              <p
+                data-bn="শিক্ষায় বিজ্ঞান ও তথ্যপ্রযুক্তির গুরুত্বপূর্ণ ভূমিকা রয়েছে। বিদ্যালয়ের
 ওয়েবসাইটের মাধ্যমে পড়াশোনা, পরীক্ষা, ফলাফল ও বিভিন্ন কার্যক্রমের তথ্য শিক্ষার্থী,
 শিক্ষক, অভিভাবক ও প্রাক্তন শিক্ষার্থীদের কাছে পৌঁছে দেওয়ার প্রত্যাশা করা হয়েছে।"
-            >
-              Science and information technology have an important place in
-              education. The school’s website is intended to connect students,
-              teachers, guardians and former students with information about
-              learning, examinations, results and school activities.
-            </p>
+              >
+                Science and information technology have an important place in
+                education. The school’s website is intended to connect students,
+                teachers, guardians and former students with information about
+                learning, examinations, results and school activities.
+              </p>
 
-            <p
-              data-bn="শিক্ষার্থীদের জ্ঞানসমৃদ্ধ ও দায়িত্বশীল নাগরিক হিসেবে গড়ে তুলতে এবং দেশের
+              <p
+                data-bn="শিক্ষার্থীদের জ্ঞানসমৃদ্ধ ও দায়িত্বশীল নাগরিক হিসেবে গড়ে তুলতে এবং দেশের
 উন্নয়নে ভূমিকা রাখতে শিক্ষক, শিক্ষার্থী, অভিভাবক ও সমাজের সকলের সহযোগিতা কামনা
 করা হয়েছে।"
-            >
-              The message calls for cooperation from teachers, students,
-              guardians and the wider community to help learners become
-              knowledgeable, responsible citizens and contribute to the
-              country’s development.
-            </p>
+              >
+                The message calls for cooperation from teachers, students,
+                guardians and the wider community to help learners become
+                knowledgeable, responsible citizens and contribute to the
+                country’s development.
+              </p>
+            </div>
           </article>
         </div>
       </section>
