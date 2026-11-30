@@ -26,6 +26,72 @@ type ResultRecord struct {
 	Grade   string
 }
 
+// ----------------------------------------------------------------
+// Student profile correction requests & privacy masking helpers
+// ----------------------------------------------------------------
+
+/*
+ * CorrectionRequest stores a student request to fix a read-only profile field
+ */
+type CorrectionRequest struct {
+	ID          string `json:"id"`
+	Field       string `json:"field"`
+	Details     string `json:"details"`
+	Status      string `json:"status"`
+	SubmittedAt string `json:"submittedAt"`
+}
+
+/*
+ * maskPhone partially hides a phone number for privacy on shared screens
+ */
+func maskPhone(p string) string {
+
+	r := []rune(strings.TrimSpace(p))
+	if len(r) <= 5 {
+		return "01XXX-XXXXXX"
+	}
+
+	last3 := string(r[len(r)-3:])
+	return "01XXX-XXX" + last3
+}
+
+/*
+ * maskBirthReg masks all but the last 4 digits of a birth registration number
+ */
+func maskBirthReg(b string) string {
+
+	r := []rune(strings.TrimSpace(b))
+	if len(r) <= 4 {
+		return "•••••••••••••"
+	}
+
+	return "•••••••••••••" + string(r[len(r)-4:])
+}
+
+/*
+ * studentInitials returns up to 2 uppercase initials from a student name
+ */
+func studentInitials(name string) string {
+
+	parts := strings.Fields(strings.TrimSpace(name))
+	if len(parts) == 0 {
+		return "ST"
+	}
+
+	first := []rune(parts[0])
+	if len(parts) == 1 {
+		return strings.ToUpper(string(first[0]))
+	}
+
+	second := []rune(parts[1])
+	if len(parts) >= 2 && strings.HasSuffix(parts[0], ".") && len(parts) >= 3 {
+		first = []rune(parts[1])
+		second = []rune(parts[2])
+	}
+
+	return strings.ToUpper(string(first[0]) + string(second[0]))
+}
+
 // Converts marks (0-100) into the standard Bangladesh board letter grade.
 func gradeForMarks(marks int) string {
 	switch {
@@ -63,23 +129,38 @@ type User struct {
 	MustChange bool
 
 	// Student profile details (optional, maintained by school administrators).
-	Gender         string
-	DateOfBirth    string
-	BloodGroup     string
-	Address        string
-	FatherName     string
-	MotherName     string
-	ParentPhone    string
-	EmergencyPhone string
-	ReportCardPDF  string
-	ReportCardExam string
-	TeacherSubject string
+	NameBangla         string
+	Section            string
+	RollNo             string
+	Session            string
+	Religion           string
+	Nationality        string
+	BirthRegistration  string
+	EducationBoard     string
+	AdmissionDate      string
+	Gender             string
+	DateOfBirth        string
+	BloodGroup         string
+	Address            string
+	PermanentAddress   string
+	FatherName         string
+	FatherOccupation   string
+	MotherName         string
+	MotherOccupation   string
+	GuardianName       string
+	ParentPhone        string
+	EmergencyPhone     string
+	TuitionStatus      string
+	ReportCardPDF      string
+	ReportCardExam     string
+	CorrectionRequests []CorrectionRequest `json:",omitempty"`
+	TeacherSubject     string
 	// TeacherClasses lists the classes (e.g. "9", "10") a teacher is assigned to.
 	// It limits which students the teacher may see in Student Progress.
 	TeacherClasses []string `json:",omitempty"`
-	CurrentStatus  string `json:"-"`
-	CurrentMarks   string `json:"-"`
-	CurrentGrade   string `json:"-"`
+	CurrentStatus  string   `json:"-"`
+	CurrentMarks   string   `json:"-"`
+	CurrentGrade   string   `json:"-"`
 }
 
 // save writes all accounts to a temporary file first and then renames it.
