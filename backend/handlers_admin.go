@@ -46,7 +46,7 @@ func (a *App) serveAdmin(w http.ResponseWriter, r *http.Request, id string, u Us
 	} else {
 		switch tab {
 		case "students", "student", "notices", "admissions", "results":
-		case "teachers", "gallery", "achievements", "about":
+		case "teachers", "gallery", "achievements", "about", "contact":
 		case "admins":
 			if !v.IsSuperAdmin {
 				tab = ""
@@ -630,6 +630,7 @@ func (a *App) serveAdmin(w http.ResponseWriter, r *http.Request, id string, u Us
 	v.Achievements = append([]AchievementRecord(nil), a.achievements...)
 	v.Stats = a.stats
 	v.ResultPDFs = append([]ResultPDFRecord(nil), a.resultPDFs...)
+	v.Contacts = append([]ContactEnquiry(nil), a.contacts...)
 	if tab == "attendance" {
 		rc := strings.TrimSpace(r.URL.Query().Get("roll_class"))
 		if rc == "" {

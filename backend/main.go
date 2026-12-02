@@ -38,6 +38,8 @@ type App struct {
 	achievements []AchievementRecord
 	stats        SchoolStats
 	resultPDFs   []ResultPDFRecord
+	contacts     []ContactEnquiry
+	contactHits  map[string][]time.Time
 	sessions     map[string]Session
 	flashes     map[string]FlashData
 	attempts    map[string]Attempts
