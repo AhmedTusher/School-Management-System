@@ -50,6 +50,7 @@ type View struct {
 	Achievements                      []AchievementRecord
 	Stats                             SchoolStats
 	ResultPDFs                        []ResultPDFRecord
+	Contacts                          []ContactEnquiry
 	ClassResultPDFs                   []ResultPDFRecord
 	ClassRoutinePDF                   string
 	RollClass                         string

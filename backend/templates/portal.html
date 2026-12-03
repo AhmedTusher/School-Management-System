@@ -233,6 +233,7 @@
       <a href="/admin?tab=achievements" class="{{if eq .Tab "achievements"}}active{{end}}">Achievements</a>
       <a href="/admin?tab=gallery" class="{{if eq .Tab "gallery"}}active{{end}}">Gallery</a>
       <a href="/admin?tab=about" class="{{if eq .Tab "about"}}active{{end}}">About Page</a>
+      <a href="/admin?tab=contact" class="{{if eq .Tab "contact"}}active{{end}}">Contact Page</a>
       {{if .IsSuperAdmin}}
       <a href="/admin?tab=admins" class="{{if eq .Tab "admins"}}active{{end}}">School Admins</a>
       {{end}}
@@ -248,6 +249,7 @@
   <a class="overview-card" href="/admin?tab=achievements"><span class="overview-count">{{len .Achievements}}</span><strong>Achievements</strong><span>Awards shown on the Achievements page</span></a>
   <a class="overview-card" href="/admin?tab=gallery"><span class="overview-count">{{len .Gallery}}</span><strong>Gallery Photos</strong><span>Upload photos shown on the public Gallery page</span></a>
   <a class="overview-card" href="/admin?tab=about"><span class="overview-count">2+</span><strong>About Page</strong><span>UNO, Head Teacher &amp; leadership quotes</span></a>
+  <a class="overview-card" href="/admin?tab=contact"><span class="overview-count">{{len .Contacts}}</span><strong>Contact Page</strong><span>Office phone, email &amp; visitor messages</span></a>
   {{if .IsSuperAdmin}}<a class="overview-card" href="/admin?tab=admins"><span class="overview-count">{{len .Admins}}</span><strong>School Admins</strong><span>Office accounts and access</span></a>{{end}}
 </div>
 <section class="portal-card profile-form">
@@ -443,6 +445,88 @@
   </div>
   {{end}}
 </section>
+{{end}}
+{{if and (not .IsTeacher) (eq .Tab "contact")}}
+<div class="section-divider-title">
+  <div>
+    <span class="eyebrow" data-bn="যোগাযোগ পাতা">Contact Page</span>
+    <h2 data-bn="যোগাযোগের তথ্য ও ভিজিটর বার্তা পরিচালনা করুন">Manage Contact Details &amp; Visitor Messages</h2>
+  </div>
+  <a class="external-page-link" href="/contact.html" target="_blank">View Contact page ↗</a>
+</div>
+<div class="admin-layout" style="margin-bottom: 2.5rem;">
+  <section class="portal-card card-primary-accent profile-form">
+    <h2 data-bn="স্কুল যোগাযোগের তথ্য">Public Contact Details</h2>
+    <p class="card-desc">Update the school office phone, email, address, visiting hours, Facebook, and Instagram links shown on the Contact page and Home footer.</p>
+    <form action="/admin?tab=contact" method="post">
+      <input type="hidden" name="csrf" value="{{.CSRF}}">
+      <input type="hidden" name="action" value="contact-info-update">
+      <label for="c_phone">Office phone number</label>
+      <input id="c_phone" name="contact_phone" maxlength="40" value="{{.Stats.ContactPhone}}" required>
+      <label for="c_email">Office email address</label>
+      <input id="c_email" name="contact_email" type="email" maxlength="254" value="{{.Stats.ContactEmail}}" required>
+      <label for="c_hours">School &amp; office visiting hours</label>
+      <input id="c_hours" name="contact_hours" maxlength="160" value="{{.Stats.ContactHours}}" required>
+      <label for="c_fb">Facebook page URL or handle (optional)</label>
+      <input id="c_fb" name="contact_facebook" type="text" maxlength="240" value="{{.Stats.ContactFacebook}}" placeholder="https://www.facebook.com/smpilotmodelschool or smpilotmodelschool">
+      <label for="c_ig">Instagram page URL or handle (optional)</label>
+      <input id="c_ig" name="contact_instagram" type="text" maxlength="240" value="{{.Stats.ContactInstagram}}" placeholder="https://www.instagram.com/smpilotmodelschool or @smpilotmodelschool">
+      <label for="c_addr">Full school address</label>
+      <textarea id="c_addr" name="contact_address" rows="3" maxlength="240" required>{{.Stats.ContactAddress}}</textarea>
+      <button class="portal-button" style="margin-top:8px">Save contact details</button>
+    </form>
+  </section>
+  <section class="portal-card">
+    <h2 data-bn="ভিজিটরদের বার্তা ও প্রশ্ন">Visitor Messages &amp; Enquiries ({{len .Contacts}})</h2>
+    <p class="card-desc">Messages sent by guardians and visitors from the public Contact page.</p>
+    <div class="account-list" style="max-height:none">
+      {{range .Contacts}}
+      <article class="account-row">
+        <div class="row-header">
+          <div>
+            <h3>{{.Subject}}</h3>
+            <p class="account-meta">{{.ID}} · From <strong>{{.SenderName}}</strong> · {{.SubmittedAt}}</p>
+          </div>
+          {{if eq .Status "Replied"}}
+          <span class="status-pill pill-active">● Replied</span>
+          {{else}}
+          <span class="status-pill pill-warning">● Unread</span>
+          {{end}}
+        </div>
+        <p class="account-meta" style="margin:6px 0">
+          Phone: <strong>{{.SenderPhone}}</strong>{{if .SenderEmail}} · Email: <strong>{{.SenderEmail}}</strong>{{end}}
+        </p>
+        <p class="notice-summary-text">{{.Message}}</p>
+        {{if .AdminReply}}
+        <p class="account-meta" style="margin:8px 0;padding:8px 12px;background:#f8fafc;border-left:3px solid #16a34a;border-radius:6px">
+          <strong>Office reply ({{.RepliedAt}}):</strong> {{.AdminReply}}
+        </p>
+        {{end}}
+        <form action="/admin?tab=contact" method="post" style="margin-top:10px">
+          <input type="hidden" name="csrf" value="{{$.CSRF}}">
+          <input type="hidden" name="action" value="contact-msg-reply">
+          <input type="hidden" name="msg_id" value="{{.ID}}">
+          <label for="reply_{{.ID}}" style="font-size:.82rem">Reply / office note{{if .SenderEmail}} (emailed to {{.SenderEmail}}){{end}}</label>
+          <textarea id="reply_{{.ID}}" name="reply_text" rows="2" maxlength="1500" placeholder="Write a reply or internal follow-up note...">{{.AdminReply}}</textarea>
+          <div class="row-actions" style="margin-top:8px">
+            <button class="portal-button">{{if eq .Status "Replied"}}Update reply{{else}}Send / mark replied{{end}}</button>
+          </div>
+        </form>
+        <div class="row-actions" style="margin-top:6px">
+          <form action="/admin?tab=contact" method="post" onsubmit="return confirm('Delete this visitor message?');">
+            <input type="hidden" name="csrf" value="{{$.CSRF}}">
+            <input type="hidden" name="action" value="contact-msg-delete">
+            <input type="hidden" name="msg_id" value="{{.ID}}">
+            <button class="danger-button">Delete</button>
+          </form>
+        </div>
+      </article>
+      {{else}}
+      <p class="empty-state">No visitor messages received yet. Enquiries submitted from contact.html appear here.</p>
+      {{end}}
+    </div>
+  </section>
+</div>
 {{end}}
 {{if and .IsSuperAdmin (eq .Tab "admins")}}
 <div class="admin-layout" style="margin-bottom: 2.5rem;">
@@ -1437,6 +1521,41 @@
             <button class="portal-button">Save seat availability</button>
           </form>
         </section>
+
+        <div class="admin-layout" style="margin-bottom:24px">
+          <section class="portal-card profile-form">
+            <h2 data-bn="গুরুত্বপূর্ণ ভর্তির তারিখ">Important Admission Dates</h2>
+            <p class="card-desc">Update the milestone dates displayed on the public Admission Process page.</p>
+            <form action="/admin?tab=admissions" method="post">
+              <input type="hidden" name="csrf" value="{{.CSRF}}">
+              <input type="hidden" name="action" value="admission-dates-update">
+              <div class="form-grid">
+                <div><label for="d_open">Applications Open</label><input id="d_open" name="date_open" maxlength="60" value="{{index .Seats.Dates "open"}}" required></div>
+                <div><label for="d_dead">Application Deadline</label><input id="d_dead" name="date_deadline" maxlength="60" value="{{index .Seats.Dates "deadline"}}" required></div>
+                <div><label for="d_exam">Lottery / Written Exam</label><input id="d_exam" name="date_exam" maxlength="60" value="{{index .Seats.Dates "exam"}}" required></div>
+                <div><label for="d_res">Results Published</label><input id="d_res" name="date_results" maxlength="60" value="{{index .Seats.Dates "results"}}" required></div>
+                <div><label for="d_cls">Classes Begin</label><input id="d_cls" name="date_classes" maxlength="60" value="{{index .Seats.Dates "classes"}}" required></div>
+              </div>
+              <button class="portal-button" style="margin-top:8px">Save admission dates</button>
+            </form>
+          </section>
+
+          <section class="portal-card profile-form">
+            <h2 data-bn="ভর্তি নীতিমালা ও ফর্ম ফাইল">Admission Policy &amp; Printable Form Files</h2>
+            <p class="card-desc">Upload replacement PDF files (up to 5 MB) for the Policy, Prospectus, and Blank Application Form buttons on the Admission Process page.</p>
+            <form action="/admin?tab=admissions" method="post" enctype="multipart/form-data">
+              <input type="hidden" name="csrf" value="{{.CSRF}}">
+              <input type="hidden" name="action" value="admission-files-update">
+              <label for="f_pol">Admission Policy PDF — <a href="/{{index .Seats.Files "policy"}}" target="_blank">View current ↗</a></label>
+              <input id="f_pol" name="policy_file" type="file" accept="application/pdf,.pdf">
+              <label for="f_pro">Admission Prospectus PDF — <a href="/{{index .Seats.Files "prospectus"}}" target="_blank">View current ↗</a></label>
+              <input id="f_pro" name="prospectus_file" type="file" accept="application/pdf,.pdf">
+              <label for="f_frm">Blank Application Form PDF — <a href="/{{index .Seats.Files "form"}}" target="_blank">View current ↗</a></label>
+              <input id="f_frm" name="form_file" type="file" accept="application/pdf,.pdf">
+              <button class="portal-button" style="margin-top:10px">Upload selected admission PDFs</button>
+            </form>
+          </section>
+        </div>
 
         <section class="portal-card">
           <h2 data-bn="অনলাইন ভর্তির আবেদনসমূহ">Submitted Applications ({{len .Admissions}})</h2>
