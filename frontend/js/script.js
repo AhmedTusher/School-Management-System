@@ -196,6 +196,20 @@ const statStudentsEl = document.getElementById("statStudents");
 const statTeachersEl = document.getElementById("statTeachers");
 const statStaffEl = document.getElementById("statStaff");
 
+const homeContactPhoneEl = document.getElementById("homeContactPhone");
+const homeContactEmailEl = document.getElementById("homeContactEmail");
+const contactPhoneLinkEl = document.getElementById("contactPhoneLink");
+const contactEmailLinkEl = document.getElementById("contactEmailLink");
+const contactAddressTextEl = document.getElementById("contactAddressText");
+const contactHoursTextEl = document.getElementById("contactHoursText");
+const contactFacebookLinkEl = document.getElementById("contactFacebookLink");
+const contactInstagramLinkEl = document.getElementById("contactInstagramLink");
+const homeFacebookLinkEl = document.getElementById("homeFacebookLink");
+const homeInstagramLinkEl = document.getElementById("homeInstagramLink");
+const footerPhoneTextEl = document.getElementById("footerPhoneText");
+const footerEmailLinkEl = document.getElementById("footerEmailLink");
+const footerAddressTextEl = document.getElementById("footerAddressText");
+
 const leadershipGridEl = document.getElementById("leadershipGrid");
 const aboutChairImgEl = document.getElementById("aboutChairpersonImg");
 const aboutChairNameEl = document.getElementById("aboutChairpersonName");
@@ -207,12 +221,14 @@ const aboutHeadNameEl = document.getElementById("aboutHeadTeacherName");
 const aboutHeadRoleEl = document.getElementById("aboutHeadTeacherRole");
 const aboutHeadMsgEl = document.getElementById("aboutHeadTeacherMsg");
 
-if ((statStudentsEl && statTeachersEl && statStaffEl) || leadershipGridEl) {
+if ((statStudentsEl && statTeachersEl && statStaffEl) || leadershipGridEl || contactPhoneLinkEl || homeContactPhoneEl) {
 
   let latestStats = null;
 
   const DEFAULT_CHAIR_MSG = "Education is part of life itself. Alongside academic learning, the school aims to support students’ personal development, creativity and confidence, helping them discover their abilities.\n\nA supportive learning environment brings together study, sports, cultural activities and co-curricular opportunities. The message emphasises developing students’ physical and mental abilities through participation and care.";
   const DEFAULT_HEAD_MSG = "Science and information technology have an important place in education. The school’s website is intended to connect students, teachers, guardians and former students with information about learning, examinations, results and school activities.\n\nThe message calls for cooperation from teachers, students, guardians and the wider community to help learners become knowledgeable, responsible citizens and contribute to the country’s development.";
+  const DEFAULT_CONTACT_ADDR = "S. M. Pilot Model School, Bancharampur, Brahmanbaria, Bangladesh.";
+  const DEFAULT_CONTACT_HOURS = "Sunday – Thursday, 9:00 AM – 4:00 PM (Closed Friday & Saturday)";
 
   /*
    * escapeStatsHTML safely escapes dynamic text for quote card markup
@@ -261,6 +277,80 @@ if ((statStudentsEl && statTeachersEl && statStaffEl) || leadershipGridEl) {
 
       if (Number.isInteger(latestStats.totalStaff)) {
         statStaffEl.textContent = latestStats.totalStaff.toLocaleString(loc);
+      }
+    }
+
+    // update home footer and public contact page fields
+    if (latestStats.contactPhone) {
+      const telHref = "tel:" + latestStats.contactPhone.replace(/[^+\d]/g, "");
+
+      if (homeContactPhoneEl) {
+        homeContactPhoneEl.textContent = latestStats.contactPhone;
+      }
+
+      if (contactPhoneLinkEl) {
+        contactPhoneLinkEl.textContent = latestStats.contactPhone;
+        contactPhoneLinkEl.href = telHref;
+      }
+
+      if (footerPhoneTextEl) {
+        footerPhoneTextEl.textContent = latestStats.contactPhone;
+        footerPhoneTextEl.href = telHref;
+      }
+    }
+
+    if (latestStats.contactEmail) {
+      const mailHref = "mailto:" + latestStats.contactEmail;
+
+      if (homeContactEmailEl) {
+        homeContactEmailEl.textContent = latestStats.contactEmail;
+        homeContactEmailEl.href = mailHref;
+      }
+
+      if (contactEmailLinkEl) {
+        contactEmailLinkEl.textContent = latestStats.contactEmail;
+        contactEmailLinkEl.href = mailHref;
+      }
+
+      if (footerEmailLinkEl) {
+        footerEmailLinkEl.textContent = latestStats.contactEmail;
+        footerEmailLinkEl.href = mailHref;
+      }
+    }
+
+    if (latestStats.contactAddress && (!isBn || latestStats.contactAddress !== DEFAULT_CONTACT_ADDR)) {
+      if (contactAddressTextEl) {
+        contactAddressTextEl.textContent = latestStats.contactAddress;
+      }
+
+      if (footerAddressTextEl) {
+        footerAddressTextEl.textContent = latestStats.contactAddress;
+      }
+    }
+
+    if (contactHoursTextEl && latestStats.contactHours && (!isBn || latestStats.contactHours !== DEFAULT_CONTACT_HOURS)) {
+      contactHoursTextEl.textContent = latestStats.contactHours;
+    }
+
+    for (const el of [contactFacebookLinkEl, homeFacebookLinkEl]) {
+      if (!el) continue;
+
+      if (latestStats.contactFacebook) {
+        el.href = latestStats.contactFacebook;
+        el.hidden = false;
+      } else {
+        el.hidden = true;
+      }
+    }
+
+    for (const el of [contactInstagramLinkEl, homeInstagramLinkEl]) {
+      if (!el) continue;
+
+      if (latestStats.contactInstagram) {
+        el.href = latestStats.contactInstagram;
+        el.hidden = false;
+      } else {
+        el.hidden = true;
       }
     }
 
@@ -344,4 +434,64 @@ if ((statStudentsEl && statTeachersEl && statStaffEl) || leadershipGridEl) {
       }
     })
     .catch(() => {});
+}
+
+// ----------------------------------------------------------------
+// Contact page enquiry form submission (/api/contacts)
+// ----------------------------------------------------------------
+
+const contactFormEl = document.getElementById("contactForm");
+const contactFormStatusEl = document.getElementById("contactFormStatus");
+
+if (contactFormEl && contactFormStatusEl) {
+  const contactApiURL = (location.protocol === "file:" || (["localhost", "127.0.0.1", "[::1]"].includes(location.hostname) && location.port !== "8080"))
+    ? "http://localhost:8080/api/contacts"
+    : "/api/contacts";
+
+  contactFormEl.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    const isBn = document.documentElement.lang === "bn";
+    const submitBtn = contactFormEl.querySelector("button[type=\"submit\"]");
+    const payload = {
+      name: (contactFormEl.elements.name.value || "").trim(),
+      phone: (contactFormEl.elements.phone.value || "").trim(),
+      email: (contactFormEl.elements.email.value || "").trim(),
+      subject: (contactFormEl.elements.subject.value || "").trim(),
+      message: (contactFormEl.elements.message.value || "").trim()
+    };
+
+    contactFormStatusEl.hidden = true;
+    contactFormStatusEl.classList.remove("is-error");
+
+    if (submitBtn) submitBtn.disabled = true;
+
+    try {
+      const res = await fetch(contactApiURL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+
+      const data = await res.json().catch(() => null);
+
+      if (!res.ok || !data || !data.id) {
+        throw new Error("Submit failed");
+      }
+
+      contactFormStatusEl.textContent = isBn
+        ? `আপনার বার্তা স্কুল অফিসে পাঠানো হয়েছে (রেফারেন্স: ${data.id})। শীঘ্রই যোগাযোগ করা হবে।`
+        : `Thank you! Your message has been sent to the school office (Reference: ${data.id}).`;
+      contactFormStatusEl.hidden = false;
+      contactFormEl.reset();
+    } catch {
+      contactFormStatusEl.textContent = isBn
+        ? "বার্তা পাঠানো যায়নি। অনুগ্রহ করে সব প্রয়োজনীয় ঘর পূরণ করে আবার চেষ্টা করুন।"
+        : "Unable to send message right now. Please check all required fields and try again.";
+      contactFormStatusEl.classList.add("is-error");
+      contactFormStatusEl.hidden = false;
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
+    }
+  });
 }

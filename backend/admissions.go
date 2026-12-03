@@ -22,11 +22,14 @@ import (
 // ----------------------------------------------------------------
 
 /*
- * SeatConfig stores available seats per class and Class 9 group
+ * SeatConfig stores available seats per class and Class 9 group,
+ * plus configurable important admission dates and downloadable policy/form files
  */
 type SeatConfig struct {
-	Classes map[string]int `json:"classes"`
-	Groups  map[string]int `json:"groups"`
+	Classes map[string]int    `json:"classes"`
+	Groups  map[string]int    `json:"groups"`
+	Dates   map[string]string `json:"dates,omitempty"`
+	Files   map[string]string `json:"files,omitempty"`
 }
 
 /*
@@ -61,6 +64,28 @@ type SchoolStats struct {
 	HeadTeacherMessage    string            `json:"headTeacherMessage,omitempty"`
 	HeadTeacherImage      string            `json:"headTeacherImage,omitempty"`
 	ExtraLeadershipQuotes []LeadershipQuote `json:"extraLeadershipQuotes,omitempty"`
+	ContactPhone          string            `json:"contactPhone,omitempty"`
+	ContactEmail          string            `json:"contactEmail,omitempty"`
+	ContactAddress        string            `json:"contactAddress,omitempty"`
+	ContactHours          string            `json:"contactHours,omitempty"`
+	ContactFacebook       string            `json:"contactFacebook,omitempty"`
+	ContactInstagram      string            `json:"contactInstagram,omitempty"`
+}
+
+/*
+ * ContactEnquiry holds an enquiry submitted from contact.html
+ */
+type ContactEnquiry struct {
+	ID          string `json:"id"`
+	SenderName  string `json:"senderName"`
+	SenderPhone string `json:"senderPhone"`
+	SenderEmail string `json:"senderEmail,omitempty"`
+	Subject     string `json:"subject"`
+	Message     string `json:"message"`
+	Status      string `json:"status"`
+	SubmittedAt string `json:"submittedAt"`
+	AdminReply  string `json:"adminReply,omitempty"`
+	RepliedAt   string `json:"repliedAt,omitempty"`
 }
 
 /*
@@ -119,6 +144,30 @@ func ensureLeadershipDefaults(st *SchoolStats) {
 
 	if st.HeadTeacherImage == "" {
 		st.HeadTeacherImage = "images/teachers/sample-teacher-1.png"
+	}
+
+	if st.ContactPhone == "" {
+		st.ContactPhone = "+880 1711-482910"
+	}
+
+	if st.ContactEmail == "" {
+		st.ContactEmail = "office@smpilot.edu.bd"
+	}
+
+	if st.ContactAddress == "" {
+		st.ContactAddress = "S. M. Pilot Model School, Bancharampur, Brahmanbaria, Bangladesh."
+	}
+
+	if st.ContactHours == "" {
+		st.ContactHours = "Sunday – Thursday, 9:00 AM – 4:00 PM (Closed Friday & Saturday)"
+	}
+
+	if st.ContactFacebook == "" || st.ContactFacebook == "https://www.facebook.com" {
+		st.ContactFacebook = "https://www.facebook.com/smpilotmodelschool"
+	}
+
+	if st.ContactInstagram == "" || st.ContactInstagram == "https://www.instagram.com" {
+		st.ContactInstagram = "https://www.instagram.com/smpilotmodelschool"
 	}
 }
 
@@ -322,6 +371,49 @@ func (a *App) notifyAdmissionGuardian(app *AdmissionApplication) {
 // Default seat counts & JSON file persistence helpers
 // ----------------------------------------------------------------
 
+func ensureSeatDefaults(s *SeatConfig) {
+
+	if s.Dates == nil {
+		s.Dates = map[string]string{}
+	}
+
+	if s.Dates["open"] == "" {
+		s.Dates["open"] = "15 Nov 2026"
+	}
+
+	if s.Dates["deadline"] == "" {
+		s.Dates["deadline"] = "15 Dec 2026"
+	}
+
+	if s.Dates["exam"] == "" {
+		s.Dates["exam"] = "22 Dec 2026"
+	}
+
+	if s.Dates["results"] == "" {
+		s.Dates["results"] = "28 Dec 2026"
+	}
+
+	if s.Dates["classes"] == "" {
+		s.Dates["classes"] = "01 Jan 2027"
+	}
+
+	if s.Files == nil {
+		s.Files = map[string]string{}
+	}
+
+	if s.Files["policy"] == "" {
+		s.Files["policy"] = "downloads/admission-policy-2027.pdf"
+	}
+
+	if s.Files["prospectus"] == "" {
+		s.Files["prospectus"] = "downloads/admission-prospectus.html"
+	}
+
+	if s.Files["form"] == "" {
+		s.Files["form"] = "downloads/application-form.html"
+	}
+}
+
 func defaultSeats() SeatConfig {
 
 	groups := map[string]int{
@@ -330,7 +422,7 @@ func defaultSeats() SeatConfig {
 		"business":   0,
 	}
 
-	return SeatConfig{
+	s := SeatConfig{
 		Classes: map[string]int{
 			"2":  18,
 			"3":  12,
@@ -344,6 +436,9 @@ func defaultSeats() SeatConfig {
 		},
 		Groups: groups,
 	}
+
+	ensureSeatDefaults(&s)
+	return s
 }
 
 func (a *App) seatsFile() string {
@@ -366,8 +461,12 @@ func (a *App) resultPDFsFile() string {
 	return filepath.Join(filepath.Dir(a.file), "result_pdfs.json")
 }
 
+func (a *App) contactsFile() string {
+	return filepath.Join(filepath.Dir(a.file), "contacts.json")
+}
+
 /*
- * loadAdmissions reads seats, admission applications, achievements, stats, and result PDFs
+ * loadAdmissions reads seats, admission applications, achievements, stats, result PDFs, and contact messages
  */
 func (a *App) loadAdmissions() error {
 
@@ -385,6 +484,8 @@ func (a *App) loadAdmissions() error {
 	if a.seats.Classes == nil || a.seats.Groups == nil {
 		a.seats = defaultSeats()
 	}
+
+	ensureSeatDefaults(&a.seats)
 
 	// load submitted admission applications
 	if data, err := os.ReadFile(a.admissionsFile()); err == nil {
@@ -433,7 +534,20 @@ func (a *App) loadAdmissions() error {
 		return err
 	}
 
+	// load visitor contact messages
+	if data, err := os.ReadFile(a.contactsFile()); err == nil {
+		if err = json.Unmarshal(data, &a.contacts); err != nil {
+			return err
+		}
+	} else if !os.IsNotExist(err) {
+		return err
+	}
+
 	return nil
+}
+
+func (a *App) saveContacts() error {
+	return writeJSONAtomic(a.contactsFile(), a.contacts)
 }
 
 func (a *App) saveResultPDFs() error {

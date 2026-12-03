@@ -11,6 +11,7 @@ package main
 
 import (
 	"encoding/json"
+	"net"
 	"net/http"
 	"strings"
 	"time"
@@ -194,6 +195,93 @@ func (a *App) servePublicAPI(w http.ResponseWriter, r *http.Request) bool {
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		w.WriteHeader(http.StatusCreated)
 		_ = json.NewEncoder(w).Encode(map[string]string{"id": app.ID, "status": app.Status})
+		return true
+	}
+	// Public contact enquiry submission endpoint for contact.html.
+	if r.URL.Path == "/api/contacts" {
+		w.Header().Set("Access-Control-Allow-Origin", "*")
+		w.Header().Set("Access-Control-Allow-Methods", "POST, OPTIONS")
+		w.Header().Set("Access-Control-Allow-Headers", "Content-Type")
+		if r.Method == "OPTIONS" {
+			w.WriteHeader(http.StatusNoContent)
+			return true
+		}
+		if r.Method != "POST" {
+			w.WriteHeader(http.StatusMethodNotAllowed)
+			return true
+		}
+		// Spam protection: at most 5 messages per hour from one address (local testing is exempt).
+		if ip, _, err := net.SplitHostPort(r.RemoteAddr); err == nil && ip != "127.0.0.1" && ip != "::1" {
+			a.mu.Lock()
+			if a.contactHits == nil {
+				a.contactHits = map[string][]time.Time{}
+			}
+			cutoff := time.Now().Add(-time.Hour)
+			recent := a.contactHits[ip][:0]
+			for _, ts := range a.contactHits[ip] {
+				if ts.After(cutoff) {
+					recent = append(recent, ts)
+				}
+			}
+			if len(recent) >= 5 {
+				a.contactHits[ip] = recent
+				a.mu.Unlock()
+				http.Error(w, "Too many messages. Please try again later or call the school office.", http.StatusTooManyRequests)
+				return true
+			}
+			a.contactHits[ip] = append(recent, time.Now())
+			a.mu.Unlock()
+		}
+		r.Body = http.MaxBytesReader(w, r.Body, 16384)
+		var input struct {
+			Name    string `json:"name"`
+			Phone   string `json:"phone"`
+			Email   string `json:"email"`
+			Subject string `json:"subject"`
+			Message string `json:"message"`
+		}
+		if strings.HasPrefix(r.Header.Get("Content-Type"), "application/json") {
+			if err := json.NewDecoder(r.Body).Decode(&input); err != nil {
+				http.Error(w, "Invalid contact message payload", http.StatusBadRequest)
+				return true
+			}
+		} else {
+			if err := r.ParseForm(); err != nil {
+				http.Error(w, "Invalid contact form data", http.StatusBadRequest)
+				return true
+			}
+			input.Name = r.FormValue("name")
+			input.Phone = r.FormValue("phone")
+			input.Email = r.FormValue("email")
+			input.Subject = r.FormValue("subject")
+			input.Message = r.FormValue("message")
+		}
+		name := strings.TrimSpace(input.Name)
+		phone := strings.TrimSpace(input.Phone)
+		email := strings.ToLower(strings.TrimSpace(input.Email))
+		subject := strings.TrimSpace(input.Subject)
+		body := strings.TrimSpace(input.Message)
+		if name == "" || len(name) > 100 || phone == "" || len(phone) > 30 || len(email) > 254 || subject == "" || len(subject) > 140 || body == "" || len(body) > 1500 {
+			http.Error(w, "Enter a valid name, phone, subject, and message.", http.StatusBadRequest)
+			return true
+		}
+		rec := ContactEnquiry{
+			ID:          "MSG-" + strings.ToUpper(token()[:6]),
+			SenderName:  name,
+			SenderPhone: phone,
+			SenderEmail: email,
+			Subject:     subject,
+			Message:     body,
+			Status:      "Unread",
+			SubmittedAt: time.Now().Format("2006-01-02 15:04"),
+		}
+		a.mu.Lock()
+		a.contacts = append([]ContactEnquiry{rec}, a.contacts...)
+		_ = a.saveContacts()
+		a.mu.Unlock()
+		w.Header().Set("Content-Type", "application/json; charset=utf-8")
+		w.WriteHeader(http.StatusCreated)
+		_ = json.NewEncoder(w).Encode(map[string]any{"ok": true, "id": rec.ID})
 		return true
 	}
 	return false
