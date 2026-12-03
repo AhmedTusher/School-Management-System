@@ -495,6 +495,75 @@ func (a *App) handleOfficeAction(w http.ResponseWriter, r *http.Request, u User,
 		}
 
 		return true, false
+
+	} else if action == "admission-dates-update" {
+
+		// update important admission milestone dates shown on admission-process.html
+		dOpen := strings.TrimSpace(r.FormValue("date_open"))
+		dDeadline := strings.TrimSpace(r.FormValue("date_deadline"))
+		dExam := strings.TrimSpace(r.FormValue("date_exam"))
+		dResults := strings.TrimSpace(r.FormValue("date_results"))
+		dClasses := strings.TrimSpace(r.FormValue("date_classes"))
+
+		if dOpen == "" || len(dOpen) > 60 || dDeadline == "" || len(dDeadline) > 60 || dExam == "" || len(dExam) > 60 || dResults == "" || len(dResults) > 60 || dClasses == "" || len(dClasses) > 60 {
+			v.Error = "Enter valid admission date labels (up to 60 characters each)."
+		} else {
+			if a.seats.Dates == nil {
+				a.seats.Dates = map[string]string{}
+			}
+
+			a.seats.Dates["open"] = dOpen
+			a.seats.Dates["deadline"] = dDeadline
+			a.seats.Dates["exam"] = dExam
+			a.seats.Dates["results"] = dResults
+			a.seats.Dates["classes"] = dClasses
+
+			if err := a.saveSeats(); err != nil {
+				v.Error = "Unable to save admission dates."
+			} else {
+				v.Success = "Important admission dates updated on the Admission Process page."
+			}
+		}
+
+		return true, false
+
+	} else if action == "admission-files-update" {
+
+		// replace admission policy, prospectus, or blank form PDF shown on admission-process.html
+		ensureSeatDefaults(&a.seats)
+		updated := false
+
+		for _, item := range []struct {
+			field string
+			key   string
+		}{
+			{"policy_file", "policy"},
+			{"prospectus_file", "prospectus"},
+			{"form_file", "form"},
+		} {
+			pdfPath, err := a.saveUploadedResultPDF(r, item.field)
+			if err == nil {
+				oldPath := a.seats.Files[item.key]
+				if strings.HasPrefix(oldPath, "downloads/results/") {
+					_ = os.Remove(filepath.Join(a.frontendDir, filepath.FromSlash(oldPath)))
+				}
+				a.seats.Files[item.key] = pdfPath
+				updated = true
+			} else if err == os.ErrInvalid {
+				v.Error = "Choose a valid PDF file (up to 5 MB)."
+				return true, false
+			}
+		}
+
+		if !updated {
+			v.Error = "Choose at least one PDF file to upload."
+		} else if err := a.saveSeats(); err != nil {
+			v.Error = "Unable to save uploaded admission files."
+		} else {
+			v.Success = "Admission Policy & Form files updated on the Admission Process page."
+		}
+
+		return true, false
 	}
 
 	// ----------------------------------------------------------------
@@ -850,6 +919,110 @@ func (a *App) handleOfficeAction(w http.ResponseWriter, r *http.Request, u User,
 	}
 
 	// ----------------------------------------------------------------
+	// Contact Page details & visitor enquiry messages
+	// ----------------------------------------------------------------
+	if action == "contact-info-update" {
+
+		// update phone, email, address, visiting hours, Facebook, and Instagram URLs shown on contact.html & home.html
+		cPhone := strings.TrimSpace(r.FormValue("contact_phone"))
+		cEmail := strings.ToLower(strings.TrimSpace(r.FormValue("contact_email")))
+		cAddr := strings.TrimSpace(r.FormValue("contact_address"))
+		cHours := strings.TrimSpace(r.FormValue("contact_hours"))
+		cFB, validFB := normalizeSocialURL(r.FormValue("contact_facebook"), "https://www.facebook.com/")
+		cIG, validIG := normalizeSocialURL(r.FormValue("contact_instagram"), "https://www.instagram.com/")
+
+		if cPhone == "" || len(cPhone) > 40 || !validEmail(cEmail) || cAddr == "" || len(cAddr) > 240 || cHours == "" || len(cHours) > 160 || len(cFB) > 240 || len(cIG) > 240 || !validFB || !validIG {
+			v.Error = "Enter a valid phone, email, address, visiting hours, and Facebook/Instagram links or handles."
+		} else {
+			a.stats.ContactPhone = cPhone
+			a.stats.ContactEmail = cEmail
+			a.stats.ContactAddress = cAddr
+			a.stats.ContactHours = cHours
+			a.stats.ContactFacebook = cFB
+			a.stats.ContactInstagram = cIG
+
+			if err := a.saveStats(); err != nil {
+				v.Error = "Unable to save public contact details."
+			} else {
+				v.Success = "Public Contact Page details updated."
+			}
+		}
+
+		return true, false
+
+	} else if action == "contact-msg-reply" {
+
+		msgID := strings.TrimSpace(r.FormValue("msg_id"))
+		replyText := strings.TrimSpace(r.FormValue("reply_text"))
+
+		if len(replyText) > 1500 {
+			v.Error = "Reply text must be 1500 characters or fewer."
+			return true, false
+		}
+
+		idx := -1
+		for i, m := range a.contacts {
+			if m.ID == msgID {
+				idx = i
+				break
+			}
+		}
+
+		if idx == -1 {
+			v.Error = "Contact message not found."
+		} else {
+			a.contacts[idx].Status = "Replied"
+			a.contacts[idx].AdminReply = replyText
+			a.contacts[idx].RepliedAt = now.Format("2006-01-02 15:04")
+
+			if err := a.saveContacts(); err != nil {
+				v.Error = "Unable to save contact message update."
+			} else {
+				target := a.contacts[idx]
+
+				if target.SenderEmail != "" && replyText != "" {
+					subj := "Re: " + target.Subject + " — S. M. Pilot Model School"
+					body := "Dear " + target.SenderName + ",\n\n" + replyText + "\n\nRegards,\nOffice of the Headmaster\nS. M. Pilot Model School"
+					go func(to, s, b string) {
+						_ = a.sendSchoolEmail(to, s, b)
+					}(target.SenderEmail, subj, body)
+					v.Success = "Marked " + msgID + " as Replied and sent email reply to " + target.SenderEmail + "."
+				} else {
+					v.Success = "Message " + msgID + " marked as Replied."
+				}
+			}
+		}
+
+		return true, false
+
+	} else if action == "contact-msg-delete" {
+
+		msgID := strings.TrimSpace(r.FormValue("msg_id"))
+		idx := -1
+
+		for i, m := range a.contacts {
+			if m.ID == msgID {
+				idx = i
+				break
+			}
+		}
+
+		if idx == -1 {
+			v.Error = "Contact message not found."
+		} else {
+			a.contacts = append(a.contacts[:idx], a.contacts[idx+1:]...)
+
+			if err := a.saveContacts(); err != nil {
+				v.Error = "Unable to delete contact message."
+			} else {
+				v.Success = "Contact message " + msgID + " removed."
+			}
+		}
+
+		return true, false
+	}
+
+	// ----------------------------------------------------------------
 	// School Admin accounts (Super Admin only)
 	// ----------------------------------------------------------------
 	if action == "admin-create" || action == "admin-reset" || action == "admin-delete" {
@@ -947,4 +1120,37 @@ func (a *App) handleOfficeAction(w http.ResponseWriter, r *http.Request, u User,
 	}
 
 	return false, false
+}
+
+/*
+ * normalizeSocialURL turns a handle, social domain path, or full URL into a safe https link
+ */
+func normalizeSocialURL(raw, defaultBase string) (string, bool) {
+
+	s := strings.TrimSpace(raw)
+	s = strings.TrimPrefix(s, "@")
+	if s == "" {
+		return "", true
+	}
+
+	if strings.ContainsAny(s, " \t\r\n") {
+		return "", false
+	}
+
+	lower := strings.ToLower(s)
+	if strings.HasPrefix(lower, "http://") || strings.HasPrefix(lower, "https://") {
+		return s, true
+	}
+
+	// reject non-http schemes such as javascript: or data:
+	if strings.Contains(s, ":") {
+		return "", false
+	}
+
+	if strings.HasPrefix(lower, "facebook.com/") || strings.HasPrefix(lower, "www.facebook.com/") || strings.HasPrefix(lower, "m.facebook.com/") || strings.HasPrefix(lower, "fb.com/") ||
+		strings.HasPrefix(lower, "instagram.com/") || strings.HasPrefix(lower, "www.instagram.com/") {
+		return "https://" + s, true
+	}
+
+	return defaultBase + strings.TrimLeft(s, "/"), true
 }
