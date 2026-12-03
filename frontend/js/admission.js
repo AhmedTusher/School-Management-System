@@ -28,6 +28,20 @@ const CLASS_SEAT_AVAILABILITY = {
   10: 5
 };
 
+const ADMISSION_DATES = {
+  open: '15 Nov 2026',
+  deadline: '15 Dec 2026',
+  exam: '22 Dec 2026',
+  results: '28 Dec 2026',
+  classes: '01 Jan 2027'
+};
+
+const ADMISSION_FILES = {
+  policy: 'downloads/admission-policy-2027.pdf',
+  prospectus: 'downloads/admission-prospectus.html',
+  form: 'downloads/application-form.html'
+};
+
 /*
  * canStartApplication checks whether a class (and Class 9 group) currently accepts online applications
  */
@@ -109,6 +123,20 @@ function getAdmissionRequirements(value) {
           ? translate('No seats', 'খালি নেই')
           : translate('Not confirmed', 'নিশ্চিত নয়');
     });
+
+    document.querySelectorAll('[data-admission-date]').forEach(node => {
+      const val = ADMISSION_DATES[node.dataset.admissionDate];
+      if (val) {
+        node.textContent = val;
+      }
+    });
+
+    document.querySelectorAll('[data-admission-file]').forEach(node => {
+      const val = ADMISSION_FILES[node.dataset.admissionFile];
+      if (val) {
+        node.setAttribute('href', val);
+      }
+    });
   }
 
   renderSeatInformation();
@@ -117,7 +145,7 @@ function getAdmissionRequirements(value) {
     ? 'http://localhost:8080'
     : '';
 
-  // Load current seat availability from the backend API
+  // Load current seat availability, dates, and files from the backend API
   fetch(baseApiURL + '/api/admissions/seats', { cache: 'no-store' })
     .then(r => (r.ok ? r.json() : null))
     .then(cfg => {
@@ -135,6 +163,22 @@ function getAdmissionRequirements(value) {
         Object.entries(cfg.classes).forEach(([k, v]) => {
           if (Number.isInteger(v)) {
             CLASS_SEAT_AVAILABILITY[Number(k)] = v;
+          }
+        });
+      }
+
+      if (cfg.dates && typeof cfg.dates === 'object') {
+        Object.entries(cfg.dates).forEach(([k, v]) => {
+          if (typeof v === 'string' && v.trim()) {
+            ADMISSION_DATES[k] = v.trim();
+          }
+        });
+      }
+
+      if (cfg.files && typeof cfg.files === 'object') {
+        Object.entries(cfg.files).forEach(([k, v]) => {
+          if (typeof v === 'string' && v.trim()) {
+            ADMISSION_FILES[k] = v.trim();
           }
         });
       }
