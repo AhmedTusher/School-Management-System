@@ -10,7 +10,7 @@
     <link rel="stylesheet" href="school-pages.css" />
     <link rel="stylesheet" href="language.css" />
     <script src="language.js" defer></script>
-    <script src="script.js" defer></script>
+    <script src="script.js?v=5" defer></script>
   </head>
   <body class="school-page">
     <header class="shared-page-header">
@@ -82,25 +82,39 @@
       </div>
       <p
         class="page-lead"
-        data-bn="ভর্তি, শিক্ষার্থীদের সহায়তা বা শিক্ষকের সাথে সাক্ষাতের জন্য স্কুল অফিসে যোগাযোগ করুন।"
+        data-bn="ভর্তি, শিক্ষার্থীদের সহায়তা বা শিক্ষকের সাথে সাক্ষাতের জন্য স্কুল অফিসে যোগাযোগ করুন অথবা নিচের ফর্মে বার্তা পাঠান।"
       >
         For admission enquiries, student support or a meeting with a teacher,
-        contact the school office.
+        contact the school office or send us a message below.
       </p>
+
       <div class="page-grid contact-grid">
         <section class="info-panel">
           <h2 data-bn="অফিসে ফোন করুন">Call the office</h2>
-          <a class="contact-value" href="tel:+8801700000000"
-            >+880 1700-000000</a
+          <a
+            class="contact-value"
+            id="contactPhoneLink"
+            href="tel:+8801711482910"
+            >+880 1711-482910</a
           >
           <p data-bn="আপনার প্রয়োজন সম্পর্কে অফিসে কথা বলুন।">
             Speak to the office about your enquiry.
           </p>
+          <p
+            class="contact-hours-note"
+            id="contactHoursText"
+            data-bn="রবিবার – বৃহস্পতিবার, সকাল ৯:০০ – বিকাল ৪:০০ (শুক্র ও শনিবার বন্ধ)"
+          >
+            Sunday – Thursday, 9:00 AM – 4:00 PM (Closed Friday &amp; Saturday)
+          </p>
         </section>
         <section class="info-panel">
           <h2 data-bn="ইমেইল করুন">Send an email</h2>
-          <a class="contact-value" href="mailto:school@example.com"
-            >school@example.com</a
+          <a
+            class="contact-value"
+            id="contactEmailLink"
+            href="mailto:office@smpilot.edu.bd"
+            >office@smpilot.edu.bd</a
           >
           <p data-bn="প্রয়োজন হলে শিক্ষার্থীর নাম ও শ্রেণি উল্লেখ করুন।">
             Include the student’s name and class when relevant.
@@ -109,6 +123,7 @@
         <section class="info-panel">
           <h2 data-bn="আমাদের ঠিকানা">Visit us</h2>
           <p
+            id="contactAddressText"
             data-bn="এস. এম. পাইলট মডেল স্কুল, বাঞ্ছারামপুর, ব্রাহ্মণবাড়িয়া, বাংলাদেশ।"
           >
             S. M. Pilot Model School, Bancharampur, Brahmanbaria, Bangladesh.
@@ -118,43 +133,94 @@
           </p>
         </section>
       </div>
+
       <div class="page-grid two-columns">
         <section class="info-panel">
-          <h2 data-bn="কীভাবে সাহায্য করতে পারি?">How can we help?</h2>
-          <details>
-            <summary data-bn="ভর্তির বিষয়ে জানতে চাই">
-              I have an admission question
-            </summary>
-            <p
-              data-bn="শ্রেণিভিত্তিক যোগ্যতা, কাগজপত্র ও খালি আসনের তথ্য ভর্তি প্রক্রিয়ার পাতায় দেখুন।"
-            >
-              Check the admission process for class requirements, documents and
-              seat availability.
-            </p>
-            <a
-              class="page-link"
-              href="admission-process.html"
-              data-bn="ভর্তি প্রক্রিয়া দেখুন →"
-              >View admission process →</a
-            >
-          </details>
-          <details>
-            <summary data-bn="শিক্ষকের সাথে দেখা করতে চাই">
-              I would like to meet a teacher
-            </summary>
-            <p
-              data-bn="শিক্ষার্থীর নাম, শ্রেণি এবং আলোচনার বিষয় জানিয়ে অফিসে ফোন করুন।"
-            >
-              Call the office with the student’s name, class and the subject you
-              would like to discuss.
-            </p>
-          </details>
+          <h2 data-bn="আমাদের বার্তা পাঠান">Send us a message</h2>
+          <p
+            data-bn="অভিভাবক ও ভিজিটররা সরাসরি স্কুল অফিসে প্রশ্ন বা বার্তা পাঠাতে পারবেন।"
+          >
+            Parents and visitors can send a direct enquiry to the school office.
+          </p>
+          <form class="contact-form" id="contactForm">
+            <div class="contact-form-row">
+              <label>
+                <span data-bn="আপনার নাম">Your name</span>
+                <input
+                  type="text"
+                  name="name"
+                  maxlength="100"
+                  required
+                  placeholder="e.g. Md. Karim Uddin"
+                />
+              </label>
+              <label>
+                <span data-bn="ফোন নম্বর">Phone number</span>
+                <input
+                  type="tel"
+                  name="phone"
+                  maxlength="30"
+                  required
+                  placeholder="017XX-XXXXXX"
+                />
+              </label>
+            </div>
+            <div class="contact-form-row">
+              <label>
+                <span data-bn="ইমেইল (ঐচ্ছিক)">Email (optional)</span>
+                <input
+                  type="email"
+                  name="email"
+                  maxlength="254"
+                  placeholder="parent@example.com"
+                />
+              </label>
+              <label>
+                <span data-bn="বিষয়">Subject</span>
+                <input
+                  type="text"
+                  name="subject"
+                  maxlength="140"
+                  required
+                  placeholder="e.g. Admission / Student login / Fees"
+                />
+              </label>
+            </div>
+            <label>
+              <span data-bn="বার্তা">Message</span>
+              <textarea
+                name="message"
+                rows="4"
+                maxlength="1500"
+                required
+                placeholder="Write your question or message here..."
+              ></textarea>
+            </label>
+            <button type="submit" class="contact-submit-btn" data-bn="বার্তা পাঠান">
+              Send message
+            </button>
+            <div
+              class="contact-form-status"
+              id="contactFormStatus"
+              role="status"
+              aria-live="polite"
+              hidden
+            ></div>
+          </form>
         </section>
+
         <section class="info-panel">
           <h2 data-bn="স্কুলের অবস্থান">Find the school</h2>
-          <p data-bn="বাঞ্ছারামপুর, ব্রাহ্মণবাড়িয়া">
-            Bancharampur, Brahmanbaria
-          </p>
+          <div class="contact-map-wrap">
+            <iframe
+              class="contact-map-frame"
+              title="S. M. Pilot Model School Location Map"
+              src="https://www.google.com/maps?q=S.M.+Pilot+Model+School+Bancharampur+Brahmanbaria&output=embed"
+              loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade"
+              allowfullscreen
+            ></iframe>
+          </div>
           <a
             class="page-link"
             href="https://www.google.com/maps/search/?api=1&amp;query=S.M.+Pilot+Model+School+Bancharampur+Brahmanbaria"
@@ -165,9 +231,155 @@
           >
         </section>
       </div>
+
+      <section class="info-panel" style="margin-top: 28px">
+        <h2 data-bn="কীভাবে সাহায্য করতে পারি?">How can we help?</h2>
+        <details>
+          <summary data-bn="ভর্তির বিষয়ে জানতে চাই">
+            I have an admission question
+          </summary>
+          <p
+            data-bn="শ্রেণিভিত্তিক যোগ্যতা, কাগজপত্র ও খালি আসনের তথ্য ভর্তি প্রক্রিয়ার পাতায় দেখুন।"
+          >
+            Check the admission process for class requirements, documents and
+            seat availability.
+          </p>
+          <a
+            class="page-link"
+            href="admission-process.html"
+            data-bn="ভর্তি প্রক্রিয়া দেখুন →"
+            >View admission process →</a
+          >
+        </details>
+        <details>
+          <summary data-bn="শিক্ষকের সাথে দেখা করতে চাই">
+            I would like to meet a teacher
+          </summary>
+          <p
+            data-bn="শিক্ষার্থীর নাম, শ্রেণি এবং আলোচনার বিষয় জানিয়ে অফিসে ফোন করুন।"
+          >
+            Call the office with the student’s name, class and the subject you
+            would like to discuss.
+          </p>
+        </details>
+        <details>
+          <summary data-bn="বেতন, ভর্তি ফি এবং রসিদ সম্পর্কে">
+            School fees, dues and payment enquiry
+          </summary>
+          <p
+            data-bn="মাসিক বেতন, সেশন ফি বা ছাড়পত্র সংক্রান্ত তথ্যের জন্য অফিস সময়ে স্কুল কাউন্টারে যোগাযোগ করুন।"
+          >
+            Visit the school accounts desk during office hours or call the office
+            with the student’s ID and class.
+          </p>
+        </details>
+        <details>
+          <summary data-bn="পরীক্ষার ফলাফল ও নম্বরপত্র কোথায় পাবো?">
+            Where can I check exam results and report cards?
+          </summary>
+          <p
+            data-bn="শিক্ষার্থী পোর্টালে লগইন করে শ্রেণিভিত্তিক ফলাফল PDF এবং ব্যক্তিগত নম্বরপত্র দেখা ও ডাউনলোড করা যাবে।"
+          >
+            Sign in to the Student Portal to view subject marks, attendance, and
+            official class result sheet PDFs.
+          </p>
+          <a class="page-link" href="/login" data-bn="শিক্ষার্থী লগইন →"
+            >Open Student Portal →</a
+          >
+        </details>
+        <details>
+          <summary data-bn="শিক্ষার্থী লগইনে সমস্যা হচ্ছে">
+            Student portal login problems or forgotten password
+          </summary>
+          <p
+            data-bn="পাসওয়ার্ড ভুলে গেলে Forgot Password ব্যবহার করুন অথবা নতুন অস্থায়ী পাসওয়ার্ডের জন্য স্কুল অফিসে যোগাযোগ করুন।"
+          >
+            Use the Forgot Password option on the login page or contact the
+            school office with the student’s name and class ID to reset your
+            password.
+          </p>
+          <a
+            class="page-link"
+            href="/forgot-password"
+            data-bn="পাসওয়ার্ড রিসেট করুন →"
+            >Reset password →</a
+          >
+        </details>
+        <details>
+          <summary data-bn="স্কুল ও অফিসের সময়সূচি কী?">
+            What are the school and office hours?
+          </summary>
+          <p
+            data-bn="স্কুল অফিস রবিবার থেকে বৃহস্পতিবার সকাল ৯টা থেকে বিকাল ৪টা পর্যন্ত খোলা থাকে (শুক্র ও শনিবার সাপ্তাহিক ছুটি)।"
+          >
+            The school office is open Sunday through Thursday from 9:00 AM to
+            4:00 PM (closed on Friday and Saturday).
+          </p>
+        </details>
+      </section>
     </main>
+
     <footer class="school-page-footer">
-      S. M. Pilot Model School · Established 1948
+      <div class="school-footer-grid">
+        <div>
+          <h3 data-bn="এস. এম. পাইলট মডেল স্কুল">S. M. Pilot Model School</h3>
+          <p
+            id="footerAddressText"
+            data-bn="বাঞ্ছারামপুর, ব্রাহ্মণবাড়িয়া, বাংলাদেশ · প্রতিষ্ঠিত ১৯৪৮"
+          >
+            S. M. Pilot Model School, Bancharampur, Brahmanbaria, Bangladesh.
+          </p>
+        </div>
+        <div>
+          <h4 data-bn="দ্রুত লিংক">Quick Links</h4>
+          <ul class="school-footer-links">
+            <li><a href="home.html#home" data-bn="প্রচ্ছদ">Home</a></li>
+            <li><a href="about.html" data-bn="আমাদের সম্পর্কে">About</a></li>
+            <li><a href="admission.html" data-bn="ভর্তি">Admission</a></li>
+            <li><a href="notice.html" data-bn="বিজ্ঞপ্তি">Notice</a></li>
+            <li><a href="teachers.html" data-bn="শিক্ষকবৃন্দ">Teachers</a></li>
+            <li><a href="/login" data-bn="শিক্ষার্থী লগইন">Student Login</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 data-bn="যোগাযোগ ও সোশ্যাল মিডিয়া">Connect</h4>
+          <p class="footer-contact-line">
+            <span data-bn="ফোন:">Phone:</span>
+            <a id="footerPhoneText" href="tel:+8801711482910">+880 1711-482910</a>
+          </p>
+          <p class="footer-contact-line">
+            <span data-bn="ইমেইল:">Email:</span>
+            <a id="footerEmailLink" href="mailto:office@smpilot.edu.bd"
+              >office@smpilot.edu.bd</a
+            >
+          </p>
+          <p class="footer-contact-line" style="display: flex; flex-wrap: wrap; gap: 14px; margin-top: 8px">
+            <a
+              class="page-link"
+              id="contactFacebookLink"
+              href="https://www.facebook.com/smpilotmodelschool"
+              target="_blank"
+              rel="noopener noreferrer"
+              style="margin-top: 0"
+              data-bn="ফেসবুক পেজ ↗"
+              >Facebook Page ↗</a
+            >
+            <a
+              class="page-link"
+              id="contactInstagramLink"
+              href="https://www.instagram.com/smpilotmodelschool"
+              target="_blank"
+              rel="noopener noreferrer"
+              style="margin-top: 0"
+              data-bn="ইনস্টাগ্রাম পেজ ↗"
+              >Instagram Page ↗</a
+            >
+          </p>
+        </div>
+      </div>
+      <div class="school-footer-bottom">
+        S. M. Pilot Model School · Established 1948
+      </div>
     </footer>
   </body>
 </html>
