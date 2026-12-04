@@ -319,66 +319,6 @@
     font-size: .75rem;
   }
 
-  /* Desktop Inline Navigation (public pages) */
-  @media (min-width: 1120px) {
-    body:not(.portal-page) .navbar {
-      padding: 24px 3%;
-      gap: 14px;
-    }
-
-    body:not(.portal-page) .menu-btn {
-      display: none;
-    }
-
-    body:not(.portal-page) .navbar .menu {
-      position: static;
-      width: auto;
-      max-width: none;
-      height: auto;
-      margin: 0 auto;
-      padding: 0;
-      display: flex;
-      align-items: center;
-      flex-wrap: nowrap;
-      gap: 2px;
-      background: transparent;
-      border: 0;
-      box-shadow: none;
-      overflow: visible;
-      transform: none;
-      visibility: visible;
-      transition: none;
-      z-index: auto;
-    }
-
-    body:not(.portal-page) .menu-head {
-      display: none;
-    }
-
-    body:not(.portal-page) .navbar .menu a {
-      padding: 8px 10px;
-      border-left: 0;
-      border-bottom: 2px solid transparent;
-      border-radius: 6px;
-      font-size: .88rem;
-      font-weight: 600;
-      white-space: nowrap;
-    }
-
-    body:not(.portal-page) .navbar .menu a:hover,
-    body:not(.portal-page) .navbar .menu a:focus-visible,
-    body:not(.portal-page) .navbar .menu a.active {
-      background: #ffffff14;
-      color: #f8c985;
-      border-left-color: transparent;
-      border-bottom-color: #f8c985;
-    }
-
-    body:not(.portal-page) .navbar .language-toggle {
-      margin-left: 0;
-    }
-  }
-
   /* Responsive Navbar & Menu */
   @media (max-width: 800px) {
     .navbar {
