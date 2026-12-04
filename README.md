@@ -7,7 +7,7 @@ Bilingual (**English / বাংলা**) school website and four-role web porta
 ## Features
 
 ### Public Website (`frontend/`)
-- **Home (`home.html`):** Hero showcase, live *"School at a glance"* counters (`/api/stats`), quick announcement banner, desktop inline navbar & mobile slide-out menu, and synced school phone/email/social footer.
+- **Home (`home.html`):** Hero showcase, live *"School at a glance"* counters (`/api/stats`), quick announcement banner, slide-out navigation menu, and synced school phone/email/social footer.
 - **About (`about.html`):** School heritage, vision/values, and admin-managed UNO (Chairperson), Head Teacher, and extra leadership quote cards (`/api/stats`).
 - **Teachers Directory (`teachers.html`):** Live faculty profiles with Head Teacher highlight and instant search by name, subject, role, or qualification (`/api/teachers`).
 - **Online Admissions (`admission.html`, `admission-process.html`, `admission-form.html`):**
