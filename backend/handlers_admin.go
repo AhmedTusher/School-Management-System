@@ -628,6 +628,7 @@ func (a *App) serveAdmin(w http.ResponseWriter, r *http.Request, id string, u Us
 	v.Notices = append([]NoticeRecord(nil), a.notices...)
 	v.Gallery = append([]GalleryItem(nil), a.gallery...)
 	v.Seats = a.seats
+	v.AdmissionFiles = admissionFileRows(a.seats)
 	v.Admissions = append([]AdmissionApplication(nil), a.admissions...)
 	v.Achievements = append([]AchievementRecord(nil), a.achievements...)
 	v.Stats = a.stats

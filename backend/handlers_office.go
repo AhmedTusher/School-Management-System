@@ -564,6 +564,34 @@ func (a *App) handleOfficeAction(w http.ResponseWriter, r *http.Request, u User,
 		}
 
 		return true, false
+
+	} else if action == "admission-file-delete" {
+
+		// Remove one admission document. Uploaded files are deleted from disk;
+		// built-in default files stay on disk and are only unlinked.
+		ensureSeatDefaults(&a.seats)
+		key := strings.TrimSpace(r.FormValue("file_key"))
+		labels := map[string]string{"policy": "Admission Policy", "prospectus": "Admission Prospectus", "form": "Blank Application Form"}
+		oldPath, known := a.seats.Files[key]
+
+		if _, ok := labels[key]; !ok || !known {
+			v.Error = "Unknown admission file."
+		} else if oldPath == "" {
+			v.Error = labels[key] + " is already removed."
+		} else {
+			a.seats.Files[key] = ""
+			if err := a.saveSeats(); err != nil {
+				a.seats.Files[key] = oldPath
+				v.Error = "Unable to remove the file."
+			} else {
+				if strings.HasPrefix(oldPath, "downloads/results/") {
+					_ = os.Remove(filepath.Join(a.frontendDir, filepath.FromSlash(oldPath)))
+				}
+				v.Success = labels[key] + " removed from the Admission Process page."
+			}
+		}
+
+		return true, false
 	}
 
 	// ----------------------------------------------------------------

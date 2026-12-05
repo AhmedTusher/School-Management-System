@@ -131,12 +131,20 @@ function getAdmissionRequirements(value) {
       }
     });
 
+    // An empty file path means the school office deleted that document: hide its button.
+    let shownFiles = 0;
     document.querySelectorAll('[data-admission-file]').forEach(node => {
       const val = ADMISSION_FILES[node.dataset.admissionFile];
+      node.hidden = val === '';
       if (val) {
         node.setAttribute('href', val);
       }
+      if (!node.hidden) shownFiles++;
     });
+    const noFiles = document.getElementById('admissionFilesEmpty');
+    if (noFiles) {
+      noFiles.hidden = shownFiles > 0;
+    }
   }
 
   renderSeatInformation();
@@ -177,7 +185,7 @@ function getAdmissionRequirements(value) {
 
       if (cfg.files && typeof cfg.files === 'object') {
         Object.entries(cfg.files).forEach(([k, v]) => {
-          if (typeof v === 'string' && v.trim()) {
+          if (typeof v === 'string') {
             ADMISSION_FILES[k] = v.trim();
           }
         });

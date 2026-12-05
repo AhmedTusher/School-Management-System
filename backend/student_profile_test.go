@@ -1,8 +1,11 @@
 package main
 
 import (
+	"net/http"
+	"net/url"
 	"path/filepath"
 	"testing"
+	"time"
 )
 
 func TestNextStudentIDIsClassBasedAndUnique(t *testing.T) {
@@ -73,5 +76,35 @@ func TestExamSummariesRankAndGPA(t *testing.T) {
 	}
 	if tie := a.examSummaries(a.users["tie@example.com"]); !tie[0].Failed || tie[0].GPA != 0 {
 		t.Fatal("a failed subject should give GPA 0")
+	}
+}
+
+func TestAdmissionFileDelete(t *testing.T) {
+	a, err := newApp(filepath.Join(t.TempDir(), "accounts.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	a.users["office@example.com"] = User{Email: "office@example.com", Role: "admin"}
+	a.sessions["s"] = Session{"office@example.com", "csrf", time.Now().Add(time.Hour)}
+	c := &http.Cookie{Name: "school_session", Value: "s"}
+	ensureSeatDefaults(&a.seats)
+	form := url.Values{"csrf": {"csrf"}, "action": {"admission-file-delete"}, "file_key": {"policy"}}
+	if w := request(a, "POST", "/admin?tab=admissions", form, c); w.Code != 303 {
+		t.Fatalf("delete failed: %d", w.Code)
+	}
+	if p, ok := a.seats.Files["policy"]; !ok || p != "" {
+		t.Fatalf("policy should be removed, got %q", p)
+	}
+	ensureSeatDefaults(&a.seats)
+	if a.seats.Files["policy"] != "" {
+		t.Fatal("deleted file came back after defaults were applied")
+	}
+	if a.seats.Files["form"] == "" {
+		t.Fatal("other files must stay")
+	}
+	form.Set("file_key", "../../etc")
+	request(a, "POST", "/admin?tab=admissions", form, c)
+	if _, ok := a.seats.Files["../../etc"]; ok {
+		t.Fatal("unknown key accepted")
 	}
 }

@@ -829,3 +829,18 @@
 .marks-save { margin: 0; width: auto; }
 @media (max-width: 560px) { .marks-input { width: 70px; } .marks-table td, .marks-table th { padding: 8px 6px; } }
 .marks-card form[hidden] { display: none !important; }
+
+/* ---------- Admin: admission document files ---------- */
+.adm-files { display: flex; flex-direction: column; gap: 10px; }
+.adm-file-row { padding: 12px 14px; border: 1px solid #e2e8f0; border-radius: 12px; background: #f8fafc; }
+.adm-file-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.adm-file-top strong { color: #0c1930; }
+.adm-file-status { padding: 2px 9px; border-radius: 999px; background: #e2e8f0; color: #475569; font-size: 0.74rem; font-weight: 800; }
+.adm-file-status.uploaded { background: #dcfce7; color: #166534; }
+.adm-file-status.removed { background: #fee2e2; color: #991b1b; }
+.adm-file-actions { margin-left: auto; display: flex; align-items: center; gap: 12px; font-size: 0.86rem; font-weight: 700; }
+.adm-file-delete { padding: 5px 12px; border: 1px solid #fecaca; border-radius: 8px; background: #fff; color: #dc2626; font: inherit; cursor: pointer; }
+.adm-file-delete:hover { background: #fef2f2; }
+.adm-file-upload { display: block; margin: 10px 0 4px; font-size: 0.8rem; font-weight: 700; color: #64748b; }
+.adm-files input[type="file"] { margin: 0; }
+form[hidden] { display: none !important; }

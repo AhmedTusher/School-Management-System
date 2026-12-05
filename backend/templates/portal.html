@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/language.css">
   <link rel="stylesheet" href="/portal.css?v=super-admin-ui-9">
-  <link rel="stylesheet" href="/portal-admin.css?v=4">
+  <link rel="stylesheet" href="/portal-admin.css?v=5">
   <link rel="stylesheet" href="/portal-student.css?v=6">
   <script src="/language.js" defer></script>
   <script src="/script.js" defer></script>
@@ -1589,18 +1589,36 @@
 
           <section class="portal-card profile-form">
             <h2 data-bn="ভর্তি নীতিমালা ও ফর্ম ফাইল">Admission Policy &amp; Printable Form Files</h2>
-            <p class="card-desc">Upload replacement PDF files (up to 5 MB) for the Policy, Prospectus, and Blank Application Form buttons on the Admission Process page.</p>
-            <form action="/admin?tab=admissions" method="post" enctype="multipart/form-data">
+            <p class="card-desc">These are the download buttons on the public Admission Process page. Upload a PDF (up to 5 MB) to replace a file, or delete it to hide its button.</p>
+            <form action="/admin?tab=admissions" method="post" enctype="multipart/form-data" class="adm-files">
               <input type="hidden" name="csrf" value="{{.CSRF}}">
               <input type="hidden" name="action" value="admission-files-update">
-              <label for="f_pol">Admission Policy PDF — <a href="/{{index .Seats.Files "policy"}}" target="_blank">View current ↗</a></label>
-              <input id="f_pol" name="policy_file" type="file" accept="application/pdf,.pdf">
-              <label for="f_pro">Admission Prospectus PDF — <a href="/{{index .Seats.Files "prospectus"}}" target="_blank">View current ↗</a></label>
-              <input id="f_pro" name="prospectus_file" type="file" accept="application/pdf,.pdf">
-              <label for="f_frm">Blank Application Form PDF — <a href="/{{index .Seats.Files "form"}}" target="_blank">View current ↗</a></label>
-              <input id="f_frm" name="form_file" type="file" accept="application/pdf,.pdf">
-              <button class="portal-button" style="margin-top:10px">Upload selected admission PDFs</button>
+              {{range .AdmissionFiles}}
+              <div class="adm-file-row">
+                <div class="adm-file-top">
+                  <strong>{{.Label}}</strong>
+                  <span class="adm-file-status{{if eq .Status "Removed"}} removed{{else if eq .Status "Uploaded"}} uploaded{{end}}">{{.Status}}</span>
+                  <span class="adm-file-actions">
+                    {{if .Path}}
+                    <a href="/{{.Path}}" target="_blank" rel="noopener">View ↗</a>
+                    <button type="submit" class="adm-file-delete" form="adm-del-{{.Key}}">Delete</button>
+                    {{end}}
+                  </span>
+                </div>
+                <label class="adm-file-upload" for="adm-up-{{.Key}}">{{if .Path}}Replace with a new PDF{{else}}Upload a PDF{{end}}</label>
+                <input id="adm-up-{{.Key}}" name="{{.Field}}" type="file" accept="application/pdf,.pdf">
+              </div>
+              {{end}}
+              <button class="portal-button" style="margin-top:12px">Upload selected PDFs</button>
             </form>
+            {{range .AdmissionFiles}}{{if .Path}}
+            <form id="adm-del-{{.Key}}" action="/admin?tab=admissions" method="post" hidden
+              onsubmit="return confirm('Delete the {{.Label}} file? Its button will be removed from the Admission Process page.');">
+              <input type="hidden" name="csrf" value="{{$.CSRF}}">
+              <input type="hidden" name="action" value="admission-file-delete">
+              <input type="hidden" name="file_key" value="{{.Key}}">
+            </form>
+            {{end}}{{end}}
           </section>
         </div>
 

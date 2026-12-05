@@ -401,17 +401,44 @@ func ensureSeatDefaults(s *SeatConfig) {
 		s.Files = map[string]string{}
 	}
 
-	if s.Files["policy"] == "" {
-		s.Files["policy"] = "downloads/admission-policy-2027.pdf"
+	// A key that was never set gets the built-in file. A key set to "" means
+	// the admin deleted that file, so it stays empty and the page hides its buttons.
+	for key, def := range defaultAdmissionFiles {
+		if _, ok := s.Files[key]; !ok {
+			s.Files[key] = def
+		}
 	}
+}
 
-	if s.Files["prospectus"] == "" {
-		s.Files["prospectus"] = "downloads/admission-prospectus.html"
-	}
+var defaultAdmissionFiles = map[string]string{
+	"policy":     "downloads/admission-policy-2027.pdf",
+	"prospectus": "downloads/admission-prospectus.html",
+	"form":       "downloads/application-form.html",
+}
 
-	if s.Files["form"] == "" {
-		s.Files["form"] = "downloads/application-form.html"
+// AdmissionFileRow is one row of the admin "Admission Policy & Printable Form Files" card.
+type AdmissionFileRow struct {
+	Key, Label, Field, Path, Status string
+}
+
+func admissionFileRows(s SeatConfig) []AdmissionFileRow {
+	rows := []AdmissionFileRow{
+		{Key: "policy", Label: "Admission Policy", Field: "policy_file"},
+		{Key: "prospectus", Label: "Admission Prospectus", Field: "prospectus_file"},
+		{Key: "form", Label: "Blank Application Form", Field: "form_file"},
 	}
+	for i := range rows {
+		rows[i].Path = s.Files[rows[i].Key]
+		switch {
+		case rows[i].Path == "":
+			rows[i].Status = "Removed"
+		case strings.HasPrefix(rows[i].Path, "downloads/results/"):
+			rows[i].Status = "Uploaded"
+		default:
+			rows[i].Status = "Default file"
+		}
+	}
+	return rows
 }
 
 func defaultSeats() SeatConfig {

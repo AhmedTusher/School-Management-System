@@ -1169,3 +1169,6 @@ iframe {
   color: #fff;
   line-height: 1.6;
 }
+
+/* A document the school office deleted */
+.secondary-action[hidden],#admissionFilesEmpty[hidden]{display:none!important}

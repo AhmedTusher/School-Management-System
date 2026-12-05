@@ -80,6 +80,7 @@ type View struct {
 	BirthDateLabel                    string          // e.g. "15 April 2011"
 	StudentNotices                    []StudentNotice // bell notifications
 	MarkSheets                        []MarkSheet     // admin mark entry, one per exam
+	AdmissionFiles                    []AdmissionFileRow
 }
 
 // A phone number may have digits, +, -, spaces and brackets (6-20 characters).
