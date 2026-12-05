@@ -4,3 +4,4 @@
 *.test
 *.out
 **/data/smtp.json
+**/data/password_requests.json

@@ -5,6 +5,7 @@ package main
 import (
 	"fmt"
 	"log"
+	"os"
 	"regexp"
 	"sort"
 	"strconv"
@@ -276,6 +277,16 @@ func markSheets(p User, subjects []Subject, active string) []MarkSheet {
 
 // studentEmailDomain is the school domain used for auto-generated student logins.
 const studentEmailDomain = "smpilot.edu.bd"
+
+// schoolAddressCanReceiveEmail is false while @smpilot.edu.bd has no mail server:
+// those addresses are login names only. Set SCHOOL_DOMAIN_EMAIL=true once the
+// school has real mailboxes on its domain, and reset codes are emailed there too.
+func schoolAddressCanReceiveEmail(email string) bool {
+	if !strings.HasSuffix(strings.ToLower(email), "@"+studentEmailDomain) {
+		return true
+	}
+	return os.Getenv("SCHOOL_DOMAIN_EMAIL") == "true"
+}
 
 // studentIDFor builds a student ID from admission year, class and roll: 2026, 9, 1 -> 2026-09-001.
 func studentIDFor(year, class, roll int) string {

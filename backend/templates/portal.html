@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/language.css">
   <link rel="stylesheet" href="/portal.css?v=super-admin-ui-9">
-  <link rel="stylesheet" href="/portal-admin.css?v=8">
+  <link rel="stylesheet" href="/portal-admin.css?v=9">
   <link rel="stylesheet" href="/portal-student.css?v=6">
   <script src="/language.js" defer></script>
   <script src="/script.js" defer></script>
@@ -99,7 +99,7 @@
         the school.</p>
       <form action="{{.LoginPath}}" method="post" autocomplete="off">
         <label for="email" data-bn="ইমেইল">Email</label><input id="email" name="email" type="email" autocomplete="off"
-          maxlength="254" placeholder="name@smpilot.edu.bd" required>
+          maxlength="254" placeholder="{{if eq .LoginPath "/login"}}202609001@smpilot.edu.bd{{else}}name@smpilot.edu.bd{{end}}" required>
         <label for="password" data-bn="পাসওয়ার্ড">Password</label><input id="password" name="password" type="password"
           autocomplete="new-password" maxlength="128" placeholder="••••••••" required>
         <button class="portal-button" data-bn="লগইন">Log in</button>
@@ -107,15 +107,38 @@
       <p class="portal-hint" data-bn="প্রথমবার লগইন করার পর নিজের পাসওয়ার্ড ঠিক করতে হবে।">On your first login, you
         will be asked to choose your own password.</p>
       <div class="portal-links">
-        <a href="/forgot-password" data-bn="পাসওয়ার্ড ভুলে গেছেন?">Forgot your password?</a>
+        <a href="/forgot-password{{if not .AdminLogin}}?who=student{{end}}" data-bn="পাসওয়ার্ড ভুলে গেছেন?">Forgot your password?</a>
+      </div>
+    </section>
+    {{else if eq .Mode "student-forgot"}}
+    <section class="portal-card login-card">
+      <span class="eyebrow" data-bn="শিক্ষার্থী পোর্টাল">Student portal</span>
+      <h1 data-bn="পাসওয়ার্ড ভুলে গেছেন?">Forgot your password?</h1>
+      {{if .Success}}
+      <p data-bn="স্কুল অফিস আপনাকে একটি নতুন অস্থায়ী পাসওয়ার্ড দেবে। প্রথম লগইনে আপনি নিজের নতুন পাসওয়ার্ড ঠিক করবেন।">The school
+        office will give you a new temporary password. When you log in with it, you will choose your own new password.</p>
+      {{else}}
+      <p data-bn="আপনার স্টুডেন্ট আইডি বা স্কুল লগইন ইমেইল দিন। আমরা স্কুল অফিসকে জানিয়ে দেব।">Please contact your school
+        office for a new password. Enter your Student ID or school login below and we will let the office know.</p>
+      <form action="/forgot-password?who=student" method="post" autocomplete="off">
+        <input type="hidden" name="who" value="student">
+        <label for="login" data-bn="স্টুডেন্ট আইডি বা লগইন ইমেইল">Student ID or login email</label><input id="login"
+          name="login" maxlength="254" placeholder="2026-09-001 or 202609001@smpilot.edu.bd" required>
+        <button class="portal-button" data-bn="স্কুল অফিসকে জানান">Tell the school office</button>
+      </form>
+      {{end}}
+      <div class="portal-links">
+        <a href="/login" data-bn="← শিক্ষার্থী লগইনে ফিরে যান">← Back to student login</a>
       </div>
     </section>
     {{else if eq .Mode "forgot"}}
     <section class="portal-card login-card">
       <span class="eyebrow" data-bn="অ্যাকাউন্ট পুনরুদ্ধার">Account recovery</span>
       <h1 data-bn="পাসওয়ার্ড ভুলে গেছেন?">Forgot your password?</h1>
-      <p data-bn="আপনার স্কুলের ইমেইল দিন। আমরা ৬ সংখ্যার একটি যাচাইকরণ কোড পাঠাব।">Enter your registered email address
+      <p data-bn="আপনার নিবন্ধিত ইমেইল দিন। আমরা ৬ সংখ্যার একটি যাচাইকরণ কোড পাঠাব।">Enter your registered email address
         to receive a 6-digit verification code.</p>
+      <p class="portal-hint">Are you a student? <a href="/forgot-password?who=student"
+          data-bn="শিক্ষার্থীদের জন্য এখানে">Use the student page</a> instead.</p>
       <form action="/forgot-password" method="post" autocomplete="off">
         <label for="email" data-bn="স্কুলের ইমেইল">School email</label><input id="email" name="email" type="email"
           autocomplete="off" maxlength="254" placeholder="your.name@smpilot.edu.bd" required>
@@ -231,7 +254,8 @@
     {{else}}
     <nav class="admin-tabs" aria-label="Admin sections">
       <a href="/admin" class="{{if eq .Tab ""}}active{{end}}">Overview</a>
-      <a href="/admin?tab=students" class="{{if or (eq .Tab "students") (eq .Tab "student" )}}active{{end}}">Students</a>
+      <a href="/admin?tab=students" class="{{if or (eq .Tab "students") (eq .Tab "student" )}}active{{end}}">Students{{if .PasswordRequests}} <span
+          class="tab-badge" title="Students waiting for a new password">{{len .PasswordRequests}}</span>{{end}}</a>
       <a href="/admin?tab=results" class="{{if eq .Tab "results"}}active{{end}}">Result PDFs</a>
       <a href="/admin?tab=admissions" class="{{if eq .Tab "admissions"}}active{{end}}">Admissions</a>
       <a href="/admin?tab=notices" class="{{if eq .Tab "notices"}}active{{end}}">Notices</a>
@@ -246,6 +270,7 @@
     </nav>
     {{end}}
 {{if and (not .IsTeacher) (eq .Tab "")}}
+{{template "pw-requests" .}}
 <div class="overview-grid">
   <a class="overview-card" href="/admin?tab=students"><span class="overview-count">{{len .Students}}</span><strong>Students</strong><span>Database, profiles and parent contacts</span></a>
   <a class="overview-card" href="/admin?tab=results"><span class="overview-count">{{len .ResultPDFs}}</span><strong>Result PDFs</strong><span>Publish official all-subject Result PDFs</span></a>
@@ -549,6 +574,7 @@
     {{end}}
     {{/* TAB: Students - add a student and the searchable student database table. */}}
     {{if eq .Tab "students"}}
+    {{template "pw-requests" .}}
     <details class="add-student-wrap">
       <summary class="portal-button add-student-summary">＋ Add new student</summary>
       <div class="admin-layout">
@@ -2516,3 +2542,40 @@
 </body>
 
 </html>
+{{define "pw-requests"}}
+{{if .PasswordRequests}}
+<section class="portal-card pw-requests" aria-labelledby="pw-requests-title">
+  <div class="pw-requests-head">
+    <span class="pw-requests-icon" aria-hidden="true">🔑</span>
+    <div>
+      <h2 id="pw-requests-title">{{len .PasswordRequests}} {{if eq (len .PasswordRequests) 1}}student has{{else}}students have{{end}} forgotten their password</h2>
+      <p class="card-desc">Check who is asking, then issue a temporary password and give it to the student in person.</p>
+    </div>
+  </div>
+  <ul class="pw-requests-list">
+    {{range .PasswordRequests}}
+    <li>
+      <div class="pw-who">
+        <strong>{{.Name}}</strong>
+        <span>{{if .StudentID}}{{.StudentID}} · {{end}}Class {{.Class}} · {{.Email}}</span>
+        <small>Asked {{.AtLabel}}</small>
+      </div>
+      <div class="pw-actions">
+        <form action="/admin?tab=students" method="post"
+          onsubmit="return confirm('Issue a new temporary password for {{.Name}}? Their current password will stop working.');">
+          <input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="action" value="reset">
+          <input type="hidden" name="email" value="{{.Email}}">
+          <button class="portal-button">Issue temporary password</button>
+        </form>
+        <form action="/admin?tab=students" method="post">
+          <input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="action" value="pw-request-dismiss">
+          <input type="hidden" name="request_id" value="{{.ID}}">
+          <button class="secondary-button">Dismiss</button>
+        </form>
+      </div>
+    </li>
+    {{end}}
+  </ul>
+</section>
+{{end}}
+{{end}}

@@ -56,8 +56,9 @@ type View struct {
 	ClassRoutinePDF                   string
 	ClassRoutineUpdated               string // date the routine was uploaded
 	RollClass                         string
-	RollClasses                       []string // classes this teacher may take attendance for
-	CurrentYear                       int      // default admission year on the Add student form
+	PasswordRequests                  []PasswordRequest // students who asked the office for a new password
+	CurrentYear                       int               // default admission year on the Add student form
+	RollClasses                       []string          // classes this teacher may take attendance for
 	RollSubject                       string
 	RollDate                          string
 	RollExam                          string
@@ -190,6 +191,35 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	// Forgot password, step 1: enter email, we make a 6-digit code (valid 15 minutes).
+	if r.URL.Path == "/forgot-password" && (r.URL.Query().Get("who") == "student" || r.FormValue("who") == "student") {
+		// Students: school logins cannot receive email, so the request goes to the
+		// school office, which issues a temporary password. The answer is the same
+		// whether or not the student exists, so it reveals nothing.
+		v := View{Mode: "student-forgot", Title: "Forgot password"}
+		if r.Method == "POST" {
+			input := strings.TrimSpace(r.FormValue("login"))
+			if input == "" || len(input) > 254 {
+				v.Error = "Enter your Student ID or school login email."
+				a.render(w, v)
+				return
+			}
+			if u, ok := a.findStudentForHelp(input); ok {
+				if err := a.addPasswordRequest(u, now); err != nil {
+					v.Error = "Something went wrong. Please contact the school office directly."
+					a.render(w, v)
+					return
+				}
+			}
+			http.Redirect(w, r, "/forgot-password?who=student&sent=1", 303)
+			return
+		}
+		v.Success = ""
+		if r.URL.Query().Get("sent") == "1" {
+			v.Success = "Thank you. The school office has been told that you forgot your password. Please contact the school office to collect a new temporary password."
+		}
+		a.render(w, v)
+		return
+	}
 	if r.URL.Path == "/forgot-password" {
 		v := View{Mode: "forgot", Title: "Forgot password"}
 		if r.Method == "POST" {
@@ -197,6 +227,10 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			candidate, exists := a.users[email]
 			if !validEmail(email) {
 				v.Error = "Enter a valid school email address."
+			} else if a.emailConfigured() && !schoolAddressCanReceiveEmail(email) {
+				// School login names (…@smpilot.edu.bd) have no inbox, so a code would never arrive.
+				// Checked before the account lookup, so it says nothing about whether the account exists.
+				v.Error = "School login emails (…@" + studentEmailDomain + ") cannot receive email, so we cannot send you a code. Please ask the school office: they will give you a temporary password, and you choose a new one when you log in."
 			} else if !exists {
 				v.Error = "No account found with that email address."
 			} else {

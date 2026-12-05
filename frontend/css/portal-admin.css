@@ -865,3 +865,18 @@ form[hidden] { display: none !important; }
 .student-id-preview span{color:#5b6b7f}
 .student-id-preview strong{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:600;color:#14324f;text-align:right}
 .student-id-preview div:last-child strong{font-family:inherit;font-weight:500}
+
+/* Forgot-password requests from students */
+.tab-badge{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;margin-left:4px;border-radius:999px;background:#d93025;color:#fff;font-size:.72rem;font-weight:700;line-height:1;vertical-align:middle}
+.pw-requests{margin-bottom:20px;border-left:4px solid #e8a317;background:#fffaf0}
+.pw-requests-head{display:flex;gap:12px;align-items:flex-start}
+.pw-requests-head h2{margin:0 0 4px;font-size:1.1rem}
+.pw-requests-icon{font-size:1.5rem;line-height:1}
+.pw-requests-list{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:10px}
+.pw-requests-list li{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 14px;border:1px solid #f0dfb8;border-radius:10px;background:#fff}
+.pw-who{display:flex;flex-direction:column;gap:2px}
+.pw-who span{color:#41556b;font-size:.9rem}
+.pw-who small{color:#7a8899}
+.pw-actions{display:flex;gap:8px;flex-wrap:wrap}
+.pw-actions form{margin:0}
+.pw-actions button{width:auto;margin:0;padding:8px 14px}

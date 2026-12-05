@@ -537,6 +537,25 @@ func (a *App) serveAdmin(w http.ResponseWriter, r *http.Request, id string, u Us
 					v.Success = "Attendance recorded for " + subj + " on " + dateStr + " (" + status + ")."
 				}
 			}
+		} else if action == "pw-request-dismiss" {
+			// The office handled a forgot-password request another way.
+			id := strings.TrimSpace(r.FormValue("request_id"))
+			var out []PasswordRequest
+			for _, p := range a.pwRequests {
+				if p.ID != id {
+					out = append(out, p)
+				}
+			}
+			if len(out) == len(a.pwRequests) {
+				v.Error = "That request was already handled."
+			} else {
+				a.pwRequests = out
+				if err := a.savePasswordRequests(); err != nil {
+					v.Error = "Unable to update requests."
+				} else {
+					v.Success = "Request dismissed."
+				}
+			}
 		} else if action == "student-delete" {
 			// Remove a student account and end any active login sessions for that student.
 			if !exists || student.Role != "student" {
@@ -552,6 +571,7 @@ func (a *App) serveAdmin(w http.ResponseWriter, r *http.Request, id string, u Us
 							delete(a.sessions, key)
 						}
 					}
+					a.clearPasswordRequests(email)
 					v.Success = "Student account (" + email + ") removed."
 					tab = "students"
 					profileEmail = ""
@@ -581,6 +601,7 @@ func (a *App) serveAdmin(w http.ResponseWriter, r *http.Request, id string, u Us
 				tempPass = temporary
 				tempEmail = email
 				tempAccountType = "student"
+				a.clearPasswordRequests(email)
 				if action == "create" {
 					v.Success = "Student account created. Student ID: " + student.StudentID + " · Login email: " + email
 				} else {
@@ -667,6 +688,7 @@ func (a *App) serveAdmin(w http.ResponseWriter, r *http.Request, id string, u Us
 	v.Stats = a.stats
 	v.ResultPDFs = append([]ResultPDFRecord(nil), a.resultPDFs...)
 	v.Contacts = append([]ContactEnquiry(nil), a.contacts...)
+	v.PasswordRequests = append([]PasswordRequest(nil), a.pwRequests...)
 	if tab == "attendance" {
 		rc := strings.TrimSpace(r.URL.Query().Get("roll_class"))
 		if rc == "" {

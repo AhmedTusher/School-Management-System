@@ -285,3 +285,97 @@ func TestCreateStudentWithChosenRoll(t *testing.T) {
 		}
 	}
 }
+
+// School login emails (@smpilot.edu.bd) have no inbox, so when email is set up
+// the site tells the user to ask the office and creates no reset code. The
+// answer is the same whether or not the account exists.
+func TestSchoolLoginEmailResetGoesToOffice(t *testing.T) {
+	for _, k := range []string{"SMTP_HOST", "SMTP_USER", "SMTP_PASS", "SMTP_FROM", "SMTP_PORT"} {
+		t.Setenv(k, "")
+	}
+	t.Setenv("SMTP_HOST", "smtp.invalid")
+	t.Setenv("SMTP_PORT", "587")
+	t.Setenv("SMTP_USER", "office@example.com")
+	t.Setenv("SMTP_PASS", "x")
+	t.Setenv("SMTP_FROM", "office@example.com")
+	t.Setenv("SCHOOL_DOMAIN_EMAIL", "")
+	a, err := newApp(filepath.Join(t.TempDir(), "accounts.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !a.emailConfigured() {
+		t.Skip("email settings are not read from SMTP_* here")
+	}
+	a.users["202609001@smpilot.edu.bd"] = User{Email: "202609001@smpilot.edu.bd", Name: "Pupil", Role: "student"}
+	var bodies []string
+	for _, email := range []string{"202609001@smpilot.edu.bd", "nobody@smpilot.edu.bd"} {
+		w := request(a, "POST", "/forgot-password", url.Values{"email": {email}}, nil)
+		if w.Code != 200 || !strings.Contains(w.Body.String(), "ask the school office") {
+			t.Fatalf("%s: expected the office message, got %d", email, w.Code)
+		}
+		if _, ok := a.resets[email]; ok {
+			t.Fatalf("%s: no reset code should be made", email)
+		}
+		bodies = append(bodies, w.Body.String())
+	}
+	if strings.Contains(bodies[0], "No account found") || strings.Contains(bodies[1], "No account found") {
+		t.Fatal("the message must not reveal whether the account exists")
+	}
+}
+
+// A student who forgot their password is told to contact the office, and the
+// office sees the request; issuing a temporary password clears it.
+func TestStudentForgotPasswordNotifiesOffice(t *testing.T) {
+	a, err := newApp(filepath.Join(t.TempDir(), "accounts.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	a.users["202609001@smpilot.edu.bd"] = User{Email: "202609001@smpilot.edu.bd", Name: "Karim", StudentID: "2026-09-001", Class: "9", Role: "student"}
+	a.users["office@example.com"] = User{Email: "office@example.com", Role: "admin"}
+	a.sessions["adm"] = Session{"office@example.com", "csrf", time.Now().Add(time.Hour)}
+	admin := &http.Cookie{Name: "school_session", Value: "adm"}
+
+	// Same answer for a real student (found by ID without dashes) and an unknown one.
+	for _, login := range []string{"202609001", "2099-01-999"} {
+		w := request(a, "POST", "/forgot-password?who=student", url.Values{"who": {"student"}, "login": {login}}, nil)
+		if w.Code != 303 || w.Header().Get("Location") != "/forgot-password?who=student&sent=1" {
+			t.Fatalf("%s: expected redirect to the thank-you page, got %d %q", login, w.Code, w.Header().Get("Location"))
+		}
+	}
+	if page := request(a, "GET", "/forgot-password?who=student&sent=1", nil, nil).Body.String(); !strings.Contains(page, "contact the school office") {
+		t.Fatal("student should be told to contact the school office")
+	}
+	if len(a.pwRequests) != 1 || a.pwRequests[0].StudentID != "2026-09-001" {
+		t.Fatalf("expected one request for Karim, got %+v", a.pwRequests)
+	}
+	if len(a.resets) != 0 {
+		t.Fatal("no email code should be made for students")
+	}
+	// Asking twice keeps one request.
+	request(a, "POST", "/forgot-password?who=student", url.Values{"who": {"student"}, "login": {"202609001@smpilot.edu.bd"}}, nil)
+	if len(a.pwRequests) != 1 {
+		t.Fatal("a repeated request should not be listed twice")
+	}
+
+	// The office sees it on the Overview with a badge on the Students tab.
+	page := request(a, "GET", "/admin", nil, admin).Body.String()
+	if !strings.Contains(page, "forgotten their password") && !strings.Contains(page, "has forgotten") || !strings.Contains(page, "Karim") || !strings.Contains(page, `class="tab-badge"`) {
+		t.Fatal("admin overview should show the request")
+	}
+
+	// Issuing a temporary password clears it.
+	request(a, "POST", "/admin?tab=students", url.Values{"csrf": {"csrf"}, "action": {"reset"}, "email": {"202609001@smpilot.edu.bd"}}, admin)
+	if len(a.pwRequests) != 0 || !a.users["202609001@smpilot.edu.bd"].MustChange {
+		t.Fatal("issuing a temporary password should clear the request")
+	}
+	if page := request(a, "GET", "/admin?tab=students", nil, admin).Body.String(); !strings.Contains(page, "Temporary password:") || strings.Contains(page, `class="tab-badge"`) {
+		t.Fatal("expected the temporary password and no badge")
+	}
+
+	// Dismiss works too.
+	request(a, "POST", "/forgot-password?who=student", url.Values{"who": {"student"}, "login": {"2026-09-001"}}, nil)
+	request(a, "POST", "/admin", url.Values{"csrf": {"csrf"}, "action": {"pw-request-dismiss"}, "request_id": {a.pwRequests[0].ID}}, admin)
+	if len(a.pwRequests) != 0 {
+		t.Fatal("dismiss should remove the request")
+	}
+}

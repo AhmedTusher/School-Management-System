@@ -40,6 +40,7 @@ type App struct {
 	stats        SchoolStats
 	resultPDFs   []ResultPDFRecord
 	contacts     []ContactEnquiry
+	pwRequests   []PasswordRequest // students who asked the office for a new password
 	contactHits  map[string][]time.Time
 	sessions     map[string]Session
 	flashes     map[string]FlashData
@@ -96,6 +97,9 @@ func newApp(file string) (*App, error) {
 		return nil, err
 	}
 	if err := a.loadAdmissions(); err != nil {
+		return nil, err
+	}
+	if err := a.loadPasswordRequests(); err != nil {
 		return nil, err
 	}
 	if err := a.loadSessions(); err != nil {
