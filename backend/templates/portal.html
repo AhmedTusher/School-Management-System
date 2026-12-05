@@ -7,7 +7,7 @@
   <title>{{.Title}} | S. M. Pilot Model School</title>
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/language.css">
-  <link rel="stylesheet" href="/portal.css?v=super-admin-ui-8">
+  <link rel="stylesheet" href="/portal.css?v=super-admin-ui-9">
   <link rel="stylesheet" href="/portal-admin.css?v=1">
   <link rel="stylesheet" href="/portal-student.css?v=4">
   <script src="/language.js" defer></script>
@@ -83,9 +83,17 @@
     {{end}}
     {{if eq .Mode "login"}}
     <section class="portal-card login-card">
+      <nav class="login-switch" aria-label="Choose login type">
+        <a href="/login" class="{{if not .AdminLogin}}active{{end}}"{{if not .AdminLogin}} aria-current="page"{{end}}>
+          <span aria-hidden="true">🎓</span> <span data-bn="শিক্ষার্থী">Student</span>
+        </a>
+        <a href="/admin/login" class="{{if .AdminLogin}}active{{end}}"{{if .AdminLogin}} aria-current="page"{{end}}>
+          <span aria-hidden="true">🏫</span> <span data-bn="শিক্ষক / অ্যাডমিন">Teacher / Admin</span>
+        </a>
+      </nav>
       {{if .AdminLogin}}<span class="eyebrow" data-bn="স্কুল অফিস ও অ্যাডমিন কনসোল">School office &amp;
         Administration</span>{{else}}<span class="eyebrow" data-bn="শিক্ষার্থী পোর্টাল">Student portal</span>{{end}}
-      {{if .AdminLogin}}<h1 data-bn="অ্যাডমিন লগইন">Admin login</h1>{{else}}<h1 data-bn="শিক্ষার্থী লগইন">Student login
+      {{if .AdminLogin}}<h1 data-bn="শিক্ষক ও অ্যাডমিন লগইন">Teacher &amp; Admin login</h1>{{else}}<h1 data-bn="শিক্ষার্থী লগইন">Student login
       </h1>{{end}}
       <p data-bn="স্কুলের দেওয়া ইমেইল ও পাসওয়ার্ড দিয়ে লগইন করুন।">Sign in with the email and password provided by
         the school.</p>
@@ -99,9 +107,7 @@
       <p class="portal-hint" data-bn="প্রথমবার লগইন করার পর নিজের পাসওয়ার্ড ঠিক করতে হবে।">On your first login, you
         will be asked to choose your own password.</p>
       <div class="portal-links">
-        <a href="/forgot-password" data-bn="পাসওয়ার্ড ভুলে গেছেন?">Forgot your password?</a> ·
-        {{if .AdminLogin}}<a href="/login" data-bn="শিক্ষার্থী লগইন →">Student login →</a>{{else}}<a href="/admin/login"
-          data-bn="অ্যাডমিন লগইন →">Admin / School office login →</a>{{end}}
+        <a href="/forgot-password" data-bn="পাসওয়ার্ড ভুলে গেছেন?">Forgot your password?</a>
       </div>
     </section>
     {{else if eq .Mode "forgot"}}
