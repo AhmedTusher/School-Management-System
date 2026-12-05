@@ -269,6 +269,11 @@
   display: inline-block;
 }
 
+.edit-details[open] {
+  flex-basis: 100%;
+  width: 100%;
+}
+
 .edit-details summary {
   list-style: none;
 }
@@ -277,14 +282,33 @@
   display: none;
 }
 
+.row-actions form.edit-teacher-form,
 .edit-teacher-form {
   margin-top: 14px;
   padding: 16px;
+  width: 100%;
+  box-sizing: border-box;
   background: #f8fafc;
   border: 1.5px solid #cbd5e1;
   border-radius: 8px;
   display: grid;
   gap: 10px;
+}
+
+.teacher-row-identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.teacher-row-thumb {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: top center;
+  border: 1.5px solid #cbd5e1;
+  flex-shrink: 0;
 }
 
 /* ----------------------------------------------------------------
