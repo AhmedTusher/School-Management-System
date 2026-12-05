@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -107,6 +108,9 @@ func TestAdminCreationResetAndOrigins(t *testing.T) {
 	u, ok := a.users["pupil@example.com"]
 	if !ok || !u.MustChange || u.Role != "student" {
 		t.Fatal("account creation failed")
+	}
+	if want := fmt.Sprintf("%d-01-001", time.Now().Year()); u.StudentID != want {
+		t.Fatalf("expected generated student ID %s, got %q", want, u.StudentID)
 	}
 	oldHash := u.Hash
 	a.sessions["pupil-session"] = Session{u.Email, "pupil-csrf", time.Now().Add(time.Hour)}
@@ -370,12 +374,11 @@ func TestAttendancePageAccess(t *testing.T) {
 	u.MustChange = false
 	a.users[u.Email] = u
 	w := request(a, "GET", "/student/attendance?id=someone-else", nil, c)
-	if w.Code != 200 || !strings.Contains(w.Body.String(), "Own Student") || !strings.Contains(w.Body.String(), "attendance-rows") {
+	if w.Code != 200 || !strings.Contains(w.Body.String(), "Own Student") || !strings.Contains(w.Body.String(), "sp-att-calendar") {
 		t.Fatal("attendance page failed")
 	}
-	w = request(a, "GET", "/student", nil, c)
-	if strings.Contains(w.Body.String(), "attendance-rows") || !strings.Contains(w.Body.String(), "/student/attendance") {
-		t.Fatal("dashboard separation failed")
+	if !strings.Contains(w.Body.String(), "var tab = 'attendance'") {
+		t.Fatal("/student/attendance should open the Attendance tab")
 	}
 }
 

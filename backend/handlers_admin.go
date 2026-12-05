@@ -1,7 +1,7 @@
 // handlers_admin.go - handles /admin role checks, student records, exam results,
 // report card PDFs, and teacher classroom attendance roll.
 // Office content management actions (teachers, notices, gallery, admissions,
-// achievements, stats, routine/calendar PDFs, school admins) live in handlers_office.go.
+// achievements, stats, class routine PDFs, school admins) live in handlers_office.go.
 package main
 
 import (
@@ -117,7 +117,6 @@ func (a *App) serveAdmin(w http.ResponseWriter, r *http.Request, id string, u Us
 		} else if action == "create" {
 			class := r.FormValue("class")
 			name := strings.TrimSpace(r.FormValue("name"))
-			studentID := strings.TrimSpace(r.FormValue("student_id"))
 			group := ""
 			if class == "9" || class == "10" {
 				group = r.FormValue("group")
@@ -131,15 +130,12 @@ func (a *App) serveAdmin(w http.ResponseWriter, r *http.Request, id string, u Us
 					classOK = true
 				}
 			}
-			if exists || !validEmail(email) || name == "" || len(name) > 100 || studentID == "" || len(studentID) > 50 || !classOK {
-				v.Error = "Enter a unique email, student ID, name and class (1–10)."
+			if exists || !validEmail(email) || name == "" || len(name) > 100 || !classOK {
+				v.Error = "Enter a unique email, name and class (1–10)."
 			}
-			for _, other := range a.users {
-				if other.StudentID == studentID && studentID != "" {
-					v.Error = "This student ID already has an account."
-				}
-			}
-			student = User{Email: email, Name: name, StudentID: studentID, Class: class, Group: group, Role: "student"}
+			// The ID is generated from the year and class, e.g. 2026-09-001.
+			studentID := a.nextStudentID(class, now.Year())
+			student = User{Email: email, Name: name, StudentID: studentID, Class: class, Group: group, Role: "student", Session: strconv.Itoa(now.Year())}
 		} else if action == "profile-update" {
 			// Save a student's profile: check every field first, and save only if all are valid.
 			name := strings.TrimSpace(r.FormValue("name"))
@@ -553,7 +549,7 @@ func (a *App) serveAdmin(w http.ResponseWriter, r *http.Request, id string, u Us
 				tempEmail = email
 				tempAccountType = "student"
 				if action == "create" {
-					v.Success = "Student account created: " + email
+					v.Success = "Student account created: " + email + " (Student ID " + student.StudentID + ")"
 				} else {
 					v.Success = "New temporary password issued for student: " + email
 				}
@@ -574,6 +570,9 @@ func (a *App) serveAdmin(w http.ResponseWriter, r *http.Request, id string, u Us
 			q := url.Values{"tab": {tab}}
 			if tab == "student" && profileEmail != "" {
 				q.Set("email", profileEmail)
+				if ex := strings.TrimSpace(r.FormValue("exam")); ex != "" && strings.HasPrefix(action, "result-") {
+					q.Set("exam", ex)
+				}
 			}
 			if tab == "attendance" {
 				if rc := strings.TrimSpace(r.FormValue("roll_class")); rc != "" {
@@ -590,6 +589,9 @@ func (a *App) serveAdmin(w http.ResponseWriter, r *http.Request, id string, u Us
 				}
 			}
 			dest += "?" + q.Encode()
+			if tab == "student" && strings.HasPrefix(action, "result-") {
+				dest += "#student-results"
+			}
 		}
 		http.Redirect(w, r, dest, 303)
 		return
@@ -626,6 +628,7 @@ func (a *App) serveAdmin(w http.ResponseWriter, r *http.Request, id string, u Us
 	v.Notices = append([]NoticeRecord(nil), a.notices...)
 	v.Gallery = append([]GalleryItem(nil), a.gallery...)
 	v.Seats = a.seats
+	v.AdmissionFiles = admissionFileRows(a.seats)
 	v.Admissions = append([]AdmissionApplication(nil), a.admissions...)
 	v.Achievements = append([]AchievementRecord(nil), a.achievements...)
 	v.Stats = a.stats
@@ -693,6 +696,7 @@ func (a *App) serveAdmin(w http.ResponseWriter, r *http.Request, id string, u Us
 		if p, ok := a.users[profileEmail]; ok && p.Role == "student" {
 			v.Profile = p
 			v.ProfileSubjects = subjectsFor(p)
+			v.MarkSheets = markSheets(p, v.ProfileSubjects, strings.TrimSpace(r.URL.Query().Get("exam")))
 			if r := []rune(strings.TrimSpace(p.Name)); len(r) > 0 {
 				v.ProfileInitial = strings.ToUpper(string(r[0]))
 			}

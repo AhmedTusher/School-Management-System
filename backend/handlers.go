@@ -19,6 +19,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -53,6 +54,7 @@ type View struct {
 	Contacts                          []ContactEnquiry
 	ClassResultPDFs                   []ResultPDFRecord
 	ClassRoutinePDF                   string
+	ClassRoutineUpdated               string // date the routine was uploaded
 	RollClass                         string
 	RollSubject                       string
 	RollDate                          string
@@ -70,6 +72,15 @@ type View struct {
 	MaskedParentPhone                 string
 	MaskedEmergencyPhone              string
 	MaskedBirthReg                    string
+	ExamSummaries                     []ExamSummary
+	AttendancePercent                 string // e.g. "87.5%", empty when nothing recorded
+	ClassRankLabel                    string // rank in the latest exam, e.g. "3rd of 42"
+	ClassRankExam                     string
+	LatestGPA                         string          // GPA in the latest exam, e.g. "4.19"
+	BirthDateLabel                    string          // e.g. "15 April 2011"
+	StudentNotices                    []StudentNotice // bell notifications
+	MarkSheets                        []MarkSheet     // admin mark entry, one per exam
+	AdmissionFiles                    []AdmissionFileRow
 }
 
 // A phone number may have digits, +, -, spaces and brackets (6-20 characters).
@@ -340,7 +351,7 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	v := View{User: u, CSRF: s.CSRF, Subjects: subjectsFor(u), Attendance: u.Attendance}
-	if r.URL.Path == "/student/attendance" && u.Role == "student" && len(u.Attendance) == 0 {
+	if (r.URL.Path == "/student" || r.URL.Path == "/student/attendance") && u.Role == "student" && len(u.Attendance) == 0 {
 		v.Attendance = sampleAttendance(v.Subjects)
 		v.DemoAttendance = true
 	}
@@ -433,8 +444,10 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		if a.stats.RoutinePDFs != nil {
 			if p := a.stats.RoutinePDFs[u.Class]; p != "" {
 				v.ClassRoutinePDF = p
+				v.ClassRoutineUpdated = a.stats.RoutineUpdated[u.Class]
 			} else if p := a.stats.RoutinePDFs["All"]; p != "" {
 				v.ClassRoutinePDF = p
+				v.ClassRoutineUpdated = a.stats.RoutineUpdated["All"]
 			}
 		}
 		for _, rp := range a.resultPDFs {
@@ -442,8 +455,25 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 				v.ClassResultPDFs = append(v.ClassResultPDFs, rp)
 			}
 		}
+		v.ExamSummaries = a.examSummaries(u)
+		if len(v.ExamSummaries) > 0 && v.ExamSummaries[0].RankLabel != "" {
+			v.ClassRankLabel = v.ExamSummaries[0].RankLabel
+			v.ClassRankExam = v.ExamSummaries[0].Exam
+		}
+		if len(v.ExamSummaries) > 0 {
+			v.LatestGPA = strconv.FormatFloat(v.ExamSummaries[0].GPA, 'f', 2, 64)
+		}
+		v.BirthDateLabel = u.DateOfBirth
+		if d, err := time.Parse("2006-01-02", u.DateOfBirth); err == nil {
+			v.BirthDateLabel = d.Format("2 January 2006")
+		}
+		if pct := attendancePercent(User{Attendance: v.Attendance}); pct != nil {
+			v.AttendancePercent = strconv.FormatFloat(*pct, 'f', 1, 64) + "%"
+		}
+		v.StudentNotices = studentNotices(&v)
 		if r.URL.Path == "/student/attendance" {
-			v.Mode = "attendance"
+			// Same dashboard, opened on the Attendance tab.
+			v.Tab = "attendance"
 			v.Title = "Your attendance"
 		}
 	}
@@ -500,6 +530,9 @@ func (a *App) static(w http.ResponseWriter, r *http.Request) {
 			continue
 		}
 		w.Header().Set("Cache-Control", "no-cache")
+		if strings.HasSuffix(strings.ToLower(p), ".pdf") {
+			w.Header().Set("X-Frame-Options", "SAMEORIGIN")
+		}
 		http.ServeFile(w, r, target)
 		return
 	}

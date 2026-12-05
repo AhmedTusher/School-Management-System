@@ -31,54 +31,6 @@ document.querySelectorAll('input[type="password"]').forEach(input => {
   updateLabel();
 });
 
-const attendanceSubject = document.getElementById('attendance-subject');
-const attendanceMessage = document.getElementById('attendance-message');
-if (attendanceSubject && attendanceMessage) {
-  function updateAttendanceMessage() {
-    const bangla = document.documentElement.lang === 'bn';
-    const locale = bangla ? 'bn-BD' : 'en-GB';
-    const subject = attendanceSubject.selectedOptions[0].textContent;
-    const history = document.getElementById('attendance-history');
-    const rows = [...document.querySelectorAll('#attendance-rows tr[data-subject]')];
-    let count = 0;
-    let attended = 0;
-    let held = 0;
-    rows.sort((a, b) => b.dataset.date.localeCompare(a.dataset.date)).forEach(row => {
-      const selected = Boolean(attendanceSubject.value) && row.dataset.subject === attendanceSubject.value;
-      row.hidden = !selected;
-      if (selected) count++;
-      const date = new Date(`${row.dataset.date}T12:00:00`);
-      if (!Number.isNaN(date.getTime())) {
-        row.cells[0].textContent = date.toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' });
-        row.cells[1].textContent = date.toLocaleDateString(locale, { weekday: 'long' });
-      }
-      const status = row.dataset.status;
-      if (selected) {
-        if (['present', 'absent'].includes(status)) held++;
-        if (status === 'present') attended++;
-      }
-      const labels = { present: ['Present', 'উপস্থিত'], absent: ['Absent', 'অনুপস্থিত'] };
-      row.cells[2].textContent = labels[status]?.[bangla ? 1 : 0] || (bangla ? 'নথিভুক্ত হয়নি' : 'Not recorded');
-      row.cells[2].className = Object.hasOwn(labels, status) ? `attendance-${status}` : '';
-      row.parentElement.insertBefore(row, document.getElementById('attendance-no-records'));
-    });
-    const summary = document.getElementById('attendance-summary');
-    summary.hidden = !attendanceSubject.value;
-    document.getElementById('attendance-percentage').textContent = held
-      ? new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 1 }).format(attended / held)
-      : '—';
-    document.getElementById('attendance-total').textContent = `${attended.toLocaleString(locale)} / ${held.toLocaleString(locale)}`;
-    history.hidden = !attendanceSubject.value;
-    document.getElementById('attendance-no-records').hidden = count > 0;
-    attendanceMessage.textContent = attendanceSubject.value
-      ? (bangla ? `${subject} — দৈনিক উপস্থিতির তালিকা` : `${subject} — daily attendance history`)
-      : (bangla ? 'কোনো বিষয় নির্বাচন করা হয়নি।' : 'No subject selected.');
-  }
-  attendanceSubject.addEventListener('change', updateAttendanceMessage);
-  document.addEventListener('schoollanguagechange', updateAttendanceMessage);
-  updateAttendanceMessage();
-}
-
 const studentClass = document.getElementById('class');
 const studentGroup = document.getElementById('student-group');
 const groupField = document.getElementById('student-group-field');

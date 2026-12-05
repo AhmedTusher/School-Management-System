@@ -7,9 +7,9 @@
   <title>{{.Title}} | S. M. Pilot Model School</title>
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/language.css">
-  <link rel="stylesheet" href="/portal.css?v=super-admin-ui-8">
-  <link rel="stylesheet" href="/portal-admin.css?v=1">
-  <link rel="stylesheet" href="/portal-student.css?v=1">
+  <link rel="stylesheet" href="/portal.css?v=super-admin-ui-9">
+  <link rel="stylesheet" href="/portal-admin.css?v=5">
+  <link rel="stylesheet" href="/portal-student.css?v=6">
   <script src="/language.js" defer></script>
   <script src="/script.js" defer></script>
   <script src="/portal.js" defer></script>
@@ -83,9 +83,17 @@
     {{end}}
     {{if eq .Mode "login"}}
     <section class="portal-card login-card">
+      <nav class="login-switch" aria-label="Choose login type">
+        <a href="/login" class="{{if not .AdminLogin}}active{{end}}"{{if not .AdminLogin}} aria-current="page"{{end}}>
+          <span aria-hidden="true">🎓</span> <span data-bn="শিক্ষার্থী">Student</span>
+        </a>
+        <a href="/admin/login" class="{{if .AdminLogin}}active{{end}}"{{if .AdminLogin}} aria-current="page"{{end}}>
+          <span aria-hidden="true">🏫</span> <span data-bn="শিক্ষক / অ্যাডমিন">Teacher / Admin</span>
+        </a>
+      </nav>
       {{if .AdminLogin}}<span class="eyebrow" data-bn="স্কুল অফিস ও অ্যাডমিন কনসোল">School office &amp;
         Administration</span>{{else}}<span class="eyebrow" data-bn="শিক্ষার্থী পোর্টাল">Student portal</span>{{end}}
-      {{if .AdminLogin}}<h1 data-bn="অ্যাডমিন লগইন">Admin login</h1>{{else}}<h1 data-bn="শিক্ষার্থী লগইন">Student login
+      {{if .AdminLogin}}<h1 data-bn="শিক্ষক ও অ্যাডমিন লগইন">Teacher &amp; Admin login</h1>{{else}}<h1 data-bn="শিক্ষার্থী লগইন">Student login
       </h1>{{end}}
       <p data-bn="স্কুলের দেওয়া ইমেইল ও পাসওয়ার্ড দিয়ে লগইন করুন।">Sign in with the email and password provided by
         the school.</p>
@@ -99,9 +107,7 @@
       <p class="portal-hint" data-bn="প্রথমবার লগইন করার পর নিজের পাসওয়ার্ড ঠিক করতে হবে।">On your first login, you
         will be asked to choose your own password.</p>
       <div class="portal-links">
-        <a href="/forgot-password" data-bn="পাসওয়ার্ড ভুলে গেছেন?">Forgot your password?</a> ·
-        {{if .AdminLogin}}<a href="/login" data-bn="শিক্ষার্থী লগইন →">Student login →</a>{{else}}<a href="/admin/login"
-          data-bn="অ্যাডমিন লগইন →">Admin / School office login →</a>{{end}}
+        <a href="/forgot-password" data-bn="পাসওয়ার্ড ভুলে গেছেন?">Forgot your password?</a>
       </div>
     </section>
     {{else if eq .Mode "forgot"}}
@@ -273,7 +279,7 @@
 <div class="admin-layout" style="margin-top:20px">
   <section class="portal-card">
     <h2 data-bn="শ্রেণির রুটিন (পিডিএফ)">Publish Class Routine (PDF)</h2>
-    <p class="card-desc">Upload the official weekly Class Routine PDF for a specific class (1–10) or all classes. Students in that class will see a download button on their Student Dashboard.</p>
+    <p class="card-desc">Upload the official weekly Class Routine PDF for a specific class (1–10) or all classes. Students in that class will see it in the Class routine section of their dashboard and get a notification.</p>
     <form action="/admin" method="post" enctype="multipart/form-data">
       <input type="hidden" name="csrf" value="{{.CSRF}}">
       <input type="hidden" name="action" value="routine-pdf-upload">
@@ -314,35 +320,6 @@
         </div>
       </article>
       {{end}}
-    </div>
-    {{end}}
-  </section>
-  <section class="portal-card">
-    <h2 data-bn="শিক্ষাবর্ষের সূচি (পিডিএফ)">Publish Academic Calendar (PDF)</h2>
-    <p class="card-desc">Upload the official yearly Academic Calendar PDF (exam dates, holidays and school events). Every student will see a download button on their Student Dashboard.</p>
-    <form action="/admin" method="post" enctype="multipart/form-data">
-      <input type="hidden" name="csrf" value="{{.CSRF}}">
-      <input type="hidden" name="action" value="calendar-pdf-upload">
-      <label for="calendar_pdf">Academic Calendar PDF (up to 5 MB)</label>
-      <input id="calendar_pdf" name="calendar_pdf" type="file" accept="application/pdf,.pdf" required>
-      <button class="portal-button">Publish Academic Calendar PDF</button>
-    </form>
-    {{if .Stats.CalendarPDF}}
-    <div class="account-list" style="margin-top:16px">
-      <article class="account-row">
-        <div class="row-header">
-          <h3>Academic Calendar PDF</h3>
-          <span class="status-pill pill-active">● Published</span>
-        </div>
-        <div class="row-actions" style="margin-top:8px">
-          <a class="secondary-button" href="/{{.Stats.CalendarPDF}}" target="_blank" style="text-decoration:none">View / Download PDF ↗</a>
-          <form action="/admin" method="post" onsubmit="return confirm('Remove the published Academic Calendar PDF?');">
-            <input type="hidden" name="csrf" value="{{.CSRF}}">
-            <input type="hidden" name="action" value="calendar-pdf-delete">
-            <button class="danger-button">Remove</button>
-          </form>
-        </div>
-      </article>
     </div>
     {{end}}
   </section>
@@ -581,8 +558,7 @@
             <input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="action" value="create">
             <label for="name" data-bn="শিক্ষার্থীর নাম">Student name</label><input id="name" name="name" maxlength="100"
               placeholder="e.g. Rahim Uddin" required>
-            <label for="student_id" data-bn="শিক্ষার্থী আইডি">Student ID</label><input id="student_id" name="student_id"
-              maxlength="50" placeholder="e.g. 2026-901" required>
+            <p class="card-desc" data-bn="শিক্ষার্থী আইডি স্বয়ংক্রিয়ভাবে তৈরি হবে (বছর-শ্রেণি-ক্রমিক, যেমন 2026-09-001)।">The Student ID is generated automatically from the year and class (e.g. 2026-09-001).</p>
             <label for="class" data-bn="শ্রেণি">Class</label><select id="class" name="class" required>
               <option value="" data-bn="শ্রেণি নির্বাচন করুন">Select class</option>
               <option>1</option>
@@ -848,36 +824,107 @@
         </select><button class="secondary-button">Save group</button></div>
     </form>
     {{end}}
-    <div class="admin-layout" id="student-results">
-      <section class="portal-card">
-        <h2>Published Subject Marks ({{len .Profile.Results}})</h2>
-        <p class="card-desc">Subject marks are published here by the school admin (teachers can only view progress).
-          Below are the marks currently recorded for <strong>{{.Profile.Name}}</strong>.</p>
-        {{if .Profile.Results}}
-        <div class="student-db-wrap" style="margin-top:12px">
-          <table class="student-db-table">
-            <thead>
-              <tr>
-                <th>Exam</th>
-                <th>Subject</th>
-                <th>Marks</th>
-                <th>Grade</th>
-              </tr>
-            </thead>
-            <tbody>
-              {{range .Profile.Results}}<tr>
-                <td>{{.Exam}}</td>
-                <td>{{.Subject}}</td>
-                <td>{{.Marks}}</td>
-                <td><strong>{{.Grade}}</strong></td>
-              </tr>{{end}}
-            </tbody>
-          </table>
+    <section class="portal-card marks-card" id="student-results">
+      <div class="marks-head">
+        <div>
+          <h2 data-bn="বিষয়ভিত্তিক নম্বর">Subject marks</h2>
+          <p class="card-desc">Enter marks out of 100 for {{.Profile.Name}} (Class {{.Profile.Class}}{{if .Profile.Group}} · {{.Profile.Group}}{{end}}). The grade is worked out automatically. Students see the marks as soon as you save.</p>
         </div>
-            {{else}}
-            <p class="empty-state">No subject marks have been published for {{.Profile.Name}} yet.</p>
+      </div>
+      <div class="marks-tabs" role="tablist" aria-label="Examination">
+        {{range $i, $m := .MarkSheets}}
+        <button type="button" role="tab" class="marks-tab{{if $m.Active}} active{{end}}" data-marks-tab="{{$i}}" aria-selected="{{if $m.Active}}true{{else}}false{{end}}">
+          <span>{{$m.Exam}}</span>
+          <small class="{{if eq $m.Entered (len $m.Rows)}}done{{else if $m.Entered}}partial{{end}}">{{$m.Entered}}/{{len $m.Rows}}</small>
+        </button>
+        {{end}}
+      </div>
+      {{range $i, $m := .MarkSheets}}
+      <form class="marks-sheet" data-marks-sheet="{{$i}}" action="/admin?tab=student&amp;email={{$.Profile.Email}}" method="post"{{if not $m.Active}} hidden{{end}}>
+        <input type="hidden" name="csrf" value="{{$.CSRF}}">
+        <input type="hidden" name="email" value="{{$.Profile.Email}}">
+        <input type="hidden" name="action" value="result-save-bulk">
+        <input type="hidden" name="exam" value="{{$m.Exam}}">
+        <table class="marks-table">
+          <thead>
+            <tr><th>Subject</th><th class="num">Marks (0–100)</th><th class="num">Grade</th><th></th></tr>
+          </thead>
+          <tbody>
+            {{range $j, $row := $m.Rows}}
+            <tr>
+              <td><strong>{{$row.Subject}}</strong><small>{{$row.Bangla}}</small></td>
+              <td class="num"><input class="marks-input" type="number" name="marks_{{$row.Subject}}" min="0" max="100" step="1" inputmode="numeric" value="{{$row.Marks}}" placeholder="—" aria-label="{{$row.Subject}} marks"></td>
+              <td class="num"><span class="marks-grade{{if not $row.Grade}} empty{{end}}{{if eq $row.Grade "F"}} fail{{end}}" data-grade>{{if $row.Grade}}{{$row.Grade}}{{else}}—{{end}}</span></td>
+              <td class="num">{{if $row.Marks}}<button type="submit" class="marks-remove" form="del-{{$i}}-{{$j}}" title="Remove {{$row.Subject}} marks" aria-label="Remove {{$row.Subject}} marks">✕</button>{{end}}</td>
+            </tr>
             {{end}}
-          </section>
+          </tbody>
+        </table>
+        <div class="marks-foot">
+          <div class="marks-summary">
+            <span>Total <strong data-total>{{$m.Total}}</strong> / {{len $m.Rows}}00</span>
+            <span>Entered <strong data-entered>{{$m.Entered}}</strong> of {{len $m.Rows}}</span>
+            <span>GPA <strong data-gpa>—</strong></span>
+          </div>
+          <button class="portal-button marks-save">Save {{$m.Exam}} marks</button>
+        </div>
+      </form>
+      {{range $j, $row := $m.Rows}}{{if $row.Marks}}
+      <form id="del-{{$i}}-{{$j}}" action="/admin?tab=student&amp;email={{$.Profile.Email}}" method="post" hidden
+        onsubmit="return confirm('Remove {{$row.Subject}} marks ({{$m.Exam}})?');">
+        <input type="hidden" name="csrf" value="{{$.CSRF}}">
+        <input type="hidden" name="email" value="{{$.Profile.Email}}">
+        <input type="hidden" name="action" value="result-delete">
+        <input type="hidden" name="exam" value="{{$m.Exam}}">
+        <input type="hidden" name="subject" value="{{$row.Subject}}">
+      </form>
+      {{end}}{{end}}
+      {{end}}
+    </section>
+    <script>
+      (function () {
+        function grade(m) {
+          return m >= 80 ? ['A+', 5] : m >= 70 ? ['A', 4] : m >= 60 ? ['A-', 3.5] : m >= 50 ? ['B', 3] : m >= 40 ? ['C', 2] : m >= 33 ? ['D', 1] : ['F', 0];
+        }
+        function update(sheet) {
+          var total = 0, entered = 0, points = 0, failed = false;
+          sheet.querySelectorAll('tbody tr').forEach(function (tr) {
+            var input = tr.querySelector('.marks-input');
+            var out = tr.querySelector('[data-grade]');
+            var raw = input.value.trim();
+            var m = Number(raw);
+            var valid = raw !== '' && Number.isInteger(m) && m >= 0 && m <= 100;
+            input.classList.toggle('invalid', raw !== '' && !valid);
+            if (!valid) { out.textContent = '—'; out.className = 'marks-grade empty'; return; }
+            var g = grade(m);
+            out.textContent = g[0];
+            out.className = 'marks-grade' + (g[0] === 'F' ? ' fail' : '');
+            total += m; entered++; points += g[1];
+            if (g[0] === 'F') failed = true;
+          });
+          sheet.querySelector('[data-total]').textContent = total;
+          sheet.querySelector('[data-entered]').textContent = entered;
+          sheet.querySelector('[data-gpa]').textContent = entered ? (failed ? '0.00 (F)' : (points / entered).toFixed(2)) : '—';
+        }
+        document.querySelectorAll('.marks-sheet').forEach(function (sheet) {
+          sheet.addEventListener('input', function () { update(sheet); });
+          update(sheet);
+        });
+        document.querySelectorAll('[data-marks-tab]').forEach(function (tab) {
+          tab.addEventListener('click', function () {
+            document.querySelectorAll('[data-marks-tab]').forEach(function (t) {
+              var on = t === tab;
+              t.classList.toggle('active', on);
+              t.setAttribute('aria-selected', on ? 'true' : 'false');
+            });
+            document.querySelectorAll('[data-marks-sheet]').forEach(function (sheet) {
+              sheet.hidden = sheet.dataset.marksSheet !== tab.dataset.marksTab;
+            });
+          });
+        });
+      })();
+    </script>
+    <div class="admin-layout admin-layout-single">
           <section class="portal-card">
             <h2>Publish All-Subject Report Card (PDF)</h2>
             <p class="card-desc">School Admin can publish an official all-subjects Report Card PDF for
@@ -1542,18 +1589,36 @@
 
           <section class="portal-card profile-form">
             <h2 data-bn="ভর্তি নীতিমালা ও ফর্ম ফাইল">Admission Policy &amp; Printable Form Files</h2>
-            <p class="card-desc">Upload replacement PDF files (up to 5 MB) for the Policy, Prospectus, and Blank Application Form buttons on the Admission Process page.</p>
-            <form action="/admin?tab=admissions" method="post" enctype="multipart/form-data">
+            <p class="card-desc">These are the download buttons on the public Admission Process page. Upload a PDF (up to 5 MB) to replace a file, or delete it to hide its button.</p>
+            <form action="/admin?tab=admissions" method="post" enctype="multipart/form-data" class="adm-files">
               <input type="hidden" name="csrf" value="{{.CSRF}}">
               <input type="hidden" name="action" value="admission-files-update">
-              <label for="f_pol">Admission Policy PDF — <a href="/{{index .Seats.Files "policy"}}" target="_blank">View current ↗</a></label>
-              <input id="f_pol" name="policy_file" type="file" accept="application/pdf,.pdf">
-              <label for="f_pro">Admission Prospectus PDF — <a href="/{{index .Seats.Files "prospectus"}}" target="_blank">View current ↗</a></label>
-              <input id="f_pro" name="prospectus_file" type="file" accept="application/pdf,.pdf">
-              <label for="f_frm">Blank Application Form PDF — <a href="/{{index .Seats.Files "form"}}" target="_blank">View current ↗</a></label>
-              <input id="f_frm" name="form_file" type="file" accept="application/pdf,.pdf">
-              <button class="portal-button" style="margin-top:10px">Upload selected admission PDFs</button>
+              {{range .AdmissionFiles}}
+              <div class="adm-file-row">
+                <div class="adm-file-top">
+                  <strong>{{.Label}}</strong>
+                  <span class="adm-file-status{{if eq .Status "Removed"}} removed{{else if eq .Status "Uploaded"}} uploaded{{end}}">{{.Status}}</span>
+                  <span class="adm-file-actions">
+                    {{if .Path}}
+                    <a href="/{{.Path}}" target="_blank" rel="noopener">View ↗</a>
+                    <button type="submit" class="adm-file-delete" form="adm-del-{{.Key}}">Delete</button>
+                    {{end}}
+                  </span>
+                </div>
+                <label class="adm-file-upload" for="adm-up-{{.Key}}">{{if .Path}}Replace with a new PDF{{else}}Upload a PDF{{end}}</label>
+                <input id="adm-up-{{.Key}}" name="{{.Field}}" type="file" accept="application/pdf,.pdf">
+              </div>
+              {{end}}
+              <button class="portal-button" style="margin-top:12px">Upload selected PDFs</button>
             </form>
+            {{range .AdmissionFiles}}{{if .Path}}
+            <form id="adm-del-{{.Key}}" action="/admin?tab=admissions" method="post" hidden
+              onsubmit="return confirm('Delete the {{.Label}} file? Its button will be removed from the Admission Process page.');">
+              <input type="hidden" name="csrf" value="{{$.CSRF}}">
+              <input type="hidden" name="action" value="admission-file-delete">
+              <input type="hidden" name="file_key" value="{{.Key}}">
+            </form>
+            {{end}}{{end}}
           </section>
         </div>
 
@@ -1756,9 +1821,15 @@
             <span class="sp-nav-icon">📖</span>
             <span data-bn="বিষয়সমূহ">Subjects</span>
           </a>
+          <a href="#routine" class="sp-nav-item" data-sp-tab="routine" onclick="switchStudentTab('routine', 'Class routine · শ্রেণির রুটিন', this); return false;">
+            <span class="sp-nav-icon">🗓️</span>
+            <span data-bn="ক্লাস রুটিন">Class routine</span>
+            <span class="sp-new-badge" data-badge-for="routine" hidden>New</span>
+          </a>
           <a href="#results" class="sp-nav-item" data-sp-tab="results" onclick="switchStudentTab('results', 'Exam results · পরীক্ষার ফলাফল', this); return false;">
             <span class="sp-nav-icon">📊</span>
             <span data-bn="পরীক্ষার ফলাফল">Exam results</span>
+            <span class="sp-new-badge" data-badge-for="results" hidden>New</span>
           </a>
           <a href="#attendance" class="sp-nav-item" data-sp-tab="attendance" onclick="switchStudentTab('attendance', 'Attendance · উপস্থিতি', this); return false;">
             <span class="sp-nav-icon">📅</span>
@@ -1779,231 +1850,149 @@
         <div class="sp-topbar">
           <h1 class="sp-page-title" id="spPageTitle" data-bn="আমার প্রোফাইল">My Profile</h1>
           <div class="sp-topbar-right">
-            <button type="button" id="toggleSensitiveBtn" class="sp-btn-outline sp-btn-sm" onclick="toggleSensitiveProfile()" aria-pressed="false">👁 Show masked numbers</button>
-            <button type="button" class="sp-icon-btn" title="View school notices" aria-label="Notifications" onclick="switchStudentTab('notices', 'Notice board · বিজ্ঞপ্তি বোর্ড', document.querySelector('[data-sp-tab=notices]'))">🔔</button>
+            <div class="sp-notify">
+              <button type="button" class="sp-icon-btn" id="spBell" aria-label="Notifications" aria-haspopup="true" aria-expanded="false" onclick="toggleNotifications()">🔔<span class="sp-bell-dot" id="spBellDot" hidden></span></button>
+              <div class="sp-notify-menu" id="spNotifyMenu" role="menu" hidden>
+                <p class="sp-notify-title" data-bn="বিজ্ঞপ্তি">Notifications</p>
+                {{range .StudentNotices}}
+                <button type="button" role="menuitem" class="sp-notify-item" data-key="{{.Key}}" data-tab="{{.Tab}}" data-exam="{{.Exam}}" hidden>
+                  <span aria-hidden="true">{{.Icon}}</span>
+                  <span><strong>{{.Title}}</strong>{{if .Detail}}<small>{{.Detail}}</small>{{end}}</span>
+                </button>
+                {{end}}
+                <p class="sp-notify-empty" id="spNotifyEmpty" data-bn="নতুন কোনো বিজ্ঞপ্তি নেই">You’re all caught up.</p>
+                <button type="button" role="menuitem" class="sp-notify-link" onclick="openStudentTab('notices')" data-bn="নোটিশ বোর্ড দেখুন">View notice board →</button>
+              </div>
+            </div>
             <div class="sp-topbar-avatar" title="{{.User.Name}}">{{if .ProfileInitial}}{{.ProfileInitial}}{{else}}ST{{end}}</div>
           </div>
         </div>
 
-        {{/* PANEL 1: MY PROFILE */}}
+        {{/* PANEL 1: MY PROFILE - a short overview; full records are folded under "More details". */}}
         <div id="sp-panel-profile" class="sp-tab-panel">
-          <section class="sp-hero-card" aria-labelledby="profile-name">
-            <div class="sp-hero-left">
-              <div class="sp-avatar-circle" aria-hidden="true">{{if .ProfileInitial}}{{.ProfileInitial}}{{else}}ST{{end}}</div>
-              <div class="sp-hero-info">
-                <div class="sp-name-row">
-                  <h2 id="profile-name">{{.User.Name}}</h2>
-                  {{if .User.NameBangla}}<span class="sp-name-bn">{{.User.NameBangla}}</span>{{end}}
-                </div>
-                <div class="sp-pill-row">
-                  <span class="sp-meta-pill">ID {{.User.StudentID}}</span>
-                  <span class="sp-meta-pill">Class {{.User.Class}}{{if .User.Group}} · {{.User.Group}}{{end}}</span>
-                  <span class="sp-meta-pill">Section {{if .User.Section}}{{.User.Section}}{{else}}A{{end}} · Roll {{if .User.RollNo}}{{.User.RollNo}}{{else}}{{.User.StudentID}}{{end}}</span>
-                  <span class="sp-active-pill">Active</span>
-                </div>
+          <section class="sp-pf-header" aria-labelledby="profile-name">
+            <div class="sp-pf-identity">
+              <div class="sp-pf-avatar" aria-hidden="true">{{if .ProfileInitial}}{{.ProfileInitial}}{{else}}ST{{end}}</div>
+              <div>
+                <h2 id="profile-name">{{.User.Name}}</h2>
+                {{if .User.NameBangla}}<p class="sp-pf-bn">{{.User.NameBangla}}</p>{{end}}
+                <p class="sp-pf-meta">
+                  <span>Class {{.User.Class}}{{if .User.Group}} · {{.User.Group}}{{end}} · Section {{if .User.Section}}{{.User.Section}}{{else}}A{{end}}</span>
+                  <span class="sp-pf-id">ID {{.User.StudentID}}</span>
+                </p>
               </div>
             </div>
-            <div class="sp-hero-actions">
-              <button type="button" class="sp-btn-outline" onclick="window.print()" data-bn="আইডি কার্ড ডাউনলোড">Download ID card</button>
-              <button type="button" class="sp-btn-primary" onclick="toggleCorrectionBox()" data-bn="সংশোধনের আবেদন">Request correction</button>
+            <div class="sp-pf-actions">
+              <button type="button" class="sp-btn-outline sp-btn-sm" onclick="window.print()" data-bn="আইডি কার্ড">🪪 ID card</button>
+              <a class="sp-btn-outline sp-btn-sm" href="/change-password" data-bn="পাসওয়ার্ড">🔒 Password</a>
             </div>
           </section>
 
-          <p class="sp-readonly-note" data-bn="শুধুমাত্র দেখার জন্য। কোনো তথ্য ভুল থাকলে ‘সংশোধনের আবেদন’ বাটনে ক্লিক করুন, স্কুল অফিস যাচাই করে তা হালনাগাদ করবে।">
-            Read-only. If anything is wrong, use Request correction and the school office will review it.
+          <div class="sp-pf-tiles">
+            <button type="button" class="sp-pf-tile" onclick="openStudentTab('attendance')">
+              <span class="sp-pf-tile-label" data-bn="উপস্থিতি">Attendance</span>
+              <strong>{{if .AttendancePercent}}{{.AttendancePercent}}{{else}}—{{end}}</strong>
+              <small>{{if .DemoAttendance}}Demo data{{else}}All subjects{{end}}</small>
+            </button>
+            <button type="button" class="sp-pf-tile" onclick="openStudentTab('results')">
+              <span class="sp-pf-tile-label" data-bn="শ্রেণিতে অবস্থান">Class rank</span>
+              <strong>{{if .ClassRankLabel}}{{.ClassRankLabel}}{{else}}—{{end}}</strong>
+              <small>{{if .ClassRankExam}}{{.ClassRankExam}}{{else}}No results yet{{end}}</small>
+            </button>
+            <button type="button" class="sp-pf-tile" onclick="openStudentTab('results')">
+              <span class="sp-pf-tile-label" data-bn="জিপিএ">GPA</span>
+              <strong>{{if .LatestGPA}}{{.LatestGPA}}{{else}}—{{end}}</strong>
+              <small>{{if .ClassRankExam}}{{.ClassRankExam}}{{else}}No results yet{{end}}</small>
+            </button>
+            <button type="button" class="sp-pf-tile" onclick="openStudentTab('tuition')">
+              <span class="sp-pf-tile-label" data-bn="বেতন">Fees</span>
+              <strong class="{{if eq .User.TuitionStatus "Paid"}}sp-pf-good{{else}}sp-pf-warn{{end}}">{{if eq .User.TuitionStatus "Paid"}}Paid{{else}}Due{{end}}</strong>
+              <small>Session 2026</small>
+            </button>
+          </div>
+
+          <div class="sp-pf-grid">
+            <section class="sp-card" aria-labelledby="pf-about">
+              <h3 class="sp-pf-title" id="pf-about" data-bn="আমার তথ্য">About me</h3>
+              <dl class="sp-pf-list">
+                <div><dt data-bn="জন্ম তারিখ">Date of birth</dt><dd>{{if .BirthDateLabel}}{{.BirthDateLabel}}{{else}}—{{end}}</dd></div>
+                <div><dt data-bn="লিঙ্গ">Gender</dt><dd>{{if .User.Gender}}{{.User.Gender}}{{else}}—{{end}}</dd></div>
+                <div><dt data-bn="রক্তের গ্রুপ">Blood group</dt><dd>{{if .User.BloodGroup}}{{.User.BloodGroup}}{{else}}—{{end}}</dd></div>
+                <div><dt data-bn="ইমেইল">Email</dt><dd>{{.User.Email}}</dd></div>
+              </dl>
+            </section>
+
+            <section class="sp-card" aria-labelledby="pf-guardian">
+              <div class="sp-pf-title-row">
+                <h3 class="sp-pf-title" id="pf-guardian" data-bn="অভিভাবক">Guardian</h3>
+                <button type="button" id="toggleSensitiveBtn" class="sp-pf-link" onclick="toggleSensitiveProfile()" aria-pressed="false">Show numbers</button>
+              </div>
+              <dl class="sp-pf-list">
+                <div><dt data-bn="নাম">Name</dt><dd>{{if .User.GuardianName}}{{.User.GuardianName}}{{else if .User.FatherName}}{{.User.FatherName}} (Father){{else}}—{{end}}</dd></div>
+                <div><dt data-bn="মোবাইল">Mobile</dt><dd class="mono">{{if .User.ParentPhone}}<span class="sensitive-masked">{{.MaskedParentPhone}}</span><span class="sensitive-full" hidden>{{.User.ParentPhone}}</span>{{else}}—{{end}}</dd></div>
+                <div><dt data-bn="ঠিকানা">Address</dt><dd>{{if .User.Address}}{{.User.Address}}{{else}}—{{end}}</dd></div>
+              </dl>
+            </section>
+          </div>
+
+          <details class="sp-card sp-pf-more">
+            <summary data-bn="আরও তথ্য">More details</summary>
+            <dl class="sp-pf-list sp-pf-list-2col">
+              <div><dt data-bn="পিতার নাম">Father</dt><dd>{{if .User.FatherName}}{{.User.FatherName}}{{if .User.FatherOccupation}} · {{.User.FatherOccupation}}{{end}}{{else}}—{{end}}</dd></div>
+              <div><dt data-bn="মাতার নাম">Mother</dt><dd>{{if .User.MotherName}}{{.User.MotherName}}{{if .User.MotherOccupation}} · {{.User.MotherOccupation}}{{end}}{{else}}—{{end}}</dd></div>
+              <div><dt data-bn="জরুরি মোবাইল">Emergency mobile</dt><dd class="mono">{{if .User.EmergencyPhone}}<span class="sensitive-masked">{{.MaskedEmergencyPhone}}</span><span class="sensitive-full" hidden>{{.User.EmergencyPhone}}</span>{{else}}—{{end}}</dd></div>
+              <div><dt data-bn="জন্ম নিবন্ধন">Birth registration</dt><dd class="mono">{{if .User.BirthRegistration}}<span class="sensitive-masked">{{.MaskedBirthReg}}</span><span class="sensitive-full" hidden>{{.User.BirthRegistration}}</span>{{else}}—{{end}}</dd></div>
+              <div><dt data-bn="ধর্ম ও জাতীয়তা">Religion · Nationality</dt><dd>{{if .User.Religion}}{{.User.Religion}}{{else}}—{{end}} · {{if .User.Nationality}}{{.User.Nationality}}{{else}}—{{end}}</dd></div>
+              <div><dt data-bn="ভর্তির তারিখ">Admitted</dt><dd>{{if .User.AdmissionDate}}{{.User.AdmissionDate}}{{else}}—{{end}}{{if .User.EducationBoard}} · {{.User.EducationBoard}} board{{end}}</dd></div>
+              <div class="sp-pf-wide"><dt data-bn="স্থায়ী ঠিকানা">Permanent address</dt><dd>{{if .User.PermanentAddress}}{{.User.PermanentAddress}}{{else if .User.Address}}{{.User.Address}}{{else}}—{{end}}</dd></div>
+            </dl>
+          </details>
+
+          <p class="sp-pf-hint">
+            <span data-bn="কোনো তথ্য ভুল?">Something wrong in your details?</span>
+            <button type="button" class="sp-pf-link" onclick="toggleCorrectionBox()" data-bn="সংশোধনের আবেদন করুন">Request a correction</button>
           </p>
 
           <section id="spCorrectionDrawer" class="sp-card sp-correction-drawer" hidden>
-            <div class="row-header" style="margin-bottom:10px">
-              <h3 style="margin:0;font-size:1.05rem;color:#0f172a" data-bn="প্রোফাইল সংশোধনের আবেদন">Submit a Profile Correction Request</h3>
-              <button type="button" class="sp-btn-outline sp-btn-sm" onclick="toggleCorrectionBox()">Close ✕</button>
+            <div class="sp-pf-title-row">
+              <h3 class="sp-pf-title" data-bn="সংশোধনের আবেদন">Request a correction</h3>
+              <button type="button" class="sp-pf-link" onclick="toggleCorrectionBox()">Close</button>
             </div>
             <form action="/student" method="post" class="sp-correction-form">
               <input type="hidden" name="csrf" value="{{.CSRF}}">
               <input type="hidden" name="action" value="request-correction">
-              <label for="corr_field" data-bn="কোন তথ্যটি সংশোধন করতে চান?">Which field needs correction?</label>
+              <label for="corr_field" data-bn="কোন তথ্যটি সংশোধন করতে চান?">What needs correcting?</label>
               <select id="corr_field" name="correction_field" required>
-                <option value="Personal Details (Name / DOB / Gender / Blood Group / Birth Reg.)">Personal Details (Name / DOB / Gender / Blood Group / Birth Reg.)</option>
-                <option value="Academic Details (Class / Group / Section / Roll)">Academic Details (Class / Group / Section / Roll)</option>
-                <option value="Family Details (Father / Mother / Guardian)">Family Details (Father / Mother / Guardian)</option>
-                <option value="Contact Numbers (Guardian / Emergency Mobile)">Contact Numbers (Guardian / Emergency Mobile)</option>
-                <option value="Present or Permanent Address">Present or Permanent Address</option>
+                <option value="Personal Details (Name / DOB / Gender / Blood Group / Birth Reg.)">Personal details (name, date of birth, gender, blood group, birth reg.)</option>
+                <option value="Academic Details (Class / Group / Section)">Academic details (class, group, section)</option>
+                <option value="Family Details (Father / Mother / Guardian)">Family details (father, mother, guardian)</option>
+                <option value="Contact Numbers (Guardian / Emergency Mobile)">Contact numbers</option>
+                <option value="Present or Permanent Address">Address</option>
               </select>
-              <label for="corr_details" data-bn="সঠিক তথ্য ও বিবরণ লিখুন">Correct information &amp; explanation</label>
-              <textarea id="corr_details" name="correction_details" rows="3" maxlength="400" placeholder="Write the exact correction needed so the school office can verify and update your official record..." required></textarea>
-              <button type="submit" class="sp-btn-primary" style="margin-top:8px" data-bn="আবেদন জমা দিন">Submit request to school office</button>
+              <label for="corr_details" data-bn="সঠিক তথ্য লিখুন">Correct information</label>
+              <textarea id="corr_details" name="correction_details" rows="3" maxlength="400" placeholder="Write the correct information. The school office will check and update it." required></textarea>
+              <button type="submit" class="sp-btn-primary" style="margin-top:8px" data-bn="আবেদন জমা দিন">Send to school office</button>
             </form>
           </section>
 
           {{if .User.CorrectionRequests}}
-          <section class="sp-card" style="margin-bottom:18px">
-            <h3 class="sp-card-title">Submitted Correction Requests ({{len .User.CorrectionRequests}})</h3>
-            <div class="account-list" style="max-height:none;margin-top:10px">
+          <section class="sp-card sp-pf-requests">
+            <h3 class="sp-pf-title" data-bn="আমার আবেদনসমূহ">My correction requests</h3>
+            <ul>
               {{range .User.CorrectionRequests}}
-              <article class="account-row" style="padding:12px 14px">
-                <div class="row-header">
-                  <strong style="color:#0f172a">{{.Field}} <span class="role-pill pill-teacher">{{.ID}}</span></strong>
-                  {{if eq .Status "Approved"}}
-                  <span class="status-pill pill-active">● Approved &amp; Updated</span>
-                  {{else if eq .Status "Rejected"}}
-                  <span class="status-pill pill-warning">● Reviewed / Declined</span>
-                  {{else}}
-                  <span class="role-pill pill-headmaster">● Pending Review</span>
-                  {{end}}
-                </div>
-                <p class="account-meta" style="margin:4px 0">{{.Details}}</p>
-                <p class="account-email" style="margin:0">Submitted: {{.SubmittedAt}}</p>
-              </article>
+              <li>
+                <div><strong>{{.Field}}</strong><small>{{.ID}} · {{.SubmittedAt}}</small></div>
+                {{if eq .Status "Approved"}}<span class="sp-active-pill">Approved</span>
+                {{else if eq .Status "Rejected"}}<span class="status-pill pill-warning">Declined</span>
+                {{else}}<span class="sp-meta-pill">Pending</span>{{end}}
+              </li>
               {{end}}
-            </div>
+            </ul>
           </section>
           {{end}}
-
-          <div class="sp-grid">
-            <section class="sp-card" aria-label="Personal information">
-              <h3 class="sp-card-title">Personal · <span>ব্যক্তিগত তথ্য</span></h3>
-              <dl class="sp-kv-list">
-                <div>
-                  <dt>Date of birth · <span>জন্ম তারিখ</span></dt>
-                  <dd>{{if .User.DateOfBirth}}{{.User.DateOfBirth}}{{else}}Not set{{end}}</dd>
-                </div>
-                <div>
-                  <dt>Gender · <span>লিঙ্গ</span></dt>
-                  <dd>{{if .User.Gender}}{{.User.Gender}}{{else}}Not set{{end}}</dd>
-                </div>
-                <div>
-                  <dt>Blood group · <span>রক্তের গ্রুপ</span></dt>
-                  <dd>{{if .User.BloodGroup}}{{.User.BloodGroup}}{{else}}Not set{{end}}</dd>
-                </div>
-                <div>
-                  <dt>Religion · <span>ধর্ম</span></dt>
-                  <dd>{{if .User.Religion}}{{.User.Religion}}{{else}}Islam{{end}}</dd>
-                </div>
-                <div>
-                  <dt>Nationality · <span>জাতীয়তা</span></dt>
-                  <dd>{{if .User.Nationality}}{{.User.Nationality}}{{else}}Bangladeshi{{end}}</dd>
-                </div>
-                <div>
-                  <dt>Birth reg. no. · <span>জন্ম নিবন্ধন</span></dt>
-                  <dd class="mono">
-                    {{if .User.BirthRegistration}}
-                    <span class="sensitive-masked">{{.MaskedBirthReg}}</span>
-                    <span class="sensitive-full" hidden>{{.User.BirthRegistration}}</span>
-                    {{else}}•••••••••••••{{end}}
-                  </dd>
-                </div>
-              </dl>
-            </section>
-
-            <section class="sp-card" aria-label="Academic information">
-              <h3 class="sp-card-title">Academic · <span>শিক্ষা তথ্য</span></h3>
-              <dl class="sp-kv-list">
-                <div>
-                  <dt>Class · <span>শ্রেণি</span></dt>
-                  <dd>Class {{.User.Class}}</dd>
-                </div>
-                <div>
-                  <dt>Group · <span>গ্রুপ</span></dt>
-                  <dd>{{if .User.Group}}{{.User.Group}}{{else}}General{{end}}</dd>
-                </div>
-                <div>
-                  <dt>Section · <span>শাখা</span></dt>
-                  <dd>{{if .User.Section}}{{.User.Section}}{{else}}A{{end}}</dd>
-                </div>
-                <div>
-                  <dt>Roll no. · <span>রোল</span></dt>
-                  <dd>{{if .User.RollNo}}{{.User.RollNo}}{{else}}{{.User.StudentID}}{{end}}</dd>
-                </div>
-                <div>
-                  <dt>Session · <span>শিক্ষাবর্ষ</span></dt>
-                  <dd>{{if .User.Session}}{{.User.Session}}{{else}}2026{{end}}</dd>
-                </div>
-                <div>
-                  <dt>Education board · <span>বোর্ড</span></dt>
-                  <dd>{{if .User.EducationBoard}}{{.User.EducationBoard}}{{else}}Cumilla{{end}}</dd>
-                </div>
-                <div>
-                  <dt>Admission date · <span>ভর্তির তারিখ</span></dt>
-                  <dd>{{if .User.AdmissionDate}}{{.User.AdmissionDate}}{{else}}02 January 2026{{end}}</dd>
-                </div>
-              </dl>
-            </section>
-
-            <section class="sp-card" aria-label="Family information">
-              <h3 class="sp-card-title">Family · <span>পারিবারিক তথ্য</span></h3>
-              <dl class="sp-kv-list">
-                <div>
-                  <dt>Father's name · <span>পিতার নাম</span></dt>
-                  <dd>{{if .User.FatherName}}{{.User.FatherName}}{{else}}Not set{{end}}</dd>
-                </div>
-                <div>
-                  <dt>Father's occupation · <span>পেশা</span></dt>
-                  <dd>{{if .User.FatherOccupation}}{{.User.FatherOccupation}}{{else}}—{{end}}</dd>
-                </div>
-                <div>
-                  <dt>Mother's name · <span>মাতার নাম</span></dt>
-                  <dd>{{if .User.MotherName}}{{.User.MotherName}}{{else}}Not set{{end}}</dd>
-                </div>
-                <div>
-                  <dt>Mother's occupation · <span>পেশা</span></dt>
-                  <dd>{{if .User.MotherOccupation}}{{.User.MotherOccupation}}{{else}}—{{end}}</dd>
-                </div>
-                <div>
-                  <dt>Guardian · <span>অভিভাবক</span></dt>
-                  <dd>{{if .User.GuardianName}}{{.User.GuardianName}}{{else if .User.FatherName}}{{.User.FatherName}} (Father){{else}}Not set{{end}}</dd>
-                </div>
-              </dl>
-            </section>
-
-            <section class="sp-card" aria-label="Contact information">
-              <h3 class="sp-card-title">Contact · <span>যোগাযোগ</span></h3>
-              <dl class="sp-kv-list">
-                <div>
-                  <dt>Student email · <span>ইমেইল</span></dt>
-                  <dd>{{.User.Email}}</dd>
-                </div>
-                <div>
-                  <dt>Guardian mobile · <span>মোবাইল</span></dt>
-                  <dd class="mono">
-                    {{if .User.ParentPhone}}
-                    <span class="sensitive-masked">{{.MaskedParentPhone}}</span>
-                    <span class="sensitive-full" hidden>{{.User.ParentPhone}}</span>
-                    {{else}}Not set{{end}}
-                  </dd>
-                </div>
-                <div>
-                  <dt>Emergency · <span>জরুরি</span></dt>
-                  <dd class="mono">
-                    {{if .User.EmergencyPhone}}
-                    <span class="sensitive-masked">{{.MaskedEmergencyPhone}}</span>
-                    <span class="sensitive-full" hidden>{{.User.EmergencyPhone}}</span>
-                    {{else}}Not set{{end}}
-                  </dd>
-                </div>
-                <div>
-                  <dt>Account security · <span>পাসওয়ার্ড</span></dt>
-                  <dd><a class="profile-password" href="/change-password" data-bn="পাসওয়ার্ড পরিবর্তন করুন">Change password →</a></dd>
-                </div>
-              </dl>
-            </section>
-
-            <section class="sp-card" aria-label="Present address">
-              <h3 class="sp-card-title">Present address · <span>বর্তমান ঠিকানা</span></h3>
-              <p class="sp-address-text">{{if .User.Address}}{{.User.Address}}{{else}}Not recorded yet{{end}}</p>
-            </section>
-
-            <section class="sp-card" aria-label="Permanent address">
-              <h3 class="sp-card-title">Permanent address · <span>স্থায়ী ঠিকানা</span></h3>
-              <p class="sp-address-text">{{if .User.PermanentAddress}}{{.User.PermanentAddress}}{{else if .User.Address}}{{.User.Address}}{{else}}Not recorded yet{{end}}</p>
-            </section>
-          </div>
-
-          <p class="sp-readonly-note" style="margin:14px 0 0">
-            Sensitive numbers are masked by default. Click “Show masked numbers” in the top bar to reveal them.
-          </p>
         </div>
 
-        {{/* PANEL 2: SUBJECTS (All subjects of current class + Class Routine & Calendar PDFs) */}}
+        {{/* PANEL 2: SUBJECTS (all subjects of the current class) */}}
         <div id="sp-panel-subjects" class="sp-tab-panel" hidden>
           <section class="sp-card" style="margin-bottom:20px">
             <h3 class="sp-card-title">Class {{.User.Class}}{{if .User.Group}} ({{.User.Group}}){{end}} Subjects ({{len .Subjects}}) · <span>নির্ধারিত বিষয়সমূহ</span></h3>
@@ -2032,39 +2021,31 @@
             </div>
           </section>
 
-          <div class="sp-grid">
-            <section class="sp-card">
-              <h3 class="sp-card-title">Class routine (Sun – Thu) · <span>শ্রেণির রুটিন</span></h3>
-              {{if .ClassRoutinePDF}}
-              <div style="margin:12px 0">
-                <a class="sp-btn-primary" href="/{{.ClassRoutinePDF}}" target="_blank" style="text-decoration:none;display:inline-flex">📄 View / Download Class Routine PDF ↗</a>
-              </div>
-              {{end}}
-              <ul class="resource-list">
-                <li><strong>1st Period (8:45 – 9:30):</strong> Bangla / English</li>
-                <li><strong>2nd Period (9:30 – 10:15):</strong> Mathematics</li>
-                <li><strong>3rd Period (10:15 – 11:00):</strong> Science / Group Subject</li>
-                <li><strong>Tiffin Break (11:00 – 11:30)</strong></li>
-                <li><strong>4th Period (11:30 – 12:15):</strong> Bangladesh &amp; Global Studies</li>
-                <li><strong>5th Period (12:15 – 1:00):</strong> Religion / ICT / Elective</li>
-              </ul>
-            </section>
+        </div>
 
-            <section class="sp-card">
-              <h3 class="sp-card-title">Academic calendar · <span>শিক্ষাবর্ষের সূচি</span></h3>
-              {{if .Stats.CalendarPDF}}
-              <div style="margin:12px 0">
-                <a class="sp-btn-primary" href="/{{.Stats.CalendarPDF}}" target="_blank" style="text-decoration:none;display:inline-flex">📄 View / Download Academic Calendar PDF ↗</a>
+        {{/* PANEL: CLASS ROUTINE - the routine PDF uploaded by the school office. */}}
+        <div id="sp-panel-routine" class="sp-tab-panel" hidden>
+          <section class="sp-card">
+            {{if .ClassRoutinePDF}}
+            <div class="sp-pf-title-row sp-routine-head">
+              <div>
+                <h3 class="sp-pf-title" style="margin:0">Class {{.User.Class}} routine · <span>শ্রেণির রুটিন</span></h3>
+                {{if .ClassRoutineUpdated}}<p class="sp-routine-date">Updated {{.ClassRoutineUpdated}}</p>{{end}}
               </div>
-              {{end}}
-              <ul class="resource-list">
-                <li><strong>Half-Yearly Exam:</strong> June 2026</li>
-                <li><strong>Winter Timings Begin:</strong> 15 November 2026</li>
-                <li><strong>Annual Examination:</strong> 24 November 2026</li>
-                <li><strong>Admission (2027 Session):</strong> November – December 2026</li>
-              </ul>
-            </section>
-          </div>
+              <div class="sp-pf-actions">
+                <a class="sp-btn-outline sp-btn-sm" href="/{{.ClassRoutinePDF}}" target="_blank" rel="noopener" data-bn="নতুন ট্যাবে খুলুন">Open in new tab ↗</a>
+                <a class="sp-btn-primary sp-btn-sm" href="/{{.ClassRoutinePDF}}" download data-bn="ডাউনলোড">Download</a>
+              </div>
+            </div>
+            <iframe class="sp-routine-frame" data-src="/{{.ClassRoutinePDF}}" title="Class {{.User.Class}} routine PDF"></iframe>
+            {{else}}
+            <div class="sp-empty">
+              <div class="sp-empty-icon" aria-hidden="true">🗓️</div>
+              <h3 data-bn="রুটিন এখনও প্রকাশিত হয়নি">No class routine yet</h3>
+              <p data-bn="স্কুল অফিস রুটিন প্রকাশ করলে এখানে দেখা যাবে এবং আপনাকে জানানো হবে।">When the school office publishes your class routine, it will appear here and you’ll get a notification.</p>
+            </div>
+            {{end}}
+          </section>
         </div>
 
         {{/* PANEL 3: EXAM RESULTS */}}
@@ -2087,15 +2068,31 @@
                 </ul>
               </div>
               {{end}}
-              {{if .User.Results}}
-              <div class="student-db-wrap" style="margin-top:10px">
-                <table class="student-db-table">
-                  <thead><tr><th data-bn="পরীক্ষা">Examination</th><th data-bn="বিষয়">Subject</th><th data-bn="নম্বর">Marks</th><th data-bn="গ্রেড">Letter Grade</th></tr></thead>
-                  <tbody>
-                    {{range .User.Results}}<tr><td>{{.Exam}}</td><td><strong>{{.Subject}}</strong></td><td>{{.Marks}}</td><td><span class="sp-active-pill">{{.Grade}}</span></td></tr>{{end}}
-                  </tbody>
-                </table>
+              {{if .ExamSummaries}}
+              <div class="sp-filter-row">
+                <label for="spExamSelect" data-bn="পরীক্ষা নির্বাচন করুন">Choose exam</label>
+                <select id="spExamSelect">
+                  {{range $i, $e := .ExamSummaries}}<option value="{{$i}}">{{$e.Exam}}</option>{{end}}
+                </select>
               </div>
+              {{range $i, $e := .ExamSummaries}}
+              <div class="sp-exam-block" data-exam-index="{{$i}}"{{if $i}} hidden{{end}}>
+                <div class="sp-stat-grid">
+                  <div class="sp-stat"><span data-bn="মোট নম্বর">Total marks</span><strong>{{$e.Total}} / {{$e.Full}}</strong></div>
+                  <div class="sp-stat"><span data-bn="গড় নম্বর">Average</span><strong>{{printf "%.1f" $e.Average}}</strong></div>
+                  <div class="sp-stat"><span data-bn="জিপিএ">GPA</span><strong>{{if $e.Failed}}F (0.00){{else}}{{printf "%.2f" $e.GPA}}{{end}}</strong></div>
+                  <div class="sp-stat"><span data-bn="শ্রেণিতে অবস্থান">Class rank</span><strong>{{if $e.RankLabel}}{{$e.RankLabel}}{{else}}—{{end}}</strong></div>
+                </div>
+                <div class="student-db-wrap" style="margin-top:12px">
+                  <table class="student-db-table">
+                    <thead><tr><th data-bn="বিষয়">Subject</th><th data-bn="নম্বর">Marks</th><th data-bn="গ্রেড">Letter Grade</th></tr></thead>
+                    <tbody>
+                      {{range $e.Results}}<tr><td><strong>{{.Subject}}</strong></td><td>{{.Marks}} / 100</td><td>{{if eq .Grade "F"}}<span class="status-pill pill-warning">F</span>{{else}}<span class="sp-active-pill">{{.Grade}}</span>{{end}}</td></tr>{{end}}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              {{end}}
               {{end}}
             {{else}}
             <p class="sp-address-text" data-bn="প্রকাশের পর আপনার পরীক্ষার ফলাফল এখানে দেখা যাবে।">Your examination results will appear here as soon as the school office publishes them.</p>
@@ -2103,42 +2100,44 @@
           </section>
         </div>
 
-        {{/* PANEL 4: ATTENDANCE */}}
+        {{/* PANEL 4: ATTENDANCE - subject and month filters with a calendar view. */}}
         <div id="sp-panel-attendance" class="sp-tab-panel" hidden>
           <section class="sp-card">
-            <div class="row-header" style="margin-bottom:12px">
-              <h3 class="sp-card-title" style="margin:0;border:0;padding:0">Attendance Record · <span>উপস্থিতির বিবরণ</span></h3>
-              <a class="sp-btn-primary" href="/student/attendance" style="text-decoration:none">Open Subject-Wise Attendance Filter →</a>
+            <h3 class="sp-card-title">Attendance Record · <span>উপস্থিতির বিবরণ</span></h3>
+            {{if .DemoAttendance}}<p class="attendance-demo" data-bn="নমুনা তথ্য · স্কুলের প্রকৃত উপস্থিতি নয়">Demo data · Not actual school attendance</p>{{end}}
+            {{if .Attendance}}
+            <div class="sp-filter-row">
+              <label for="spAttSubject" data-bn="বিষয়">Subject</label>
+              <select id="spAttSubject">
+                <option value="" data-bn="সব বিষয়">All subjects</option>
+                {{range .Subjects}}<option value="{{.Name}}" data-bn="{{.Bangla}}">{{.Name}}</option>{{end}}
+              </select>
+              <label for="spAttMonth" data-bn="মাস">Month</label>
+              <div class="sp-month-nav">
+                <button type="button" class="sp-btn-outline sp-btn-sm" id="spAttPrev" aria-label="Previous month">‹</button>
+                <select id="spAttMonth"></select>
+                <button type="button" class="sp-btn-outline sp-btn-sm" id="spAttNext" aria-label="Next month">›</button>
+              </div>
             </div>
-            {{if .User.Attendance}}
-            <div class="student-db-wrap" style="margin-top:12px">
-              <table class="student-db-table">
-                <thead>
-                  <tr>
-                    <th>Date</th>
-                    <th>Subject</th>
-                    <th>Status</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {{range .User.Attendance}}
-                  <tr>
-                    <td>{{.Date}}</td>
-                    <td><strong>{{.Subject}}</strong></td>
-                    <td>
-                      {{if eq .Status "present"}}
-                      <span class="sp-active-pill">✓ Present</span>
-                      {{else}}
-                      <span class="status-pill pill-warning">✗ Absent</span>
-                      {{end}}
-                    </td>
-                  </tr>
-                  {{end}}
-                </tbody>
-              </table>
+            <div class="sp-stat-grid">
+              <div class="sp-stat"><span data-bn="এই মাসের উপস্থিতি">This month</span><strong id="spAttMonthPct">—</strong></div>
+              <div class="sp-stat"><span data-bn="উপস্থিত">Present</span><strong id="spAttPresent">0</strong></div>
+              <div class="sp-stat"><span data-bn="অনুপস্থিত">Absent</span><strong id="spAttAbsent">0</strong></div>
+              <div class="sp-stat"><span data-bn="সামগ্রিক উপস্থিতি (সব মাস)">Overall (all months)</span><strong id="spAttOverall">—</strong></div>
             </div>
+            <div class="sp-calendar" id="sp-att-calendar" role="grid" aria-label="Attendance calendar">
+              <div class="sp-cal-head">Sun</div><div class="sp-cal-head">Mon</div><div class="sp-cal-head">Tue</div><div class="sp-cal-head">Wed</div><div class="sp-cal-head">Thu</div><div class="sp-cal-head">Fri</div><div class="sp-cal-head">Sat</div>
+            </div>
+            <ul class="sp-cal-legend">
+              <li><i class="sp-cal-present"></i> Present</li>
+              <li><i class="sp-cal-absent"></i> Absent</li>
+              <li><i class="sp-cal-partial"></i> Some classes missed</li>
+              <li><i class="sp-cal-weekend"></i> Weekend / no class</li>
+            </ul>
+            <p class="sp-cal-detail" id="spAttDetail" role="status">Select a day to see its classes.</p>
+            <script id="spAttendanceData" type="application/json">{{.Attendance}}</script>
             {{else}}
-            <p class="sp-address-text">No daily attendance records have been marked by your class teacher yet. Click <strong>Open Subject-Wise Attendance Filter →</strong> above to view subject attendance.</p>
+            <p class="sp-address-text">No attendance has been recorded for you yet.</p>
             {{end}}
           </section>
         </div>
@@ -2266,6 +2265,79 @@
           titleEl.textContent = titleText;
         }
       }
+      // Notifications (class routine, exam results, report card, result sheets).
+      // An item stays "new" until the student opens its tab. Seen keys are kept
+      // in this browser; a key changes when the content changes, so updates show again.
+      var SEEN_KEY = 'sp-seen-{{.User.StudentID}}';
+      function seenKeys() {
+        try { return JSON.parse(localStorage.getItem(SEEN_KEY)) || []; } catch (e) { return []; }
+      }
+      function refreshNotifications() {
+        var seen = seenKeys();
+        var unseenTabs = {};
+        var count = 0;
+        document.querySelectorAll('.sp-notify-item').forEach(function (item) {
+          var isNew = seen.indexOf(item.dataset.key) === -1;
+          item.hidden = !isNew;
+          if (isNew) { count++; unseenTabs[item.dataset.tab] = true; }
+        });
+        document.getElementById('spBellDot').hidden = count === 0;
+        document.getElementById('spNotifyEmpty').hidden = count > 0;
+        document.querySelectorAll('[data-badge-for]').forEach(function (badge) {
+          badge.hidden = !unseenTabs[badge.dataset.badgeFor];
+        });
+      }
+      function markTabSeen(tab) {
+        var seen = seenKeys();
+        var current = [];
+        document.querySelectorAll('.sp-notify-item').forEach(function (item) {
+          if (item.dataset.tab === tab && seen.indexOf(item.dataset.key) === -1) seen.push(item.dataset.key);
+          current.push(item.dataset.key);
+        });
+        // Forget keys for things that no longer exist, so the list stays small.
+        seen = seen.filter(function (k) { return current.indexOf(k) !== -1; });
+        try { localStorage.setItem(SEEN_KEY, JSON.stringify(seen)); } catch (e) {}
+        refreshNotifications();
+      }
+      document.querySelectorAll('.sp-notify-item').forEach(function (item) {
+        item.addEventListener('click', function () {
+          openStudentTab(item.dataset.tab);
+          var exam = document.getElementById('spExamSelect');
+          if (exam && item.dataset.exam !== '-1') {
+            exam.value = item.dataset.exam;
+            exam.dispatchEvent(new Event('change'));
+          }
+        });
+      });
+      function toggleNotifications(force) {
+        var menu = document.getElementById('spNotifyMenu');
+        var open = typeof force === 'boolean' ? force : menu.hidden;
+        menu.hidden = !open;
+        document.getElementById('spBell').setAttribute('aria-expanded', open ? 'true' : 'false');
+      }
+      document.addEventListener('click', function (e) {
+        if (!e.target.closest('.sp-notify')) toggleNotifications(false);
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') toggleNotifications(false);
+      });
+      document.querySelectorAll('.sp-nav-item[data-sp-tab]').forEach(function (link) {
+        link.addEventListener('click', function () {
+          var tab = link.dataset.spTab;
+          if (tab === 'routine') {
+            var frame = document.querySelector('.sp-routine-frame');
+            if (frame && !frame.src) frame.src = frame.dataset.src;
+          }
+          markTabSeen(tab);
+        });
+      });
+      refreshNotifications();
+
+      function openStudentTab(tab) {
+        toggleNotifications(false);
+        var link = document.querySelector('.sp-nav-item[data-sp-tab="' + tab + '"]');
+        if (link) { link.click(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+      }
       function showPayOptionNotice() {
         var box = document.getElementById('spPayNotice');
         if (box) {
@@ -2278,7 +2350,7 @@
         var shown = btn.getAttribute('aria-pressed') === 'true';
         var next = !shown;
         btn.setAttribute('aria-pressed', next ? 'true' : 'false');
-        btn.textContent = next ? '🙈 Hide masked numbers' : '👁 Show masked numbers';
+        btn.textContent = next ? 'Hide numbers' : 'Show numbers';
         document.querySelectorAll('.sensitive-masked').forEach(function (el) { el.hidden = next; });
         document.querySelectorAll('.sensitive-full').forEach(function (el) { el.hidden = !next; });
       }
@@ -2290,66 +2362,133 @@
           box.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }
       }
+
+      // Exam results: show one exam at a time.
+      (function () {
+        var select = document.getElementById('spExamSelect');
+        if (!select) return;
+        select.addEventListener('change', function () {
+          document.querySelectorAll('.sp-exam-block').forEach(function (block) {
+            block.hidden = block.dataset.examIndex !== select.value;
+          });
+        });
+      })();
+
+      // Attendance calendar: filter by subject and month.
+      (function () {
+        var dataEl = document.getElementById('spAttendanceData');
+        if (!dataEl) return;
+        var records = JSON.parse(dataEl.textContent) || [];
+        var subjectSel = document.getElementById('spAttSubject');
+        var monthSel = document.getElementById('spAttMonth');
+        var calendar = document.getElementById('sp-att-calendar');
+        var detail = document.getElementById('spAttDetail');
+        var bangla = function () { return document.documentElement.lang === 'bn'; };
+        var locale = function () { return bangla() ? 'bn-BD' : 'en-GB'; };
+        var pct = function (p, h) { return h ? (p * 100 / h).toFixed(1) + '%' : '—'; };
+
+        var months = Array.from(new Set(records.map(function (r) { return r.Date.slice(0, 7); }))).sort();
+        function fillMonths() {
+          var current = monthSel.value || months[months.length - 1];
+          monthSel.innerHTML = '';
+          months.forEach(function (m) {
+            var opt = document.createElement('option');
+            opt.value = m;
+            opt.textContent = new Date(m + '-01T12:00:00').toLocaleDateString(locale(), { month: 'long', year: 'numeric' });
+            monthSel.appendChild(opt);
+          });
+          monthSel.value = current;
+        }
+
+        function render() {
+          var subject = subjectSel.value;
+          var month = monthSel.value;
+          var chosen = records.filter(function (r) { return !subject || r.Subject === subject; });
+          var days = {};
+          var present = 0, absent = 0, allPresent = 0, allHeld = 0;
+          chosen.forEach(function (r) {
+            if (r.Status === 'present' || r.Status === 'absent') {
+              allHeld++;
+              if (r.Status === 'present') allPresent++;
+            }
+            if (r.Date.slice(0, 7) !== month) return;
+            var d = days[r.Date] || (days[r.Date] = { present: [], absent: [] });
+            if (r.Status === 'present') { d.present.push(r.Subject); present++; }
+            if (r.Status === 'absent') { d.absent.push(r.Subject); absent++; }
+          });
+          document.getElementById('spAttMonthPct').textContent = pct(present, present + absent);
+          document.getElementById('spAttPresent').textContent = present;
+          document.getElementById('spAttAbsent').textContent = absent;
+          document.getElementById('spAttOverall').textContent = pct(allPresent, allHeld);
+
+          calendar.querySelectorAll('.sp-cal-day, .sp-cal-blank').forEach(function (c) { c.remove(); });
+          var first = new Date(month + '-01T12:00:00');
+          var total = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+          for (var i = 0; i < first.getDay(); i++) {
+            var blank = document.createElement('div');
+            blank.className = 'sp-cal-blank';
+            calendar.appendChild(blank);
+          }
+          for (var day = 1; day <= total; day++) {
+            var key = month + '-' + String(day).padStart(2, '0');
+            var info = days[key];
+            var cell = document.createElement('button');
+            cell.type = 'button';
+            cell.className = 'sp-cal-day';
+            cell.textContent = day;
+            if (!info) {
+              cell.classList.add('sp-cal-weekend');
+            } else if (!info.absent.length) {
+              cell.classList.add('sp-cal-present');
+            } else if (!info.present.length) {
+              cell.classList.add('sp-cal-absent');
+            } else {
+              cell.classList.add('sp-cal-partial');
+            }
+            cell.dataset.date = key;
+            cell.addEventListener('click', showDay);
+            calendar.appendChild(cell);
+          }
+          detail.textContent = bangla() ? 'কোনো দিনের ক্লাস দেখতে দিনটিতে ক্লিক করুন।' : 'Select a day to see its classes.';
+          var idx = months.indexOf(month);
+          document.getElementById('spAttPrev').disabled = idx <= 0;
+          document.getElementById('spAttNext').disabled = idx >= months.length - 1;
+
+          function showDay(e) {
+            var key = e.currentTarget.dataset.date;
+            var info = days[key];
+            var label = new Date(key + 'T12:00:00').toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long' });
+            if (!info) {
+              detail.textContent = label + ': ' + (bangla() ? 'কোনো ক্লাস হয়নি।' : 'no class recorded.');
+              return;
+            }
+            var parts = [];
+            if (info.present.length) parts.push((bangla() ? 'উপস্থিত: ' : 'Present: ') + info.present.join(', '));
+            if (info.absent.length) parts.push((bangla() ? 'অনুপস্থিত: ' : 'Absent: ') + info.absent.join(', '));
+            detail.textContent = label + ' — ' + parts.join(' · ');
+          }
+        }
+
+        function step(delta) {
+          var idx = months.indexOf(monthSel.value) + delta;
+          if (idx >= 0 && idx < months.length) { monthSel.value = months[idx]; render(); }
+        }
+        fillMonths();
+        subjectSel.addEventListener('change', render);
+        monthSel.addEventListener('change', render);
+        document.getElementById('spAttPrev').addEventListener('click', function () { step(-1); });
+        document.getElementById('spAttNext').addEventListener('click', function () { step(1); });
+        document.addEventListener('schoollanguagechange', function () { fillMonths(); render(); });
+        render();
+      })();
+
+      // Open a tab from the URL: /student/attendance or /student#results.
+      (function () {
+        var tab = '{{.Tab}}' || location.hash.slice(1);
+        var link = tab && document.querySelector('.sp-nav-item[data-sp-tab="' + tab + '"]');
+        if (link) link.click();
+      })();
     </script>
-          {{else if eq .Mode "attendance"}}
-          <div class="portal-heading"><a href="/student" data-bn="← ড্যাশবোর্ডে ফিরে যান">← Back to dashboard</a>
-            <h1 data-bn="আপনার উপস্থিতি">Your attendance</h1>
-            <p>{{.User.Name}} · <span data-bn="শ্রেণি">Class</span> {{.User.Class}}</p>
-          </div>
-          <section class="subject-attendance" aria-labelledby="attendance-heading">
-            <div class="attendance-heading">
-              <div>
-                <h2 id="attendance-heading" data-bn="বিষয়ভিত্তিক উপস্থিতি">Your subject attendance</h2>
-                <p data-bn="উপস্থিতির তথ্য দেখতে একটি বিষয় নির্বাচন করুন।">Choose a subject to check your attendance.
-                </p>
-              </div>
-              <div class="attendance-filter"><label for="attendance-subject" data-bn="বিষয়">Subject</label>
-                <select id="attendance-subject">
-                  <option value="" data-bn="বিষয় নির্বাচন করুন">Select a subject</option>
-                  {{range .Subjects}}<option value="{{.Name}}" data-bn="{{.Bangla}}">{{.Name}}</option>{{end}}
-                </select>
-              </div>
-            </div>
-            <p class="attendance-empty" id="attendance-message" role="status" data-bn="কোনো বিষয় নির্বাচন করা হয়নি।">
-              No
-              subject selected.</p>
-            {{if .DemoAttendance}}<p class="attendance-demo" data-bn="নমুনা তথ্য · স্কুলের প্রকৃত উপস্থিতি নয়">Demo
-              data ·
-              Not actual school attendance</p>{{end}}
-            <div class="attendance-summary" id="attendance-summary" hidden>
-              <div><span data-bn="উপস্থিতির হার">Attendance</span><strong id="attendance-percentage"></strong></div>
-              <div><span data-bn="উপস্থিত / অনুষ্ঠিত ক্লাস">Attended / held classes</span><strong
-                  id="attendance-total"></strong></div>
-            </div>
-            <div class="attendance-table-wrap" id="attendance-history" hidden>
-              <table class="attendance-table">
-                <caption data-bn="দৈনিক উপস্থিতির তালিকা">Daily attendance history</caption>
-                <thead>
-                  <tr>
-                    <th scope="col" data-bn="তারিখ">Date</th>
-                    <th scope="col" data-bn="দিন">Day</th>
-                    <th scope="col" data-bn="উপস্থিতির অবস্থা">Status</th>
-                  </tr>
-                </thead>
-                <tbody id="attendance-rows">
-                  {{range .Attendance}}<tr data-subject="{{.Subject}}" data-date="{{.Date}}" data-status="{{.Status}}"
-                    hidden>
-                    <td>{{.Date}}</td>
-                    <td></td>
-                    <td>{{.Status}}</td>
-                  </tr>{{end}}
-                  <tr id="attendance-no-records">
-                    <td colspan="3" data-bn="এই বিষয়ের উপস্থিতির তথ্য এখনও যোগ করা হয়নি।">No attendance records have
-                      been
-                      added for this subject.</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-            <noscript>
-              <p data-bn="বিষয় নির্বাচন করতে জাভাস্ক্রিপ্ট চালু করুন।">Enable JavaScript to select a subject.</p>
-            </noscript>
-          </section>
           {{end}}
   </main>
   <footer class="portal-footer">S. M. Pilot Model School · Established 1948</footer>
