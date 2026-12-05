@@ -200,12 +200,24 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			} else {
 				code := generateResetCode()
 				a.resets[email] = ResetCode{Code: code, Expires: now.Add(15 * time.Minute)}
-				log.Printf("Password reset verification code for %s (%s): %s", candidate.Name, email, code)
-				go func(to, name, c string) {
-					_ = a.sendSchoolEmail(to, "S. M. Pilot Model School — Password Reset Code: "+c,
-						"Dear "+name+",\n\nYour 6-digit password reset verification code is: "+c+"\n\nThis code is valid for 15 minutes.\n\nS. M. Pilot Model School")
-				}(email, candidate.Name, code)
-				http.Redirect(w, r, "/reset-password?email="+url.QueryEscape(email)+"&demo_code="+url.QueryEscape(code), 303)
+				dest := "/reset-password?email=" + url.QueryEscape(email)
+				if a.emailConfigured() {
+					// The code goes only to the account's inbox.
+					go func(to, name, c string) {
+						_ = a.sendSchoolEmail(to, "S. M. Pilot Model School — Password Reset Code: "+c,
+							"Dear "+name+",\n\nYour 6-digit password reset verification code is: "+c+"\n\nThis code is valid for 15 minutes. If you did not ask for it, you can ignore this email.\n\nS. M. Pilot Model School")
+					}(email, candidate.Name, code)
+					dest += "&sent=1"
+				} else if os.Getenv("SEED_DEMO") == "true" {
+					// Local testing only: no email is set up, so show the code on the page.
+					dest += "&demo=1"
+				} else {
+					delete(a.resets, email)
+					v.Error = "Password reset by email is not available yet. Please ask the school office for a temporary password."
+					a.render(w, v)
+					return
+				}
+				http.Redirect(w, r, dest, 303)
 				return
 			}
 		}
@@ -220,8 +232,13 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 		v := View{Mode: "reset", Title: "Reset password", ResetEmail: email}
 		if r.Method == "GET" {
-			if demoCode := r.URL.Query().Get("demo_code"); demoCode != "" {
-				v.Success = "Verification code sent to " + email + " · Verification code: " + demoCode
+			if r.URL.Query().Get("sent") == "1" {
+				v.Success = "If " + email + " has an account, a 6-digit code has been emailed to it. It is valid for 15 minutes."
+			} else if r.URL.Query().Get("demo") == "1" && os.Getenv("SEED_DEMO") == "true" && !a.emailConfigured() {
+				// Local demo mode only (SEED_DEMO=true and no email set up).
+				if rc, ok := a.resets[email]; ok {
+					v.Success = "Demo mode (email is not set up): your verification code is " + rc.Code
+				}
 			}
 		} else if r.Method == "POST" {
 			code := strings.TrimSpace(r.FormValue("code"))
@@ -231,6 +248,16 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			candidate, exists := a.users[email]
 			if !exists || !hasReset || now.After(rc.Expires) || subtle.ConstantTimeCompare([]byte(code), []byte(rc.Code)) != 1 {
 				v.Error = "Invalid or expired 6-digit verification code."
+				// After 5 wrong codes the reset is cancelled, so the code cannot be guessed.
+				if hasReset {
+					rc.Tries++
+					if rc.Tries >= 5 {
+						delete(a.resets, email)
+						v.Error = "Too many wrong codes. Please request a new code."
+					} else {
+						a.resets[email] = rc
+					}
+				}
 			} else if len(p) < 8 || len(p) > 128 {
 				v.Error = "Use a password between 8 and 128 characters."
 			} else if p != confirm {

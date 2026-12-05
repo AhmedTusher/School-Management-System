@@ -129,3 +129,38 @@ func TestContactReplyReportsUnsentEmail(t *testing.T) {
 		t.Fatal("admin must be told the email was not sent")
 	}
 }
+
+func TestPasswordResetCodeIsNeverShownOnTheLiveSite(t *testing.T) {
+	t.Setenv("SEED_DEMO", "")
+	a, err := newApp(filepath.Join(t.TempDir(), "accounts.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	a.users["pupil@example.com"] = User{Email: "pupil@example.com", Name: "Pupil", Role: "student"}
+	w := request(a, "POST", "/forgot-password", url.Values{"email": {"pupil@example.com"}}, nil)
+	if loc := w.Header().Get("Location"); strings.Contains(loc, "code") {
+		t.Fatalf("reset code leaked in redirect: %s", loc)
+	}
+	if _, ok := a.resets["pupil@example.com"]; ok {
+		t.Fatal("without email set up, no reset code should be created on the live site")
+	}
+	if !strings.Contains(w.Body.String(), "ask the school office") {
+		t.Fatal("expected a clear message that email reset is not available")
+	}
+}
+
+func TestPasswordResetStopsAfterFiveWrongCodes(t *testing.T) {
+	a, err := newApp(filepath.Join(t.TempDir(), "accounts.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	a.users["pupil@example.com"] = User{Email: "pupil@example.com", Role: "student"}
+	a.resets["pupil@example.com"] = ResetCode{Code: "123456", Expires: time.Now().Add(time.Minute)}
+	form := url.Values{"email": {"pupil@example.com"}, "code": {"000000"}, "password": {"NewPass123"}, "confirm": {"NewPass123"}}
+	for i := 0; i < 5; i++ {
+		request(a, "POST", "/reset-password", form, nil)
+	}
+	if _, ok := a.resets["pupil@example.com"]; ok {
+		t.Fatal("reset should be cancelled after 5 wrong codes")
+	}
+}
