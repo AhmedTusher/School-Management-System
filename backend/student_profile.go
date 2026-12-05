@@ -230,3 +230,45 @@ func studentNotices(v *View) []StudentNotice {
 	}
 	return out
 }
+
+// MarkRow is one subject line in the admin mark sheet.
+type MarkRow struct {
+	Subject, Bangla string
+	Marks           string // empty when not entered yet
+	Grade           string
+}
+
+// MarkSheet is one exam's marks for a student, for the admin mark-entry page.
+type MarkSheet struct {
+	Exam    string
+	Rows    []MarkRow
+	Entered int
+	Total   int
+	Active  bool
+}
+
+// markSheets lists every exam with one row per subject of the student's class,
+// filled in with any marks already saved.
+func markSheets(p User, subjects []Subject, active string) []MarkSheet {
+	if active == "" {
+		active = examOrder[0]
+	}
+	var out []MarkSheet
+	for _, exam := range examOrder {
+		sheet := MarkSheet{Exam: exam, Active: exam == active}
+		for _, s := range subjects {
+			row := MarkRow{Subject: s.Name, Bangla: s.Bangla}
+			for _, r := range p.Results {
+				if r.Exam == exam && r.Subject == s.Name {
+					row.Marks = strconv.Itoa(r.Marks)
+					row.Grade = r.Grade
+					sheet.Entered++
+					sheet.Total += r.Marks
+				}
+			}
+			sheet.Rows = append(sheet.Rows, row)
+		}
+		out = append(out, sheet)
+	}
+	return out
+}

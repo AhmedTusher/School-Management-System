@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/language.css">
   <link rel="stylesheet" href="/portal.css?v=super-admin-ui-9">
-  <link rel="stylesheet" href="/portal-admin.css?v=1">
+  <link rel="stylesheet" href="/portal-admin.css?v=4">
   <link rel="stylesheet" href="/portal-student.css?v=6">
   <script src="/language.js" defer></script>
   <script src="/script.js" defer></script>
@@ -824,36 +824,107 @@
         </select><button class="secondary-button">Save group</button></div>
     </form>
     {{end}}
-    <div class="admin-layout" id="student-results">
-      <section class="portal-card">
-        <h2>Published Subject Marks ({{len .Profile.Results}})</h2>
-        <p class="card-desc">Subject marks are published here by the school admin (teachers can only view progress).
-          Below are the marks currently recorded for <strong>{{.Profile.Name}}</strong>.</p>
-        {{if .Profile.Results}}
-        <div class="student-db-wrap" style="margin-top:12px">
-          <table class="student-db-table">
-            <thead>
-              <tr>
-                <th>Exam</th>
-                <th>Subject</th>
-                <th>Marks</th>
-                <th>Grade</th>
-              </tr>
-            </thead>
-            <tbody>
-              {{range .Profile.Results}}<tr>
-                <td>{{.Exam}}</td>
-                <td>{{.Subject}}</td>
-                <td>{{.Marks}}</td>
-                <td><strong>{{.Grade}}</strong></td>
-              </tr>{{end}}
-            </tbody>
-          </table>
+    <section class="portal-card marks-card" id="student-results">
+      <div class="marks-head">
+        <div>
+          <h2 data-bn="বিষয়ভিত্তিক নম্বর">Subject marks</h2>
+          <p class="card-desc">Enter marks out of 100 for {{.Profile.Name}} (Class {{.Profile.Class}}{{if .Profile.Group}} · {{.Profile.Group}}{{end}}). The grade is worked out automatically. Students see the marks as soon as you save.</p>
         </div>
-            {{else}}
-            <p class="empty-state">No subject marks have been published for {{.Profile.Name}} yet.</p>
+      </div>
+      <div class="marks-tabs" role="tablist" aria-label="Examination">
+        {{range $i, $m := .MarkSheets}}
+        <button type="button" role="tab" class="marks-tab{{if $m.Active}} active{{end}}" data-marks-tab="{{$i}}" aria-selected="{{if $m.Active}}true{{else}}false{{end}}">
+          <span>{{$m.Exam}}</span>
+          <small class="{{if eq $m.Entered (len $m.Rows)}}done{{else if $m.Entered}}partial{{end}}">{{$m.Entered}}/{{len $m.Rows}}</small>
+        </button>
+        {{end}}
+      </div>
+      {{range $i, $m := .MarkSheets}}
+      <form class="marks-sheet" data-marks-sheet="{{$i}}" action="/admin?tab=student&amp;email={{$.Profile.Email}}" method="post"{{if not $m.Active}} hidden{{end}}>
+        <input type="hidden" name="csrf" value="{{$.CSRF}}">
+        <input type="hidden" name="email" value="{{$.Profile.Email}}">
+        <input type="hidden" name="action" value="result-save-bulk">
+        <input type="hidden" name="exam" value="{{$m.Exam}}">
+        <table class="marks-table">
+          <thead>
+            <tr><th>Subject</th><th class="num">Marks (0–100)</th><th class="num">Grade</th><th></th></tr>
+          </thead>
+          <tbody>
+            {{range $j, $row := $m.Rows}}
+            <tr>
+              <td><strong>{{$row.Subject}}</strong><small>{{$row.Bangla}}</small></td>
+              <td class="num"><input class="marks-input" type="number" name="marks_{{$row.Subject}}" min="0" max="100" step="1" inputmode="numeric" value="{{$row.Marks}}" placeholder="—" aria-label="{{$row.Subject}} marks"></td>
+              <td class="num"><span class="marks-grade{{if not $row.Grade}} empty{{end}}{{if eq $row.Grade "F"}} fail{{end}}" data-grade>{{if $row.Grade}}{{$row.Grade}}{{else}}—{{end}}</span></td>
+              <td class="num">{{if $row.Marks}}<button type="submit" class="marks-remove" form="del-{{$i}}-{{$j}}" title="Remove {{$row.Subject}} marks" aria-label="Remove {{$row.Subject}} marks">✕</button>{{end}}</td>
+            </tr>
             {{end}}
-          </section>
+          </tbody>
+        </table>
+        <div class="marks-foot">
+          <div class="marks-summary">
+            <span>Total <strong data-total>{{$m.Total}}</strong> / {{len $m.Rows}}00</span>
+            <span>Entered <strong data-entered>{{$m.Entered}}</strong> of {{len $m.Rows}}</span>
+            <span>GPA <strong data-gpa>—</strong></span>
+          </div>
+          <button class="portal-button marks-save">Save {{$m.Exam}} marks</button>
+        </div>
+      </form>
+      {{range $j, $row := $m.Rows}}{{if $row.Marks}}
+      <form id="del-{{$i}}-{{$j}}" action="/admin?tab=student&amp;email={{$.Profile.Email}}" method="post" hidden
+        onsubmit="return confirm('Remove {{$row.Subject}} marks ({{$m.Exam}})?');">
+        <input type="hidden" name="csrf" value="{{$.CSRF}}">
+        <input type="hidden" name="email" value="{{$.Profile.Email}}">
+        <input type="hidden" name="action" value="result-delete">
+        <input type="hidden" name="exam" value="{{$m.Exam}}">
+        <input type="hidden" name="subject" value="{{$row.Subject}}">
+      </form>
+      {{end}}{{end}}
+      {{end}}
+    </section>
+    <script>
+      (function () {
+        function grade(m) {
+          return m >= 80 ? ['A+', 5] : m >= 70 ? ['A', 4] : m >= 60 ? ['A-', 3.5] : m >= 50 ? ['B', 3] : m >= 40 ? ['C', 2] : m >= 33 ? ['D', 1] : ['F', 0];
+        }
+        function update(sheet) {
+          var total = 0, entered = 0, points = 0, failed = false;
+          sheet.querySelectorAll('tbody tr').forEach(function (tr) {
+            var input = tr.querySelector('.marks-input');
+            var out = tr.querySelector('[data-grade]');
+            var raw = input.value.trim();
+            var m = Number(raw);
+            var valid = raw !== '' && Number.isInteger(m) && m >= 0 && m <= 100;
+            input.classList.toggle('invalid', raw !== '' && !valid);
+            if (!valid) { out.textContent = '—'; out.className = 'marks-grade empty'; return; }
+            var g = grade(m);
+            out.textContent = g[0];
+            out.className = 'marks-grade' + (g[0] === 'F' ? ' fail' : '');
+            total += m; entered++; points += g[1];
+            if (g[0] === 'F') failed = true;
+          });
+          sheet.querySelector('[data-total]').textContent = total;
+          sheet.querySelector('[data-entered]').textContent = entered;
+          sheet.querySelector('[data-gpa]').textContent = entered ? (failed ? '0.00 (F)' : (points / entered).toFixed(2)) : '—';
+        }
+        document.querySelectorAll('.marks-sheet').forEach(function (sheet) {
+          sheet.addEventListener('input', function () { update(sheet); });
+          update(sheet);
+        });
+        document.querySelectorAll('[data-marks-tab]').forEach(function (tab) {
+          tab.addEventListener('click', function () {
+            document.querySelectorAll('[data-marks-tab]').forEach(function (t) {
+              var on = t === tab;
+              t.classList.toggle('active', on);
+              t.setAttribute('aria-selected', on ? 'true' : 'false');
+            });
+            document.querySelectorAll('[data-marks-sheet]').forEach(function (sheet) {
+              sheet.hidden = sheet.dataset.marksSheet !== tab.dataset.marksTab;
+            });
+          });
+        });
+      })();
+    </script>
+    <div class="admin-layout admin-layout-single">
           <section class="portal-card">
             <h2>Publish All-Subject Report Card (PDF)</h2>
             <p class="card-desc">School Admin can publish an official all-subjects Report Card PDF for

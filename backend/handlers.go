@@ -79,6 +79,7 @@ type View struct {
 	LatestGPA                         string          // GPA in the latest exam, e.g. "4.19"
 	BirthDateLabel                    string          // e.g. "15 April 2011"
 	StudentNotices                    []StudentNotice // bell notifications
+	MarkSheets                        []MarkSheet     // admin mark entry, one per exam
 }
 
 // A phone number may have digits, +, -, spaces and brackets (6-20 characters).

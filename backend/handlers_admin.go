@@ -570,6 +570,9 @@ func (a *App) serveAdmin(w http.ResponseWriter, r *http.Request, id string, u Us
 			q := url.Values{"tab": {tab}}
 			if tab == "student" && profileEmail != "" {
 				q.Set("email", profileEmail)
+				if ex := strings.TrimSpace(r.FormValue("exam")); ex != "" && strings.HasPrefix(action, "result-") {
+					q.Set("exam", ex)
+				}
 			}
 			if tab == "attendance" {
 				if rc := strings.TrimSpace(r.FormValue("roll_class")); rc != "" {
@@ -586,6 +589,9 @@ func (a *App) serveAdmin(w http.ResponseWriter, r *http.Request, id string, u Us
 				}
 			}
 			dest += "?" + q.Encode()
+			if tab == "student" && strings.HasPrefix(action, "result-") {
+				dest += "#student-results"
+			}
 		}
 		http.Redirect(w, r, dest, 303)
 		return
@@ -689,6 +695,7 @@ func (a *App) serveAdmin(w http.ResponseWriter, r *http.Request, id string, u Us
 		if p, ok := a.users[profileEmail]; ok && p.Role == "student" {
 			v.Profile = p
 			v.ProfileSubjects = subjectsFor(p)
+			v.MarkSheets = markSheets(p, v.ProfileSubjects, strings.TrimSpace(r.URL.Query().Get("exam")))
 			if r := []rune(strings.TrimSpace(p.Name)); len(r) > 0 {
 				v.ProfileInitial = strings.ToUpper(string(r[0]))
 			}
