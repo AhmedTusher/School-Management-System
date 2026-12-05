@@ -7,6 +7,7 @@ package main
 import (
 	"html/template"
 	"log"
+	"net"
 	"net/http"
 	"os"
 	"strings"
@@ -175,7 +176,7 @@ func (a *App) ensureDemoAccounts() {
 		Email:             "student@smpilot.edu.bd",
 		Name:              "Rahim Uddin",
 		NameBangla:        "রহিম উদ্দিন",
-		StudentID:         "2026-901",
+		StudentID:         a.nextStudentID("9", 2026),
 		Class:             "9",
 		Group:             "Science",
 		Section:           "B",
@@ -284,6 +285,10 @@ func main() {
 		st.PermanentAddress = "Village: Bancharampur, Post: Bancharampur (3420), Upazila: Bancharampur, District: Brahmanbaria"
 		_ = a.put(st)
 	}
+	a.assignStudentIDs(time.Now().Year())
+	if os.Getenv("SEED_DEMO") == "true" {
+		a.ensureDemoResults()
+	}
 	addr := os.Getenv("ADDR")
 	if addr == "" {
 		if port := os.Getenv("PORT"); port != "" {
@@ -293,6 +298,7 @@ func main() {
 		}
 	}
 	server := &http.Server{Addr: addr, Handler: a, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 15 * time.Second, WriteTimeout: 30 * time.Second, IdleTimeout: 60 * time.Second}
-	log.Printf("School website running at http://%s (local: http://localhost:8080)", addr)
+	_, port, _ := net.SplitHostPort(addr)
+	log.Printf("School website running at http://%s (local: http://localhost:%s)", addr, port)
 	log.Fatal(server.ListenAndServe())
 }

@@ -117,7 +117,6 @@ func (a *App) serveAdmin(w http.ResponseWriter, r *http.Request, id string, u Us
 		} else if action == "create" {
 			class := r.FormValue("class")
 			name := strings.TrimSpace(r.FormValue("name"))
-			studentID := strings.TrimSpace(r.FormValue("student_id"))
 			group := ""
 			if class == "9" || class == "10" {
 				group = r.FormValue("group")
@@ -131,15 +130,12 @@ func (a *App) serveAdmin(w http.ResponseWriter, r *http.Request, id string, u Us
 					classOK = true
 				}
 			}
-			if exists || !validEmail(email) || name == "" || len(name) > 100 || studentID == "" || len(studentID) > 50 || !classOK {
-				v.Error = "Enter a unique email, student ID, name and class (1–10)."
+			if exists || !validEmail(email) || name == "" || len(name) > 100 || !classOK {
+				v.Error = "Enter a unique email, name and class (1–10)."
 			}
-			for _, other := range a.users {
-				if other.StudentID == studentID && studentID != "" {
-					v.Error = "This student ID already has an account."
-				}
-			}
-			student = User{Email: email, Name: name, StudentID: studentID, Class: class, Group: group, Role: "student"}
+			// The ID is generated from the year and class, e.g. 2026-09-001.
+			studentID := a.nextStudentID(class, now.Year())
+			student = User{Email: email, Name: name, StudentID: studentID, Class: class, Group: group, Role: "student", Session: strconv.Itoa(now.Year())}
 		} else if action == "profile-update" {
 			// Save a student's profile: check every field first, and save only if all are valid.
 			name := strings.TrimSpace(r.FormValue("name"))
@@ -553,7 +549,7 @@ func (a *App) serveAdmin(w http.ResponseWriter, r *http.Request, id string, u Us
 				tempEmail = email
 				tempAccountType = "student"
 				if action == "create" {
-					v.Success = "Student account created: " + email
+					v.Success = "Student account created: " + email + " (Student ID " + student.StudentID + ")"
 				} else {
 					v.Success = "New temporary password issued for student: " + email
 				}
