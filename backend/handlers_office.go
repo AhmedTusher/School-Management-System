@@ -62,7 +62,22 @@ func (a *App) handleOfficeAction(w http.ResponseWriter, r *http.Request, u User,
 			tImage = "images/teachers/sample-teacher-3.png"
 		}
 
-		if tName == "" || len(tName) > 100 || tRole == "" || len(tRole) > 60 || tQual == "" || len(tQual) > 100 || !validEmail(tEmail) || !allowTeacherPortrait(tImage) {
+		// A real photo, if one was uploaded, replaces the sample portrait.
+		photo, photoErr := a.saveUploadedImage(r, "teacher_photo", "images/teachers", "t-")
+		if photoErr == nil {
+			tImage = photo
+		} else if photoErr == os.ErrInvalid {
+			v.Error = "Choose a valid JPEG, PNG or WebP photo (up to 5 MB)."
+			return true, false
+		}
+		defer func() {
+			// If saving the teacher failed, do not leave the uploaded photo behind.
+			if photoErr == nil && v.Error != "" {
+				a.removeTeacherPhoto(photo)
+			}
+		}()
+
+		if tName == "" || len(tName) > 100 || tRole == "" || len(tRole) > 60 || tQual == "" || len(tQual) > 100 || !validEmail(tEmail) || !validTeacherImage(tImage) {
 			v.Error = "Enter a valid teacher name, role, qualification, email and portrait."
 		} else {
 			head := isHeadRole(tRole)
@@ -194,6 +209,25 @@ func (a *App) handleOfficeAction(w http.ResponseWriter, r *http.Request, u User,
 			}
 		}
 
+		photo, photoErr := a.saveUploadedImage(r, "teacher_photo", "images/teachers", "t-")
+		if photoErr == nil {
+			tImage = photo
+		} else if photoErr == os.ErrInvalid {
+			v.Error = "Choose a valid JPEG, PNG or WebP photo (up to 5 MB)."
+			return true, false
+		}
+		oldImage := ""
+		if idx != -1 {
+			oldImage = a.teachers[idx].Image
+		}
+		defer func() {
+			if photoErr == nil && v.Error != "" {
+				a.removeTeacherPhoto(photo) // the update failed: drop the new upload
+			} else if v.Error == "" && oldImage != tImage {
+				a.removeTeacherPhoto(oldImage) // replaced: drop the old upload
+			}
+		}()
+
 		if idx == -1 {
 			v.Error = "Teacher profile not found."
 			return true, false
@@ -302,8 +336,14 @@ func (a *App) handleOfficeAction(w http.ResponseWriter, r *http.Request, u User,
 		} else {
 			removedName := a.teachers[idx].Name
 			removedEmail := strings.ToLower(strings.TrimSpace(a.teachers[idx].Email))
+			removedImage := a.teachers[idx].Image
 
 			a.teachers = append(a.teachers[:idx], a.teachers[idx+1:]...)
+			defer func() {
+				if v.Error == "" {
+					a.removeTeacherPhoto(removedImage)
+				}
+			}()
 
 			if err := a.saveTeachers(); err != nil {
 				v.Error = "Unable to delete teacher profile."
@@ -516,12 +556,16 @@ func (a *App) handleOfficeAction(w http.ResponseWriter, r *http.Request, u User,
 			} else if err := a.saveAdmissions(); err != nil {
 				v.Error = "Unable to update application status."
 			} else {
-				v.Success = "Application " + appID + " marked as " + status + " — notification sent to guardian phone (" + targetApp.GuardianPhone + ")"
-
-				if targetApp.GuardianEmail != "" {
-					v.Success += " and email (" + targetApp.GuardianEmail + ")."
-				} else {
-					v.Success += "."
+				v.Success = "Application " + appID + " marked as " + status + "."
+				switch {
+				case status == "Pending":
+				case targetApp.GuardianEmail == "":
+					v.Success += " The guardian gave no email address; use the SMS button to contact them."
+				case targetApp.EmailStatus == "Sending…":
+					v.Success += " Sending the email to " + targetApp.GuardianEmail + " now; reload in a few seconds to see whether it was delivered."
+				default:
+					v.Error = "Status saved, but the email to " + targetApp.GuardianEmail + " was NOT sent: email is not set up on the server."
+					v.Success = ""
 				}
 			}
 		}
@@ -1042,15 +1086,31 @@ func (a *App) handleOfficeAction(w http.ResponseWriter, r *http.Request, u User,
 			} else {
 				target := a.contacts[idx]
 
-				if target.SenderEmail != "" && replyText != "" {
+				switch {
+				case target.SenderEmail == "" || replyText == "":
+					v.Success = "Message " + msgID + " marked as Replied. The sender gave no email address, so no email was sent."
+				case !a.emailConfigured():
+					a.contacts[idx].EmailStatus = emailStatusText(errEmailNotConfigured, now)
+					_ = a.saveContacts()
+					v.Error = "Reply saved, but the email was NOT sent to " + target.SenderEmail + ": email is not set up on the server."
+				default:
+					a.contacts[idx].EmailStatus = "Sending…"
+					_ = a.saveContacts()
 					subj := "Re: " + target.Subject + " — S. M. Pilot Model School"
 					body := "Dear " + target.SenderName + ",\n\n" + replyText + "\n\nRegards,\nOffice of the Headmaster\nS. M. Pilot Model School"
-					go func(to, s, b string) {
-						_ = a.sendSchoolEmail(to, s, b)
-					}(target.SenderEmail, subj, body)
-					v.Success = "Marked " + msgID + " as Replied and sent email reply to " + target.SenderEmail + "."
-				} else {
-					v.Success = "Message " + msgID + " marked as Replied."
+					go func(id, to, s, b string) {
+						status := emailStatusText(a.sendSchoolEmail(to, s, b), time.Now())
+						a.mu.Lock()
+						defer a.mu.Unlock()
+						for i := range a.contacts {
+							if a.contacts[i].ID == id {
+								a.contacts[i].EmailStatus = status
+								_ = a.saveContacts()
+								break
+							}
+						}
+					}(msgID, target.SenderEmail, subj, body)
+					v.Success = "Reply saved. Sending the email to " + target.SenderEmail + " now; reload the page in a few seconds to see whether it was delivered."
 				}
 			}
 		}

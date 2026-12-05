@@ -105,13 +105,19 @@ func TestAdminCreationResetAndOrigins(t *testing.T) {
 	if strings.Contains(pageRefresh.Body.String(), "Temporary password:") {
 		t.Fatal("temporary password was shown again after refresh")
 	}
-	u, ok := a.users["pupil@example.com"]
+	// The email typed in the form is ignored: the login email comes from the ID.
+	if _, typed := a.users["pupil@example.com"]; typed {
+		t.Fatal("typed email should not be used for a new student")
+	}
+	genEmail := fmt.Sprintf("%d01001@smpilot.edu.bd", time.Now().Year())
+	u, ok := a.users[genEmail]
 	if !ok || !u.MustChange || u.Role != "student" {
 		t.Fatal("account creation failed")
 	}
 	if want := fmt.Sprintf("%d-01-001", time.Now().Year()); u.StudentID != want {
 		t.Fatalf("expected generated student ID %s, got %q", want, u.StudentID)
 	}
+	form.Set("email", genEmail)
 	oldHash := u.Hash
 	a.sessions["pupil-session"] = Session{u.Email, "pupil-csrf", time.Now().Add(time.Hour)}
 	form.Set("action", "reset")
@@ -522,7 +528,7 @@ func TestThreeTierRolePermissions(t *testing.T) {
 		t.Fatal(err)
 	}
 	a.users["pupil@example.com"] = User{Email: "pupil@example.com", Name: "Rahim", StudentID: "901", Class: "9", Group: "Science", Role: "student"}
-	a.users["math@example.com"] = User{Email: "math@example.com", Name: "Math Teacher", Role: "teacher", TeacherSubject: "Mathematics"}
+	a.users["math@example.com"] = User{Email: "math@example.com", Name: "Math Teacher", Role: "teacher", TeacherSubject: "Mathematics", TeacherClasses: []string{"9"}}
 	a.users["office@example.com"] = User{Email: "office@example.com", Name: "Office Admin", Role: "admin"}
 	a.users["boss@example.com"] = User{Email: "boss@example.com", Name: "Super Admin", Role: "superadmin"}
 

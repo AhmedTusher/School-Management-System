@@ -8,11 +8,11 @@
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/language.css">
   <link rel="stylesheet" href="/portal.css?v=super-admin-ui-9">
-  <link rel="stylesheet" href="/portal-admin.css?v=5">
+  <link rel="stylesheet" href="/portal-admin.css?v=9">
   <link rel="stylesheet" href="/portal-student.css?v=6">
   <script src="/language.js" defer></script>
   <script src="/script.js" defer></script>
-  <script src="/portal.js" defer></script>
+  <script src="/portal.js?v=2" defer></script>
 </head>
 
 <body class="portal-page{{if eq .Mode "student"}} student-dashboard{{end}}">
@@ -99,7 +99,7 @@
         the school.</p>
       <form action="{{.LoginPath}}" method="post" autocomplete="off">
         <label for="email" data-bn="ইমেইল">Email</label><input id="email" name="email" type="email" autocomplete="off"
-          maxlength="254" placeholder="name@smpilot.edu.bd" required>
+          maxlength="254" placeholder="{{if eq .LoginPath "/login"}}202609001@smpilot.edu.bd{{else}}name@smpilot.edu.bd{{end}}" required>
         <label for="password" data-bn="পাসওয়ার্ড">Password</label><input id="password" name="password" type="password"
           autocomplete="new-password" maxlength="128" placeholder="••••••••" required>
         <button class="portal-button" data-bn="লগইন">Log in</button>
@@ -107,15 +107,38 @@
       <p class="portal-hint" data-bn="প্রথমবার লগইন করার পর নিজের পাসওয়ার্ড ঠিক করতে হবে।">On your first login, you
         will be asked to choose your own password.</p>
       <div class="portal-links">
-        <a href="/forgot-password" data-bn="পাসওয়ার্ড ভুলে গেছেন?">Forgot your password?</a>
+        <a href="/forgot-password{{if not .AdminLogin}}?who=student{{end}}" data-bn="পাসওয়ার্ড ভুলে গেছেন?">Forgot your password?</a>
+      </div>
+    </section>
+    {{else if eq .Mode "student-forgot"}}
+    <section class="portal-card login-card">
+      <span class="eyebrow" data-bn="শিক্ষার্থী পোর্টাল">Student portal</span>
+      <h1 data-bn="পাসওয়ার্ড ভুলে গেছেন?">Forgot your password?</h1>
+      {{if .Success}}
+      <p data-bn="স্কুল অফিস আপনাকে একটি নতুন অস্থায়ী পাসওয়ার্ড দেবে। প্রথম লগইনে আপনি নিজের নতুন পাসওয়ার্ড ঠিক করবেন।">The school
+        office will give you a new temporary password. When you log in with it, you will choose your own new password.</p>
+      {{else}}
+      <p data-bn="আপনার স্টুডেন্ট আইডি বা স্কুল লগইন ইমেইল দিন। আমরা স্কুল অফিসকে জানিয়ে দেব।">Please contact your school
+        office for a new password. Enter your Student ID or school login below and we will let the office know.</p>
+      <form action="/forgot-password?who=student" method="post" autocomplete="off">
+        <input type="hidden" name="who" value="student">
+        <label for="login" data-bn="স্টুডেন্ট আইডি বা লগইন ইমেইল">Student ID or login email</label><input id="login"
+          name="login" maxlength="254" placeholder="2026-09-001 or 202609001@smpilot.edu.bd" required>
+        <button class="portal-button" data-bn="স্কুল অফিসকে জানান">Tell the school office</button>
+      </form>
+      {{end}}
+      <div class="portal-links">
+        <a href="/login" data-bn="← শিক্ষার্থী লগইনে ফিরে যান">← Back to student login</a>
       </div>
     </section>
     {{else if eq .Mode "forgot"}}
     <section class="portal-card login-card">
       <span class="eyebrow" data-bn="অ্যাকাউন্ট পুনরুদ্ধার">Account recovery</span>
       <h1 data-bn="পাসওয়ার্ড ভুলে গেছেন?">Forgot your password?</h1>
-      <p data-bn="আপনার স্কুলের ইমেইল দিন। আমরা ৬ সংখ্যার একটি যাচাইকরণ কোড পাঠাব।">Enter your registered email address
+      <p data-bn="আপনার নিবন্ধিত ইমেইল দিন। আমরা ৬ সংখ্যার একটি যাচাইকরণ কোড পাঠাব।">Enter your registered email address
         to receive a 6-digit verification code.</p>
+      <p class="portal-hint">Are you a student? <a href="/forgot-password?who=student"
+          data-bn="শিক্ষার্থীদের জন্য এখানে">Use the student page</a> instead.</p>
       <form action="/forgot-password" method="post" autocomplete="off">
         <label for="email" data-bn="স্কুলের ইমেইল">School email</label><input id="email" name="email" type="email"
           autocomplete="off" maxlength="254" placeholder="your.name@smpilot.edu.bd" required>
@@ -231,7 +254,8 @@
     {{else}}
     <nav class="admin-tabs" aria-label="Admin sections">
       <a href="/admin" class="{{if eq .Tab ""}}active{{end}}">Overview</a>
-      <a href="/admin?tab=students" class="{{if or (eq .Tab "students") (eq .Tab "student" )}}active{{end}}">Students</a>
+      <a href="/admin?tab=students" class="{{if or (eq .Tab "students") (eq .Tab "student" )}}active{{end}}">Students{{if .PasswordRequests}} <span
+          class="tab-badge" title="Students waiting for a new password">{{len .PasswordRequests}}</span>{{end}}</a>
       <a href="/admin?tab=results" class="{{if eq .Tab "results"}}active{{end}}">Result PDFs</a>
       <a href="/admin?tab=admissions" class="{{if eq .Tab "admissions"}}active{{end}}">Admissions</a>
       <a href="/admin?tab=notices" class="{{if eq .Tab "notices"}}active{{end}}">Notices</a>
@@ -246,6 +270,7 @@
     </nav>
     {{end}}
 {{if and (not .IsTeacher) (eq .Tab "")}}
+{{template "pw-requests" .}}
 <div class="overview-grid">
   <a class="overview-card" href="/admin?tab=students"><span class="overview-count">{{len .Students}}</span><strong>Students</strong><span>Database, profiles and parent contacts</span></a>
   <a class="overview-card" href="/admin?tab=results"><span class="overview-count">{{len .ResultPDFs}}</span><strong>Result PDFs</strong><span>Publish official all-subject Result PDFs</span></a>
@@ -478,6 +503,7 @@
         <p class="account-meta" style="margin:8px 0;padding:8px 12px;background:#f8fafc;border-left:3px solid #16a34a;border-radius:6px">
           <strong>Office reply ({{.RepliedAt}}):</strong> {{.AdminReply}}
         </p>
+        {{if .EmailStatus}}<p class="email-status{{if eq (slice .EmailStatus 0 4) "Sent"}} ok{{else if eq .EmailStatus "Sending…"}} pending{{else}} bad{{end}}">✉ Email to {{.SenderEmail}}: {{.EmailStatus}}</p>{{end}}
         {{end}}
         <form action="/admin?tab=contact" method="post" style="margin-top:10px">
           <input type="hidden" name="csrf" value="{{$.CSRF}}">
@@ -548,6 +574,7 @@
     {{end}}
     {{/* TAB: Students - add a student and the searchable student database table. */}}
     {{if eq .Tab "students"}}
+    {{template "pw-requests" .}}
     <details class="add-student-wrap">
       <summary class="portal-button add-student-summary">＋ Add new student</summary>
       <div class="admin-layout">
@@ -558,7 +585,6 @@
             <input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="action" value="create">
             <label for="name" data-bn="শিক্ষার্থীর নাম">Student name</label><input id="name" name="name" maxlength="100"
               placeholder="e.g. Rahim Uddin" required>
-            <p class="card-desc" data-bn="শিক্ষার্থী আইডি স্বয়ংক্রিয়ভাবে তৈরি হবে (বছর-শ্রেণি-ক্রমিক, যেমন 2026-09-001)।">The Student ID is generated automatically from the year and class (e.g. 2026-09-001).</p>
             <label for="class" data-bn="শ্রেণি">Class</label><select id="class" name="class" required>
               <option value="" data-bn="শ্রেণি নির্বাচন করুন">Select class</option>
               <option>1</option>
@@ -579,13 +605,23 @@
                 <option value="Humanities" data-bn="মানবিক">Humanities</option>
                 <option value="Business Studies" data-bn="ব্যবসায় শিক্ষা">Business Studies</option>
               </select></div>
-            <label for="email" data-bn="স্কুলের দেওয়া ইমেইল">School-provided email</label><input id="email"
-              name="email" type="email" maxlength="254" placeholder="student@smpilot.edu.bd" autocomplete="off"
-              required>
+            <div class="student-id-fields">
+              <div><label for="admit-year" data-bn="ভর্তির বছর">Admission year</label><input id="admit-year" name="year"
+                  type="number" min="2000" value="{{.CurrentYear}}" required></div>
+              <div><label for="roll" data-bn="রোল">Roll</label><input id="roll" name="roll" type="number" min="1"
+                  max="999" placeholder="Next free roll"></div>
+            </div>
+            <p class="field-hint" data-bn="রোল খালি রাখলে ওই শ্রেণির পরবর্তী খালি রোল দেওয়া হবে।">Leave the roll blank
+              to use the next free roll in that class.</p>
+            <div class="student-id-preview" id="student-id-preview" aria-live="polite">
+              <div><span>Student ID</span><strong id="preview-id">—</strong></div>
+              <div><span>Login email</span><strong id="preview-email">—</strong></div>
+              <div><span>Password</span><strong>Random temporary password, changed at first login</strong></div>
+            </div>
             <button class="portal-button" data-bn="অ্যাকাউন্ট তৈরি করুন">Create account</button>
           </form>
-          <p class="portal-hint" data-bn="অ্যাকাউন্ট তৈরি হলে একটি অস্থায়ী পাসওয়ার্ড দেখানো হবে।">A temporary password
-            will be displayed upon creation.</p>
+          <p class="portal-hint" data-bn="অ্যাকাউন্ট তৈরি হলে আইডি, ইমেইল ও অস্থায়ী পাসওয়ার্ড দেখানো হবে।">The Student ID, login
+            email and temporary password are shown once the account is created.</p>
         </section>
       </div>
     </details>
@@ -970,21 +1006,16 @@
           <p class="card-desc">Select the class, subject and date to load the class roll. When a teacher saves the
             sheet,
             every student's account and attendance percentage updates automatically.</p>
+          {{if not .RollClasses}}
+          <p class="empty-state" style="margin-top:12px">No classes are assigned to you yet. Ask the school admin to add your
+            classes under Teachers → Edit → Assigned classes.</p>
+          {{else}}
           <form action="/admin" method="get" class="student-db-toolbar" style="margin-top:12px">
             <input type="hidden" name="tab" value="attendance">
             <div>
               <label for="roll_class">Class</label>
               <select id="roll_class" name="roll_class" onchange="this.form.submit()">
-                <option value="1" {{if eq .RollClass "1" }}selected{{end}}>Class 1</option>
-                <option value="2" {{if eq .RollClass "2" }}selected{{end}}>Class 2</option>
-                <option value="3" {{if eq .RollClass "3" }}selected{{end}}>Class 3</option>
-                <option value="4" {{if eq .RollClass "4" }}selected{{end}}>Class 4</option>
-                <option value="5" {{if eq .RollClass "5" }}selected{{end}}>Class 5</option>
-                <option value="6" {{if eq .RollClass "6" }}selected{{end}}>Class 6</option>
-                <option value="7" {{if eq .RollClass "7" }}selected{{end}}>Class 7</option>
-                <option value="8" {{if eq .RollClass "8" }}selected{{end}}>Class 8</option>
-                <option value="9" {{if eq .RollClass "9" }}selected{{end}}>Class 9</option>
-                <option value="10" {{if eq .RollClass "10" }}selected{{end}}>Class 10</option>
+                {{range .RollClasses}}<option value="{{.}}" {{if eq $.RollClass .}}selected{{end}}>Class {{.}}</option>{{end}}
               </select>
             </div>
             <div>
@@ -1003,7 +1034,9 @@
               <button type="submit" class="secondary-button">Load Roll Sheet</button>
             </div>
           </form>
+          {{end}}
         </section>
+        {{if .RollClasses}}
         <section class="portal-card">
           <div class="row-header" style="margin-bottom:12px;flex-wrap:wrap;gap:10px">
             <div>
@@ -1093,6 +1126,7 @@
           <p class="empty-state">No students are currently registered in Class {{.RollClass}}.</p>
           {{end}}
         </section>
+        {{end}}
         {{end}}
         {{/* TAB: Student Progress (Teacher, read-only) - chart of a student's published results across the whole course. */}}
         {{if and (eq .Tab "progress") .IsTeacher}}
@@ -1275,7 +1309,7 @@
           <section class="portal-card">
             <h2 data-bn="নতুন শিক্ষক যোগ করুন">Add a new teacher</h2>
             <p class="card-desc">Add a faculty member to appear on the public Teachers' Information page.</p>
-            <form action="/admin?tab=teachers" method="post">
+            <form action="/admin?tab=teachers" method="post" enctype="multipart/form-data">
               <input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="action" value="teacher-add">
               <label for="teacher_name" data-bn="শিক্ষকের নাম">Teacher name</label><input id="teacher_name"
                 name="teacher_name" maxlength="100" placeholder="e.g. Mohammad Ali" required>
@@ -1294,7 +1328,10 @@
                 required>
               <label for="teacher_email" data-bn="ইমেইল">Email</label><input id="teacher_email" name="teacher_email"
                 type="email" maxlength="254" placeholder="teacher@smpilot.edu.bd" required>
-              <label for="teacher_image" data-bn="ছবি">Portrait Style</label>
+              <label for="teacher_photo" data-bn="শিক্ষকের ছবি">Teacher photo</label>
+              <input id="teacher_photo" name="teacher_photo" type="file" accept="image/jpeg,image/png,image/webp" class="teacher-photo-input">
+              <p class="field-hint">JPEG, PNG or WebP, up to 5 MB. A clear head-and-shoulders photo looks best.</p>
+              <label for="teacher_image" data-bn="ছবি না থাকলে">If there is no photo yet, use a sample portrait</label>
               <select id="teacher_image" name="teacher_image">
                 <option value="images/teachers/sample-teacher-1.png">Portrait 1 (Head Teacher style)</option>
                 <option value="images/teachers/sample-teacher-2-hijab.png">Portrait 2 (Female - Hijab)</option>
@@ -1325,7 +1362,7 @@
                 <div class="row-actions">
                   <details class="edit-details">
                     <summary class="secondary-button" data-bn="তথ্য সম্পাদনা করুন">Edit details</summary>
-                    <form action="/admin?tab=teachers" method="post" class="edit-teacher-form">
+                    <form action="/admin?tab=teachers" method="post" class="edit-teacher-form" enctype="multipart/form-data">
                       <input type="hidden" name="csrf" value="{{$.CSRF}}">
                       <input type="hidden" name="action" value="teacher-update">
                       <input type="hidden" name="teacher_id" value="{{.ID}}">
@@ -1348,8 +1385,16 @@
                         value="{{.Qualification}}" maxlength="100" required>
                       <label data-bn="ইমেইল">Email</label><input name="teacher_email" type="email" value="{{.Email}}"
                         maxlength="254" required>
-                      <label data-bn="ছবি">Portrait</label>
+                      <label data-bn="ছবি">Photo</label>
+                      <div class="teacher-photo-current">
+                        <img src="/{{.Image}}" alt="" width="56" height="56">
+                        <span>{{if .HasUploadedPhoto}}Uploaded photo{{else}}Sample portrait{{end}}</span>
+                      </div>
+                      <label>Upload a new photo</label>
+                      <input name="teacher_photo" type="file" accept="image/jpeg,image/png,image/webp" class="teacher-photo-input">
+                      <label>Or use</label>
                       <select name="teacher_image">
+                        {{if .HasUploadedPhoto}}<option value="{{.Image}}" selected>Keep the uploaded photo</option>{{end}}
                         <option value="images/teachers/sample-teacher-1.png" {{if eq .Image "images/teachers/sample-teacher-1.png" }}selected{{end}}>Portrait 1 (Head Teacher
                           style)
                         </option>
@@ -1697,8 +1742,10 @@
                 {{end}}
                 {{if .NotificationText}}
                 <div class="admission-detail-span" style="background:#f0fdf4;border-color:#bbf7d0">
-                  <dt style="color:#15803d">📱 SMS &amp; ✉️ Email Sent to Guardian ({{.GuardianPhone}}{{if .GuardianEmail}} · {{.GuardianEmail}}{{end}}) — {{.NotifiedAt}}</dt>
+                  <dt style="color:#15803d">Guardian notification — {{.NotifiedAt}}</dt>
                   <dd style="color:#14532d;font-weight:500">{{.NotificationText}}</dd>
+                  {{if .GuardianEmail}}<dd class="email-status{{if and .EmailStatus (eq (slice .EmailStatus 0 4) "Sent")}} ok{{else if eq .EmailStatus "Sending…"}} pending{{else}} bad{{end}}">✉ Email to {{.GuardianEmail}}: {{if .EmailStatus}}{{.EmailStatus}}{{else}}Not sent{{end}}</dd>{{end}}
+                  <dd class="email-status bad">📱 SMS to {{.GuardianPhone}}: not sent automatically (no SMS service connected). Use the SMS button below.</dd>
                 </div>
                 {{end}}
               </dl>
@@ -2495,3 +2542,40 @@
 </body>
 
 </html>
+{{define "pw-requests"}}
+{{if .PasswordRequests}}
+<section class="portal-card pw-requests" aria-labelledby="pw-requests-title">
+  <div class="pw-requests-head">
+    <span class="pw-requests-icon" aria-hidden="true">🔑</span>
+    <div>
+      <h2 id="pw-requests-title">{{len .PasswordRequests}} {{if eq (len .PasswordRequests) 1}}student has{{else}}students have{{end}} forgotten their password</h2>
+      <p class="card-desc">Check who is asking, then issue a temporary password and give it to the student in person.</p>
+    </div>
+  </div>
+  <ul class="pw-requests-list">
+    {{range .PasswordRequests}}
+    <li>
+      <div class="pw-who">
+        <strong>{{.Name}}</strong>
+        <span>{{if .StudentID}}{{.StudentID}} · {{end}}Class {{.Class}} · {{.Email}}</span>
+        <small>Asked {{.AtLabel}}</small>
+      </div>
+      <div class="pw-actions">
+        <form action="/admin?tab=students" method="post"
+          onsubmit="return confirm('Issue a new temporary password for {{.Name}}? Their current password will stop working.');">
+          <input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="action" value="reset">
+          <input type="hidden" name="email" value="{{.Email}}">
+          <button class="portal-button">Issue temporary password</button>
+        </form>
+        <form action="/admin?tab=students" method="post">
+          <input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="action" value="pw-request-dismiss">
+          <input type="hidden" name="request_id" value="{{.ID}}">
+          <button class="secondary-button">Dismiss</button>
+        </form>
+      </div>
+    </li>
+    {{end}}
+  </ul>
+</section>
+{{end}}
+{{end}}

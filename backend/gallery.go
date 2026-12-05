@@ -91,6 +91,14 @@ func (a *App) saveGallery() error {
 
 // Saves an uploaded image (JPEG, PNG or WebP up to 5 MB) into images/gallery/.
 func (a *App) saveUploadedGalleryPhoto(r *http.Request, field string) (string, error) {
+	return a.saveUploadedImage(r, field, "images/gallery", "g-")
+}
+
+// saveUploadedImage stores an uploaded JPEG, PNG or WebP (up to 5 MB) under dir
+// with a random name, and returns its site path. The file type is checked from
+// the file's content, not its name. A missing field returns http.ErrMissingFile;
+// a bad file returns os.ErrInvalid.
+func (a *App) saveUploadedImage(r *http.Request, field, dir, prefix string) (string, error) {
 	file, _, err := r.FormFile(field)
 	if err != nil {
 		return "", err
@@ -111,7 +119,7 @@ func (a *App) saveUploadedGalleryPhoto(r *http.Request, field string) (string, e
 	default:
 		return "", os.ErrInvalid
 	}
-	rel := filepath.ToSlash(filepath.Join("images", "gallery", "g-"+token()[:12]+ext))
+	rel := filepath.ToSlash(filepath.Join(dir, prefix+token()[:12]+ext))
 	dest := filepath.Join(a.frontendDir, rel)
 	if err := os.MkdirAll(filepath.Dir(dest), 0755); err != nil {
 		return "", err
@@ -180,4 +188,3 @@ func (a *App) saveUploadedAdmissionFile(r *http.Request, field string) (string, 
 	}
 	return rel, nil
 }
-
