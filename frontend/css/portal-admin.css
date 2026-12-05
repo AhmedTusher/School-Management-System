@@ -856,3 +856,12 @@ form[hidden] { display: none !important; }
 .teacher-photo-current { display: flex; align-items: center; gap: 10px; margin: 2px 0 8px; }
 .teacher-photo-current img { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; border: 2px solid #e2e8f0; background: #f1f5f9; }
 .teacher-photo-current span { font-size: 0.84rem; font-weight: 700; color: #475569; }
+
+/* Add student: admission year + roll, and the ID / email preview */
+.student-id-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.student-id-fields>div{display:flex;flex-direction:column}
+.student-id-preview{display:grid;gap:6px;margin:12px 0 16px;padding:12px 14px;border:1px dashed #b9c7d8;border-radius:10px;background:#f6f9fc;font-size:.9rem}
+.student-id-preview div{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.student-id-preview span{color:#5b6b7f}
+.student-id-preview strong{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:600;color:#14324f;text-align:right}
+.student-id-preview div:last-child strong{font-family:inherit;font-weight:500}

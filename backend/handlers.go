@@ -57,6 +57,7 @@ type View struct {
 	ClassRoutineUpdated               string // date the routine was uploaded
 	RollClass                         string
 	RollClasses                       []string // classes this teacher may take attendance for
+	CurrentYear                       int      // default admission year on the Add student form
 	RollSubject                       string
 	RollDate                          string
 	RollExam                          string

@@ -8,11 +8,11 @@
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/language.css">
   <link rel="stylesheet" href="/portal.css?v=super-admin-ui-9">
-  <link rel="stylesheet" href="/portal-admin.css?v=7">
+  <link rel="stylesheet" href="/portal-admin.css?v=8">
   <link rel="stylesheet" href="/portal-student.css?v=6">
   <script src="/language.js" defer></script>
   <script src="/script.js" defer></script>
-  <script src="/portal.js" defer></script>
+  <script src="/portal.js?v=2" defer></script>
 </head>
 
 <body class="portal-page{{if eq .Mode "student"}} student-dashboard{{end}}">
@@ -559,7 +559,6 @@
             <input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="action" value="create">
             <label for="name" data-bn="শিক্ষার্থীর নাম">Student name</label><input id="name" name="name" maxlength="100"
               placeholder="e.g. Rahim Uddin" required>
-            <p class="card-desc" data-bn="শিক্ষার্থী আইডি স্বয়ংক্রিয়ভাবে তৈরি হবে (বছর-শ্রেণি-ক্রমিক, যেমন 2026-09-001)।">The Student ID is generated automatically from the year and class (e.g. 2026-09-001).</p>
             <label for="class" data-bn="শ্রেণি">Class</label><select id="class" name="class" required>
               <option value="" data-bn="শ্রেণি নির্বাচন করুন">Select class</option>
               <option>1</option>
@@ -580,13 +579,23 @@
                 <option value="Humanities" data-bn="মানবিক">Humanities</option>
                 <option value="Business Studies" data-bn="ব্যবসায় শিক্ষা">Business Studies</option>
               </select></div>
-            <label for="email" data-bn="স্কুলের দেওয়া ইমেইল">School-provided email</label><input id="email"
-              name="email" type="email" maxlength="254" placeholder="student@smpilot.edu.bd" autocomplete="off"
-              required>
+            <div class="student-id-fields">
+              <div><label for="admit-year" data-bn="ভর্তির বছর">Admission year</label><input id="admit-year" name="year"
+                  type="number" min="2000" value="{{.CurrentYear}}" required></div>
+              <div><label for="roll" data-bn="রোল">Roll</label><input id="roll" name="roll" type="number" min="1"
+                  max="999" placeholder="Next free roll"></div>
+            </div>
+            <p class="field-hint" data-bn="রোল খালি রাখলে ওই শ্রেণির পরবর্তী খালি রোল দেওয়া হবে।">Leave the roll blank
+              to use the next free roll in that class.</p>
+            <div class="student-id-preview" id="student-id-preview" aria-live="polite">
+              <div><span>Student ID</span><strong id="preview-id">—</strong></div>
+              <div><span>Login email</span><strong id="preview-email">—</strong></div>
+              <div><span>Password</span><strong>Random temporary password, changed at first login</strong></div>
+            </div>
             <button class="portal-button" data-bn="অ্যাকাউন্ট তৈরি করুন">Create account</button>
           </form>
-          <p class="portal-hint" data-bn="অ্যাকাউন্ট তৈরি হলে একটি অস্থায়ী পাসওয়ার্ড দেখানো হবে।">A temporary password
-            will be displayed upon creation.</p>
+          <p class="portal-hint" data-bn="অ্যাকাউন্ট তৈরি হলে আইডি, ইমেইল ও অস্থায়ী পাসওয়ার্ড দেখানো হবে।">The Student ID, login
+            email and temporary password are shown once the account is created.</p>
         </section>
       </div>
     </details>

@@ -58,6 +58,7 @@ func (a *App) serveAdmin(w http.ResponseWriter, r *http.Request, id string, u Us
 	v.Tab = tab
 	profileEmail := strings.ToLower(strings.TrimSpace(r.URL.Query().Get("email")))
 	v.BloodGroups = bloodGroups
+	v.CurrentYear = now.Year()
 	if r.Method == "GET" {
 		if flash, ok := a.flashes[id]; ok {
 			v.Success = flash.Success
@@ -130,12 +131,42 @@ func (a *App) serveAdmin(w http.ResponseWriter, r *http.Request, id string, u Us
 					classOK = true
 				}
 			}
-			if exists || !validEmail(email) || name == "" || len(name) > 100 || !classOK {
-				v.Error = "Enter a unique email, name and class (1–10)."
+			// The ID is built from admission year, class and roll, e.g. 2026-09-001.
+			// A blank roll takes the next free roll in that class and year.
+			// The login email comes from the ID: 202609001@smpilot.edu.bd.
+			year := now.Year()
+			if y := strings.TrimSpace(r.FormValue("year")); y != "" {
+				n, err := strconv.Atoi(y)
+				if err != nil || n < 2000 || n > now.Year()+1 {
+					v.Error = "Enter an admission year between 2000 and " + strconv.Itoa(now.Year()+1) + "."
+				}
+				year = n
 			}
-			// The ID is generated from the year and class, e.g. 2026-09-001.
-			studentID := a.nextStudentID(class, now.Year())
-			student = User{Email: email, Name: name, StudentID: studentID, Class: class, Group: group, Role: "student", Session: strconv.Itoa(now.Year())}
+			roll := 0
+			if rs := strings.TrimSpace(r.FormValue("roll")); rs != "" {
+				n, err := strconv.Atoi(rs)
+				if err != nil || n < 1 || n > 999 {
+					v.Error = "Roll must be a number from 1 to 999, or leave it blank for the next free roll."
+				}
+				roll = n
+			}
+			if name == "" || len(name) > 100 || !classOK {
+				v.Error = "Enter the student's name and class (1–10)."
+			}
+			studentID := ""
+			if v.Error == "" {
+				if roll > 0 {
+					classNum, _ := strconv.Atoi(class)
+					studentID = studentIDFor(year, classNum, roll)
+				} else {
+					studentID = a.nextStudentID(class, year)
+				}
+				email = studentEmailFor(studentID)
+				if _, taken := a.users[email]; taken || a.studentIDTaken(studentID) {
+					v.Error = "Student ID " + studentID + " is already used. Choose a different roll for Class " + class + " (" + strconv.Itoa(year) + ")."
+				}
+			}
+			student = User{Email: email, Name: name, StudentID: studentID, Class: class, Group: group, Role: "student", Session: strconv.Itoa(year)}
 		} else if action == "profile-update" {
 			// Save a student's profile: check every field first, and save only if all are valid.
 			name := strings.TrimSpace(r.FormValue("name"))
@@ -551,7 +582,7 @@ func (a *App) serveAdmin(w http.ResponseWriter, r *http.Request, id string, u Us
 				tempEmail = email
 				tempAccountType = "student"
 				if action == "create" {
-					v.Success = "Student account created: " + email + " (Student ID " + student.StudentID + ")"
+					v.Success = "Student account created. Student ID: " + student.StudentID + " · Login email: " + email
 				} else {
 					v.Success = "New temporary password issued for student: " + email
 				}

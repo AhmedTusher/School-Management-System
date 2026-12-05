@@ -46,6 +46,39 @@ if (studentClass && studentGroup && groupField) {
   updateStudentGroup();
 }
 
+// Add student form: show the Student ID and login email that will be created.
+const idPreview = document.getElementById('student-id-preview');
+if (idPreview && studentClass) {
+  const yearInput = document.getElementById('admit-year');
+  const rollInput = document.getElementById('roll');
+  const previewID = document.getElementById('preview-id');
+  const previewEmail = document.getElementById('preview-email');
+  function updateIDPreview() {
+    const year = String(yearInput.value || '').trim();
+    const cls = studentClass.value;
+    const roll = parseInt(rollInput.value, 10);
+    if (!/^\d{4}$/.test(year) || !cls) {
+      previewID.textContent = 'Choose a class and year';
+      previewEmail.textContent = '—';
+      return;
+    }
+    const prefix = year + '-' + cls.padStart(2, '0') + '-';
+    if (roll >= 1 && roll <= 999) {
+      const id = prefix + String(roll).padStart(3, '0');
+      previewID.textContent = id;
+      previewEmail.textContent = id.replace(/-/g, '') + '@smpilot.edu.bd';
+    } else {
+      previewID.textContent = prefix + '… (next free roll)';
+      previewEmail.textContent = prefix.replace(/-/g, '') + '…@smpilot.edu.bd';
+    }
+  }
+  [studentClass, yearInput, rollInput].forEach(el => {
+    el.addEventListener('input', updateIDPreview);
+    el.addEventListener('change', updateIDPreview);
+  });
+  updateIDPreview();
+}
+
 if (location.pathname === '/login' || location.pathname === '/admin/login') {
   document.querySelectorAll('.login-card input[name="email"], .login-card input[name="password"]').forEach(input => {
     input.value = '';

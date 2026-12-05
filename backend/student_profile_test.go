@@ -236,3 +236,52 @@ func TestTeacherPhotoUploadReplaceAndDelete(t *testing.T) {
 		t.Fatal("photo should be deleted with the teacher")
 	}
 }
+
+// The admin can pick a roll: year 2025, Class 9, roll 7 -> ID 2025-09-007 and
+// login 202509007@smpilot.edu.bd. A taken roll is refused, and a blank roll
+// takes the next free one.
+func TestCreateStudentWithChosenRoll(t *testing.T) {
+	a, err := newApp(filepath.Join(t.TempDir(), "accounts.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	a.users["office@example.com"] = User{Email: "office@example.com", Role: "admin"}
+	a.sessions["adm"] = Session{"office@example.com", "csrf", time.Now().Add(time.Hour)}
+	c := &http.Cookie{Name: "school_session", Value: "adm"}
+	create := func(roll, name string) {
+		request(a, "POST", "/admin?tab=students", url.Values{"csrf": {"csrf"}, "action": {"create"}, "name": {name},
+			"class": {"9"}, "group": {"Science"}, "year": {"2025"}, "roll": {roll}}, c)
+	}
+
+	create("7", "Roll Seven")
+	u, ok := a.users["202509007@smpilot.edu.bd"]
+	if !ok || u.StudentID != "2025-09-007" || u.Session != "2025" || !u.MustChange || u.Hash == "" {
+		t.Fatalf("chosen roll not used: %+v", u)
+	}
+	page := request(a, "GET", "/admin?tab=students", nil, c).Body.String()
+	if !strings.Contains(page, "2025-09-007") || !strings.Contains(page, "202509007@smpilot.edu.bd") || !strings.Contains(page, "Temporary password:") {
+		t.Fatal("ID, email and temporary password should be shown after creation")
+	}
+
+	before := len(a.users)
+	create("7", "Duplicate")
+	if len(a.users) != before || a.users["202509007@smpilot.edu.bd"].Name != "Roll Seven" {
+		t.Fatal("a taken roll must be refused")
+	}
+	if page := request(a, "GET", "/admin?tab=students", nil, c).Body.String(); !strings.Contains(page, "already used") {
+		t.Fatal("expected an 'already used' error")
+	}
+
+	create("", "Next Free")
+	if u, ok := a.users["202509008@smpilot.edu.bd"]; !ok || u.StudentID != "2025-09-008" {
+		t.Fatal("blank roll should take the next free roll (8)")
+	}
+
+	for _, bad := range []string{"0", "1000", "abc"} {
+		n := len(a.users)
+		create(bad, "Bad Roll")
+		if len(a.users) != n {
+			t.Fatalf("roll %q should be refused", bad)
+		}
+	}
+}

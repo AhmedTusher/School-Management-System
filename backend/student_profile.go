@@ -8,6 +8,7 @@ import (
 	"regexp"
 	"sort"
 	"strconv"
+	"strings"
 )
 
 // Student IDs look like 2026-09-001: admission year, two-digit class, serial.
@@ -271,4 +272,29 @@ func markSheets(p User, subjects []Subject, active string) []MarkSheet {
 		out = append(out, sheet)
 	}
 	return out
+}
+
+// studentEmailDomain is the school domain used for auto-generated student logins.
+const studentEmailDomain = "smpilot.edu.bd"
+
+// studentIDFor builds a student ID from admission year, class and roll: 2026, 9, 1 -> 2026-09-001.
+func studentIDFor(year, class, roll int) string {
+	return fmt.Sprintf("%04d-%02d-%03d", year, class, roll)
+}
+
+// studentEmailFor turns a student ID into the student's login email:
+// 2026-09-001 -> 202609001@smpilot.edu.bd.
+func studentEmailFor(id string) string {
+	return strings.ReplaceAll(id, "-", "") + "@" + studentEmailDomain
+}
+
+// studentIDTaken says whether any account already uses this student ID.
+// The caller must hold a.mu.
+func (a *App) studentIDTaken(id string) bool {
+	for _, u := range a.users {
+		if u.StudentID == id {
+			return true
+		}
+	}
+	return false
 }
