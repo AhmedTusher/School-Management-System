@@ -33,7 +33,15 @@
     empty.hidden = visible !== 0;
   }
 
-  function escapeHTML(str) {
+  // Real photos uploaded by the school office are named images/teachers/t-<random>.
+// Everything else is one of the built-in sample portraits.
+function portraitAlt(t) {
+  return /^images\/teachers\/t-[0-9a-f]{12}\.(jpg|png|webp)$/.test(String(t.image || ''))
+    ? `Photo of ${t.name}`
+    : 'Sample portrait (not a real photo)';
+}
+
+function escapeHTML(str) {
     const d = document.createElement('div');
     d.textContent = str || '';
     return d.innerHTML;
@@ -56,7 +64,7 @@
         headSection.hidden = false;
         headSection.innerHTML = `
           <div class="teacher-portrait">
-            <img src="${escapeHTML(head.image)}" alt="AI-generated fictional teacher portrait" width="800" height="1000" loading="lazy" />
+            <img src="${escapeHTML(head.image)}" alt="${escapeHTML(portraitAlt(head))}" width="800" height="1000" loading="lazy" />
           </div>
           <div class="head-copy">
             <span class="profile-role">School leadership</span>
@@ -82,7 +90,7 @@
     grid.innerHTML = staff.map(t => `
       <article class="teacher-card">
         <div class="teacher-portrait">
-          <img src="${escapeHTML(t.image)}" alt="AI-generated fictional teacher portrait" width="800" height="1000" loading="lazy" />
+          <img src="${escapeHTML(t.image)}" alt="${escapeHTML(portraitAlt(t))}" width="800" height="1000" loading="lazy" />
         </div>
         <div class="profile-copy">
           <span class="profile-role">${escapeHTML(t.role)}</span>

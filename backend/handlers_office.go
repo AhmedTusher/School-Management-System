@@ -40,6 +40,21 @@ func (a *App) handleOfficeAction(w http.ResponseWriter, r *http.Request, u User,
 			tImage = "images/teachers/sample-teacher-3.png"
 		}
 
+		// A real photo, if one was uploaded, replaces the sample portrait.
+		photo, photoErr := a.saveUploadedImage(r, "teacher_photo", "images/teachers", "t-")
+		if photoErr == nil {
+			tImage = photo
+		} else if photoErr == os.ErrInvalid {
+			v.Error = "Choose a valid JPEG, PNG or WebP photo (up to 5 MB)."
+			return true, false
+		}
+		defer func() {
+			// If saving the teacher failed, do not leave the uploaded photo behind.
+			if photoErr == nil && v.Error != "" {
+				a.removeTeacherPhoto(photo)
+			}
+		}()
+
 		if tName == "" || len(tName) > 100 || tRole == "" || len(tRole) > 60 || tQual == "" || len(tQual) > 100 || !validEmail(tEmail) || !validTeacherImage(tImage) {
 			v.Error = "Enter a valid teacher name, role, qualification, email and portrait."
 		} else {
@@ -172,6 +187,25 @@ func (a *App) handleOfficeAction(w http.ResponseWriter, r *http.Request, u User,
 			}
 		}
 
+		photo, photoErr := a.saveUploadedImage(r, "teacher_photo", "images/teachers", "t-")
+		if photoErr == nil {
+			tImage = photo
+		} else if photoErr == os.ErrInvalid {
+			v.Error = "Choose a valid JPEG, PNG or WebP photo (up to 5 MB)."
+			return true, false
+		}
+		oldImage := ""
+		if idx != -1 {
+			oldImage = a.teachers[idx].Image
+		}
+		defer func() {
+			if photoErr == nil && v.Error != "" {
+				a.removeTeacherPhoto(photo) // the update failed: drop the new upload
+			} else if v.Error == "" && oldImage != tImage {
+				a.removeTeacherPhoto(oldImage) // replaced: drop the old upload
+			}
+		}()
+
 		if idx == -1 {
 			v.Error = "Teacher profile not found."
 		} else if tName == "" || len(tName) > 100 || tRole == "" || len(tRole) > 60 || tQual == "" || len(tQual) > 100 || !validEmail(tEmail) || !validTeacherImage(tImage) {
@@ -236,8 +270,14 @@ func (a *App) handleOfficeAction(w http.ResponseWriter, r *http.Request, u User,
 		} else {
 			removedName := a.teachers[idx].Name
 			removedEmail := strings.ToLower(strings.TrimSpace(a.teachers[idx].Email))
+			removedImage := a.teachers[idx].Image
 
 			a.teachers = append(a.teachers[:idx], a.teachers[idx+1:]...)
+			defer func() {
+				if v.Error == "" {
+					a.removeTeacherPhoto(removedImage)
+				}
+			}()
 
 			if err := a.saveTeachers(); err != nil {
 				v.Error = "Unable to delete teacher profile."

@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/language.css">
   <link rel="stylesheet" href="/portal.css?v=super-admin-ui-9">
-  <link rel="stylesheet" href="/portal-admin.css?v=6">
+  <link rel="stylesheet" href="/portal-admin.css?v=7">
   <link rel="stylesheet" href="/portal-student.css?v=6">
   <script src="/language.js" defer></script>
   <script src="/script.js" defer></script>
@@ -1276,7 +1276,7 @@
           <section class="portal-card">
             <h2 data-bn="নতুন শিক্ষক যোগ করুন">Add a new teacher</h2>
             <p class="card-desc">Add a faculty member to appear on the public Teachers' Information page.</p>
-            <form action="/admin?tab=teachers" method="post">
+            <form action="/admin?tab=teachers" method="post" enctype="multipart/form-data">
               <input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="action" value="teacher-add">
               <label for="teacher_name" data-bn="শিক্ষকের নাম">Teacher name</label><input id="teacher_name"
                 name="teacher_name" maxlength="100" placeholder="e.g. Mohammad Ali" required>
@@ -1295,7 +1295,10 @@
                 required>
               <label for="teacher_email" data-bn="ইমেইল">Email</label><input id="teacher_email" name="teacher_email"
                 type="email" maxlength="254" placeholder="teacher@smpilot.edu.bd" required>
-              <label for="teacher_image" data-bn="ছবি">Portrait Style</label>
+              <label for="teacher_photo" data-bn="শিক্ষকের ছবি">Teacher photo</label>
+              <input id="teacher_photo" name="teacher_photo" type="file" accept="image/jpeg,image/png,image/webp" class="teacher-photo-input">
+              <p class="field-hint">JPEG, PNG or WebP, up to 5 MB. A clear head-and-shoulders photo looks best.</p>
+              <label for="teacher_image" data-bn="ছবি না থাকলে">If there is no photo yet, use a sample portrait</label>
               <select id="teacher_image" name="teacher_image">
                 <option value="images/teachers/sample-teacher-1.png">Portrait 1 (Head Teacher style)</option>
                 <option value="images/teachers/sample-teacher-2-hijab.png">Portrait 2 (Female - Hijab)</option>
@@ -1326,7 +1329,7 @@
                 <div class="row-actions">
                   <details class="edit-details">
                     <summary class="secondary-button" data-bn="তথ্য সম্পাদনা করুন">Edit details</summary>
-                    <form action="/admin?tab=teachers" method="post" class="edit-teacher-form">
+                    <form action="/admin?tab=teachers" method="post" class="edit-teacher-form" enctype="multipart/form-data">
                       <input type="hidden" name="csrf" value="{{$.CSRF}}">
                       <input type="hidden" name="action" value="teacher-update">
                       <input type="hidden" name="teacher_id" value="{{.ID}}">
@@ -1349,8 +1352,16 @@
                         value="{{.Qualification}}" maxlength="100" required>
                       <label data-bn="ইমেইল">Email</label><input name="teacher_email" type="email" value="{{.Email}}"
                         maxlength="254" required>
-                      <label data-bn="ছবি">Portrait</label>
+                      <label data-bn="ছবি">Photo</label>
+                      <div class="teacher-photo-current">
+                        <img src="/{{.Image}}" alt="" width="56" height="56">
+                        <span>{{if .HasUploadedPhoto}}Uploaded photo{{else}}Sample portrait{{end}}</span>
+                      </div>
+                      <label>Upload a new photo</label>
+                      <input name="teacher_photo" type="file" accept="image/jpeg,image/png,image/webp" class="teacher-photo-input">
+                      <label>Or use</label>
                       <select name="teacher_image">
+                        {{if .HasUploadedPhoto}}<option value="{{.Image}}" selected>Keep the uploaded photo</option>{{end}}
                         <option value="images/teachers/sample-teacher-1.png" {{if eq .Image "images/teachers/sample-teacher-1.png" }}selected{{end}}>Portrait 1 (Head Teacher
                           style)
                         </option>

@@ -1,8 +1,12 @@
 package main
 
 import (
+	"bytes"
+	"mime/multipart"
 	"net/http"
+	"net/http/httptest"
 	"net/url"
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -110,26 +114,6 @@ func TestAdmissionFileDelete(t *testing.T) {
 	}
 }
 
-func TestContactReplyReportsUnsentEmail(t *testing.T) {
-	a, err := newApp(filepath.Join(t.TempDir(), "accounts.json"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	a.users["office@example.com"] = User{Email: "office@example.com", Role: "admin"}
-	a.sessions["s"] = Session{"office@example.com", "csrf", time.Now().Add(time.Hour)}
-	a.contacts = []ContactEnquiry{{ID: "MSG-1", SenderName: "Visitor", SenderEmail: "visitor@example.com", Subject: "Hi", Status: "Unread"}}
-	c := &http.Cookie{Name: "school_session", Value: "s"}
-	form := url.Values{"csrf": {"csrf"}, "action": {"contact-msg-reply"}, "msg_id": {"MSG-1"}, "reply_text": {"Thanks"}}
-	request(a, "POST", "/admin?tab=contact", form, c)
-	if got := a.contacts[0].EmailStatus; !strings.HasPrefix(got, "Not sent") {
-		t.Fatalf("expected 'Not sent' status, got %q", got)
-	}
-	page := request(a, "GET", "/admin?tab=contact", nil, c).Body.String()
-	if strings.Contains(page, "sent email reply") || !strings.Contains(page, "NOT sent") {
-		t.Fatal("admin must be told the email was not sent")
-	}
-}
-
 func TestPasswordResetCodeIsNeverShownOnTheLiveSite(t *testing.T) {
 	t.Setenv("SEED_DEMO", "")
 	a, err := newApp(filepath.Join(t.TempDir(), "accounts.json"))
@@ -162,5 +146,93 @@ func TestPasswordResetStopsAfterFiveWrongCodes(t *testing.T) {
 	}
 	if _, ok := a.resets["pupil@example.com"]; ok {
 		t.Fatal("reset should be cancelled after 5 wrong codes")
+	}
+}
+
+func TestContactReplyReportsUnsentEmail(t *testing.T) {
+	a, err := newApp(filepath.Join(t.TempDir(), "accounts.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	a.users["office@example.com"] = User{Email: "office@example.com", Role: "admin"}
+	a.sessions["s"] = Session{"office@example.com", "csrf", time.Now().Add(time.Hour)}
+	a.contacts = []ContactEnquiry{{ID: "MSG-1", SenderName: "Visitor", SenderEmail: "visitor@example.com", Subject: "Hi", Status: "Unread"}}
+	c := &http.Cookie{Name: "school_session", Value: "s"}
+	form := url.Values{"csrf": {"csrf"}, "action": {"contact-msg-reply"}, "msg_id": {"MSG-1"}, "reply_text": {"Thanks"}}
+	request(a, "POST", "/admin?tab=contact", form, c)
+	if got := a.contacts[0].EmailStatus; !strings.HasPrefix(got, "Not sent") {
+		t.Fatalf("expected 'Not sent' status, got %q", got)
+	}
+	page := request(a, "GET", "/admin?tab=contact", nil, c).Body.String()
+	if strings.Contains(page, "sent email reply") || !strings.Contains(page, "NOT sent") {
+		t.Fatal("admin must be told the email was not sent")
+	}
+}
+
+func TestTeacherPhotoUploadReplaceAndDelete(t *testing.T) {
+	a, err := newApp(filepath.Join(t.TempDir(), "accounts.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	a.frontendDir = t.TempDir()
+	a.users["office@example.com"] = User{Email: "office@example.com", Role: "admin"}
+	a.sessions["s"] = Session{"office@example.com", "csrf", time.Now().Add(time.Hour)}
+	png := []byte("\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x06\x00\x00\x00\x1f\x15\xc4\x89")
+	post := func(fields map[string]string, photo []byte) *httptest.ResponseRecorder {
+		var body bytes.Buffer
+		mw := multipart.NewWriter(&body)
+		for k, v := range fields {
+			_ = mw.WriteField(k, v)
+		}
+		if photo != nil {
+			fw, _ := mw.CreateFormFile("teacher_photo", "me.png")
+			_, _ = fw.Write(photo)
+		}
+		_ = mw.Close()
+		req := httptest.NewRequest("POST", "/admin?tab=teachers", &body)
+		req.Header.Set("Content-Type", mw.FormDataContentType())
+		req.Header.Set("Origin", "http://example.com")
+		req.AddCookie(&http.Cookie{Name: "school_session", Value: "s"})
+		w := httptest.NewRecorder()
+		a.ServeHTTP(w, req)
+		return w
+	}
+	base := map[string]string{"csrf": "csrf", "action": "teacher-add", "teacher_name": "Real Teacher", "teacher_role": "Assistant teacher",
+		"teacher_subject": "Physics", "teacher_qualification": "M.Sc.", "teacher_email": "real@example.com", "teacher_image": "images/teachers/sample-teacher-3.png"}
+	before := len(a.teachers)
+	post(base, png)
+	if len(a.teachers) != before+1 {
+		t.Fatal("teacher not added")
+	}
+	added := a.teachers[len(a.teachers)-1]
+	if !added.HasUploadedPhoto() {
+		t.Fatalf("expected uploaded photo, got %q", added.Image)
+	}
+	first := filepath.Join(a.frontendDir, added.Image)
+	if _, err := os.Stat(first); err != nil {
+		t.Fatal("photo file not saved")
+	}
+	// A file that is not an image is refused.
+	if w := post(base, []byte("not an image")); !strings.Contains(w.Header().Get("Location"), "tab=teachers") {
+		t.Fatal("expected redirect back to teachers tab")
+	}
+	if len(a.teachers) != before+1 {
+		t.Fatal("invalid photo must not add a teacher")
+	}
+	// Replacing the photo removes the old file.
+	upd := map[string]string{"csrf": "csrf", "action": "teacher-update", "teacher_id": added.ID, "teacher_name": "Real Teacher", "teacher_role": "Assistant teacher",
+		"teacher_subject": "Physics", "teacher_qualification": "M.Sc.", "teacher_email": "real@example.com", "teacher_image": added.Image}
+	post(upd, png)
+	updated := a.teachers[len(a.teachers)-1]
+	if updated.Image == added.Image || !updated.HasUploadedPhoto() {
+		t.Fatalf("photo not replaced: %q", updated.Image)
+	}
+	if _, err := os.Stat(first); !os.IsNotExist(err) {
+		t.Fatal("old photo should be deleted after replacement")
+	}
+	// Deleting the teacher removes their photo.
+	post(map[string]string{"csrf": "csrf", "action": "teacher-delete", "teacher_id": updated.ID}, nil)
+	if _, err := os.Stat(filepath.Join(a.frontendDir, updated.Image)); !os.IsNotExist(err) {
+		t.Fatal("photo should be deleted with the teacher")
 	}
 }

@@ -850,3 +850,9 @@ form[hidden] { display: none !important; }
 .email-status.ok { color: #15803d; }
 .email-status.pending { color: #b45309; }
 .email-status.bad { color: #b91c1c; }
+
+/* Teacher photo upload */
+.field-hint { margin: 4px 0 10px; font-size: 0.8rem; color: #64748b; }
+.teacher-photo-current { display: flex; align-items: center; gap: 10px; margin: 2px 0 8px; }
+.teacher-photo-current img { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; border: 2px solid #e2e8f0; background: #f1f5f9; }
+.teacher-photo-current span { font-size: 0.84rem; font-weight: 700; color: #475569; }

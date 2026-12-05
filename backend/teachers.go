@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 )
 
@@ -104,9 +105,33 @@ func allowedTeacherImages() []string {
 	}
 }
 
-// Only the portraits we ship with the site are allowed, so no one can point
-// the page at an outside image.
+// Photos uploaded by the school office are saved as images/teachers/t-<random>.<ext>.
+var uploadedTeacherImage = regexp.MustCompile(`^images/teachers/t-[0-9a-f]{12}\.(jpg|png|webp)$`)
+
+// HasUploadedPhoto says whether the teacher has a real uploaded photo
+// (rather than one of the built-in sample portraits).
+func (t Teacher) HasUploadedPhoto() bool { return uploadedTeacherImage.MatchString(t.Image) }
+
+// removeTeacherPhoto deletes an uploaded teacher photo from disk when no
+// teacher uses it any more. Built-in sample portraits are never deleted.
+func (a *App) removeTeacherPhoto(img string) {
+	if !uploadedTeacherImage.MatchString(img) {
+		return
+	}
+	for _, t := range a.teachers {
+		if t.Image == img {
+			return
+		}
+	}
+	_ = os.Remove(filepath.Join(a.frontendDir, filepath.FromSlash(img)))
+}
+
+// Only the portraits we ship with the site, or photos uploaded through the
+// admin panel, are allowed, so no one can point the page at an outside image.
 func validTeacherImage(img string) bool {
+	if uploadedTeacherImage.MatchString(img) {
+		return true
+	}
 	for _, allowed := range allowedTeacherImages() {
 		if img == allowed {
 			return true
@@ -173,4 +198,3 @@ func (a *App) saveTeachers() error {
 func isHeadRole(role string) bool {
 	return strings.EqualFold(strings.TrimSpace(role), "Head Teacher")
 }
-
