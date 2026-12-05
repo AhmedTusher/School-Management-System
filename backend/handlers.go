@@ -54,6 +54,7 @@ type View struct {
 	Contacts                          []ContactEnquiry
 	ClassResultPDFs                   []ResultPDFRecord
 	ClassRoutinePDF                   string
+	ClassRoutineUpdated               string // date the routine was uploaded
 	RollClass                         string
 	RollSubject                       string
 	RollDate                          string
@@ -75,8 +76,9 @@ type View struct {
 	AttendancePercent                 string // e.g. "87.5%", empty when nothing recorded
 	ClassRankLabel                    string // rank in the latest exam, e.g. "3rd of 42"
 	ClassRankExam                     string
-	LatestGPA                         string // GPA in the latest exam, e.g. "4.19"
-	BirthDateLabel                    string // e.g. "15 April 2011"
+	LatestGPA                         string          // GPA in the latest exam, e.g. "4.19"
+	BirthDateLabel                    string          // e.g. "15 April 2011"
+	StudentNotices                    []StudentNotice // bell notifications
 }
 
 // A phone number may have digits, +, -, spaces and brackets (6-20 characters).
@@ -440,8 +442,10 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		if a.stats.RoutinePDFs != nil {
 			if p := a.stats.RoutinePDFs[u.Class]; p != "" {
 				v.ClassRoutinePDF = p
+				v.ClassRoutineUpdated = a.stats.RoutineUpdated[u.Class]
 			} else if p := a.stats.RoutinePDFs["All"]; p != "" {
 				v.ClassRoutinePDF = p
+				v.ClassRoutineUpdated = a.stats.RoutineUpdated["All"]
 			}
 		}
 		for _, rp := range a.resultPDFs {
@@ -464,6 +468,7 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		if pct := attendancePercent(User{Attendance: v.Attendance}); pct != nil {
 			v.AttendancePercent = strconv.FormatFloat(*pct, 'f', 1, 64) + "%"
 		}
+		v.StudentNotices = studentNotices(&v)
 		if r.URL.Path == "/student/attendance" {
 			// Same dashboard, opened on the Attendance tab.
 			v.Tab = "attendance"
@@ -523,6 +528,9 @@ func (a *App) static(w http.ResponseWriter, r *http.Request) {
 			continue
 		}
 		w.Header().Set("Cache-Control", "no-cache")
+		if strings.HasSuffix(strings.ToLower(p), ".pdf") {
+			w.Header().Set("X-Frame-Options", "SAMEORIGIN")
+		}
 		http.ServeFile(w, r, target)
 		return
 	}

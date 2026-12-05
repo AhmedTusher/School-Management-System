@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="/language.css">
   <link rel="stylesheet" href="/portal.css?v=super-admin-ui-9">
   <link rel="stylesheet" href="/portal-admin.css?v=1">
-  <link rel="stylesheet" href="/portal-student.css?v=4">
+  <link rel="stylesheet" href="/portal-student.css?v=6">
   <script src="/language.js" defer></script>
   <script src="/script.js" defer></script>
   <script src="/portal.js" defer></script>
@@ -279,7 +279,7 @@
 <div class="admin-layout" style="margin-top:20px">
   <section class="portal-card">
     <h2 data-bn="শ্রেণির রুটিন (পিডিএফ)">Publish Class Routine (PDF)</h2>
-    <p class="card-desc">Upload the official weekly Class Routine PDF for a specific class (1–10) or all classes. Students in that class will see a download button on their Student Dashboard.</p>
+    <p class="card-desc">Upload the official weekly Class Routine PDF for a specific class (1–10) or all classes. Students in that class will see it in the Class routine section of their dashboard and get a notification.</p>
     <form action="/admin" method="post" enctype="multipart/form-data">
       <input type="hidden" name="csrf" value="{{.CSRF}}">
       <input type="hidden" name="action" value="routine-pdf-upload">
@@ -320,35 +320,6 @@
         </div>
       </article>
       {{end}}
-    </div>
-    {{end}}
-  </section>
-  <section class="portal-card">
-    <h2 data-bn="শিক্ষাবর্ষের সূচি (পিডিএফ)">Publish Academic Calendar (PDF)</h2>
-    <p class="card-desc">Upload the official yearly Academic Calendar PDF (exam dates, holidays and school events). Every student will see a download button on their Student Dashboard.</p>
-    <form action="/admin" method="post" enctype="multipart/form-data">
-      <input type="hidden" name="csrf" value="{{.CSRF}}">
-      <input type="hidden" name="action" value="calendar-pdf-upload">
-      <label for="calendar_pdf">Academic Calendar PDF (up to 5 MB)</label>
-      <input id="calendar_pdf" name="calendar_pdf" type="file" accept="application/pdf,.pdf" required>
-      <button class="portal-button">Publish Academic Calendar PDF</button>
-    </form>
-    {{if .Stats.CalendarPDF}}
-    <div class="account-list" style="margin-top:16px">
-      <article class="account-row">
-        <div class="row-header">
-          <h3>Academic Calendar PDF</h3>
-          <span class="status-pill pill-active">● Published</span>
-        </div>
-        <div class="row-actions" style="margin-top:8px">
-          <a class="secondary-button" href="/{{.Stats.CalendarPDF}}" target="_blank" style="text-decoration:none">View / Download PDF ↗</a>
-          <form action="/admin" method="post" onsubmit="return confirm('Remove the published Academic Calendar PDF?');">
-            <input type="hidden" name="csrf" value="{{.CSRF}}">
-            <input type="hidden" name="action" value="calendar-pdf-delete">
-            <button class="danger-button">Remove</button>
-          </form>
-        </div>
-      </article>
     </div>
     {{end}}
   </section>
@@ -1761,9 +1732,15 @@
             <span class="sp-nav-icon">📖</span>
             <span data-bn="বিষয়সমূহ">Subjects</span>
           </a>
+          <a href="#routine" class="sp-nav-item" data-sp-tab="routine" onclick="switchStudentTab('routine', 'Class routine · শ্রেণির রুটিন', this); return false;">
+            <span class="sp-nav-icon">🗓️</span>
+            <span data-bn="ক্লাস রুটিন">Class routine</span>
+            <span class="sp-new-badge" data-badge-for="routine" hidden>New</span>
+          </a>
           <a href="#results" class="sp-nav-item" data-sp-tab="results" onclick="switchStudentTab('results', 'Exam results · পরীক্ষার ফলাফল', this); return false;">
             <span class="sp-nav-icon">📊</span>
             <span data-bn="পরীক্ষার ফলাফল">Exam results</span>
+            <span class="sp-new-badge" data-badge-for="results" hidden>New</span>
           </a>
           <a href="#attendance" class="sp-nav-item" data-sp-tab="attendance" onclick="switchStudentTab('attendance', 'Attendance · উপস্থিতি', this); return false;">
             <span class="sp-nav-icon">📅</span>
@@ -1784,7 +1761,20 @@
         <div class="sp-topbar">
           <h1 class="sp-page-title" id="spPageTitle" data-bn="আমার প্রোফাইল">My Profile</h1>
           <div class="sp-topbar-right">
-            <button type="button" class="sp-icon-btn" title="View school notices" aria-label="Notifications" onclick="switchStudentTab('notices', 'Notice board · বিজ্ঞপ্তি বোর্ড', document.querySelector('[data-sp-tab=notices]'))">🔔</button>
+            <div class="sp-notify">
+              <button type="button" class="sp-icon-btn" id="spBell" aria-label="Notifications" aria-haspopup="true" aria-expanded="false" onclick="toggleNotifications()">🔔<span class="sp-bell-dot" id="spBellDot" hidden></span></button>
+              <div class="sp-notify-menu" id="spNotifyMenu" role="menu" hidden>
+                <p class="sp-notify-title" data-bn="বিজ্ঞপ্তি">Notifications</p>
+                {{range .StudentNotices}}
+                <button type="button" role="menuitem" class="sp-notify-item" data-key="{{.Key}}" data-tab="{{.Tab}}" data-exam="{{.Exam}}" hidden>
+                  <span aria-hidden="true">{{.Icon}}</span>
+                  <span><strong>{{.Title}}</strong>{{if .Detail}}<small>{{.Detail}}</small>{{end}}</span>
+                </button>
+                {{end}}
+                <p class="sp-notify-empty" id="spNotifyEmpty" data-bn="নতুন কোনো বিজ্ঞপ্তি নেই">You’re all caught up.</p>
+                <button type="button" role="menuitem" class="sp-notify-link" onclick="openStudentTab('notices')" data-bn="নোটিশ বোর্ড দেখুন">View notice board →</button>
+              </div>
+            </div>
             <div class="sp-topbar-avatar" title="{{.User.Name}}">{{if .ProfileInitial}}{{.ProfileInitial}}{{else}}ST{{end}}</div>
           </div>
         </div>
@@ -1913,7 +1903,7 @@
           {{end}}
         </div>
 
-        {{/* PANEL 2: SUBJECTS (All subjects of current class + Class Routine & Calendar PDFs) */}}
+        {{/* PANEL 2: SUBJECTS (all subjects of the current class) */}}
         <div id="sp-panel-subjects" class="sp-tab-panel" hidden>
           <section class="sp-card" style="margin-bottom:20px">
             <h3 class="sp-card-title">Class {{.User.Class}}{{if .User.Group}} ({{.User.Group}}){{end}} Subjects ({{len .Subjects}}) · <span>নির্ধারিত বিষয়সমূহ</span></h3>
@@ -1942,39 +1932,31 @@
             </div>
           </section>
 
-          <div class="sp-grid">
-            <section class="sp-card">
-              <h3 class="sp-card-title">Class routine (Sun – Thu) · <span>শ্রেণির রুটিন</span></h3>
-              {{if .ClassRoutinePDF}}
-              <div style="margin:12px 0">
-                <a class="sp-btn-primary" href="/{{.ClassRoutinePDF}}" target="_blank" style="text-decoration:none;display:inline-flex">📄 View / Download Class Routine PDF ↗</a>
-              </div>
-              {{end}}
-              <ul class="resource-list">
-                <li><strong>1st Period (8:45 – 9:30):</strong> Bangla / English</li>
-                <li><strong>2nd Period (9:30 – 10:15):</strong> Mathematics</li>
-                <li><strong>3rd Period (10:15 – 11:00):</strong> Science / Group Subject</li>
-                <li><strong>Tiffin Break (11:00 – 11:30)</strong></li>
-                <li><strong>4th Period (11:30 – 12:15):</strong> Bangladesh &amp; Global Studies</li>
-                <li><strong>5th Period (12:15 – 1:00):</strong> Religion / ICT / Elective</li>
-              </ul>
-            </section>
+        </div>
 
-            <section class="sp-card">
-              <h3 class="sp-card-title">Academic calendar · <span>শিক্ষাবর্ষের সূচি</span></h3>
-              {{if .Stats.CalendarPDF}}
-              <div style="margin:12px 0">
-                <a class="sp-btn-primary" href="/{{.Stats.CalendarPDF}}" target="_blank" style="text-decoration:none;display:inline-flex">📄 View / Download Academic Calendar PDF ↗</a>
+        {{/* PANEL: CLASS ROUTINE - the routine PDF uploaded by the school office. */}}
+        <div id="sp-panel-routine" class="sp-tab-panel" hidden>
+          <section class="sp-card">
+            {{if .ClassRoutinePDF}}
+            <div class="sp-pf-title-row sp-routine-head">
+              <div>
+                <h3 class="sp-pf-title" style="margin:0">Class {{.User.Class}} routine · <span>শ্রেণির রুটিন</span></h3>
+                {{if .ClassRoutineUpdated}}<p class="sp-routine-date">Updated {{.ClassRoutineUpdated}}</p>{{end}}
               </div>
-              {{end}}
-              <ul class="resource-list">
-                <li><strong>Half-Yearly Exam:</strong> June 2026</li>
-                <li><strong>Winter Timings Begin:</strong> 15 November 2026</li>
-                <li><strong>Annual Examination:</strong> 24 November 2026</li>
-                <li><strong>Admission (2027 Session):</strong> November – December 2026</li>
-              </ul>
-            </section>
-          </div>
+              <div class="sp-pf-actions">
+                <a class="sp-btn-outline sp-btn-sm" href="/{{.ClassRoutinePDF}}" target="_blank" rel="noopener" data-bn="নতুন ট্যাবে খুলুন">Open in new tab ↗</a>
+                <a class="sp-btn-primary sp-btn-sm" href="/{{.ClassRoutinePDF}}" download data-bn="ডাউনলোড">Download</a>
+              </div>
+            </div>
+            <iframe class="sp-routine-frame" data-src="/{{.ClassRoutinePDF}}" title="Class {{.User.Class}} routine PDF"></iframe>
+            {{else}}
+            <div class="sp-empty">
+              <div class="sp-empty-icon" aria-hidden="true">🗓️</div>
+              <h3 data-bn="রুটিন এখনও প্রকাশিত হয়নি">No class routine yet</h3>
+              <p data-bn="স্কুল অফিস রুটিন প্রকাশ করলে এখানে দেখা যাবে এবং আপনাকে জানানো হবে।">When the school office publishes your class routine, it will appear here and you’ll get a notification.</p>
+            </div>
+            {{end}}
+          </section>
         </div>
 
         {{/* PANEL 3: EXAM RESULTS */}}
@@ -2194,7 +2176,76 @@
           titleEl.textContent = titleText;
         }
       }
+      // Notifications (class routine, exam results, report card, result sheets).
+      // An item stays "new" until the student opens its tab. Seen keys are kept
+      // in this browser; a key changes when the content changes, so updates show again.
+      var SEEN_KEY = 'sp-seen-{{.User.StudentID}}';
+      function seenKeys() {
+        try { return JSON.parse(localStorage.getItem(SEEN_KEY)) || []; } catch (e) { return []; }
+      }
+      function refreshNotifications() {
+        var seen = seenKeys();
+        var unseenTabs = {};
+        var count = 0;
+        document.querySelectorAll('.sp-notify-item').forEach(function (item) {
+          var isNew = seen.indexOf(item.dataset.key) === -1;
+          item.hidden = !isNew;
+          if (isNew) { count++; unseenTabs[item.dataset.tab] = true; }
+        });
+        document.getElementById('spBellDot').hidden = count === 0;
+        document.getElementById('spNotifyEmpty').hidden = count > 0;
+        document.querySelectorAll('[data-badge-for]').forEach(function (badge) {
+          badge.hidden = !unseenTabs[badge.dataset.badgeFor];
+        });
+      }
+      function markTabSeen(tab) {
+        var seen = seenKeys();
+        var current = [];
+        document.querySelectorAll('.sp-notify-item').forEach(function (item) {
+          if (item.dataset.tab === tab && seen.indexOf(item.dataset.key) === -1) seen.push(item.dataset.key);
+          current.push(item.dataset.key);
+        });
+        // Forget keys for things that no longer exist, so the list stays small.
+        seen = seen.filter(function (k) { return current.indexOf(k) !== -1; });
+        try { localStorage.setItem(SEEN_KEY, JSON.stringify(seen)); } catch (e) {}
+        refreshNotifications();
+      }
+      document.querySelectorAll('.sp-notify-item').forEach(function (item) {
+        item.addEventListener('click', function () {
+          openStudentTab(item.dataset.tab);
+          var exam = document.getElementById('spExamSelect');
+          if (exam && item.dataset.exam !== '-1') {
+            exam.value = item.dataset.exam;
+            exam.dispatchEvent(new Event('change'));
+          }
+        });
+      });
+      function toggleNotifications(force) {
+        var menu = document.getElementById('spNotifyMenu');
+        var open = typeof force === 'boolean' ? force : menu.hidden;
+        menu.hidden = !open;
+        document.getElementById('spBell').setAttribute('aria-expanded', open ? 'true' : 'false');
+      }
+      document.addEventListener('click', function (e) {
+        if (!e.target.closest('.sp-notify')) toggleNotifications(false);
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') toggleNotifications(false);
+      });
+      document.querySelectorAll('.sp-nav-item[data-sp-tab]').forEach(function (link) {
+        link.addEventListener('click', function () {
+          var tab = link.dataset.spTab;
+          if (tab === 'routine') {
+            var frame = document.querySelector('.sp-routine-frame');
+            if (frame && !frame.src) frame.src = frame.dataset.src;
+          }
+          markTabSeen(tab);
+        });
+      });
+      refreshNotifications();
+
       function openStudentTab(tab) {
+        toggleNotifications(false);
         var link = document.querySelector('.sp-nav-item[data-sp-tab="' + tab + '"]');
         if (link) { link.click(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
       }

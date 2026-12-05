@@ -4,7 +4,7 @@
  *
  * Covers teachers, public notices, gallery uploads, class seat counts,
  * admissions review, achievements, home stats, About page quotes,
- * routine/calendar PDFs, and super-admin account controls
+ * class routine PDFs, and super-admin account controls
  */
 package main
 
@@ -820,7 +820,7 @@ func (a *App) handleOfficeAction(w http.ResponseWriter, r *http.Request, u User,
 	}
 
 	// ----------------------------------------------------------------
-	// Class Routine & Academic Calendar PDFs
+	// Class Routine PDFs
 	// ----------------------------------------------------------------
 	if action == "routine-pdf-upload" {
 
@@ -847,6 +847,10 @@ func (a *App) handleOfficeAction(w http.ResponseWriter, r *http.Request, u User,
 			}
 
 			a.stats.RoutinePDFs[rClass] = pdfPath
+			if a.stats.RoutineUpdated == nil {
+				a.stats.RoutineUpdated = map[string]string{}
+			}
+			a.stats.RoutineUpdated[rClass] = time.Now().Format("2 January 2006")
 
 			if err := a.saveStats(); err != nil {
 				v.Error = "Unable to save class routine PDF."
@@ -868,6 +872,7 @@ func (a *App) handleOfficeAction(w http.ResponseWriter, r *http.Request, u User,
 		} else {
 			oldPath := a.stats.RoutinePDFs[rClass]
 			delete(a.stats.RoutinePDFs, rClass)
+			delete(a.stats.RoutineUpdated, rClass)
 
 			if err := a.saveStats(); err != nil {
 				v.Error = "Unable to remove class routine PDF."
@@ -879,43 +884,6 @@ func (a *App) handleOfficeAction(w http.ResponseWriter, r *http.Request, u User,
 
 		return true, false
 
-	} else if action == "calendar-pdf-upload" {
-
-		if pdfPath, err := a.saveUploadedResultPDF(r, "calendar_pdf"); err != nil {
-			v.Error = "Choose a valid PDF file (up to 5 MB)."
-		} else {
-			if a.stats.CalendarPDF != "" {
-				_ = os.Remove(filepath.Join(a.frontendDir, filepath.FromSlash(a.stats.CalendarPDF)))
-			}
-
-			a.stats.CalendarPDF = pdfPath
-
-			if err := a.saveStats(); err != nil {
-				v.Error = "Unable to save academic calendar PDF."
-			} else {
-				v.Success = "Academic Calendar PDF published to Student Dashboards."
-			}
-		}
-
-		return true, false
-
-	} else if action == "calendar-pdf-delete" {
-
-		if a.stats.CalendarPDF == "" {
-			v.Error = "Academic Calendar PDF not found."
-		} else {
-			oldPath := a.stats.CalendarPDF
-			a.stats.CalendarPDF = ""
-
-			if err := a.saveStats(); err != nil {
-				v.Error = "Unable to remove academic calendar PDF."
-			} else {
-				_ = os.Remove(filepath.Join(a.frontendDir, filepath.FromSlash(oldPath)))
-				v.Success = "Academic Calendar PDF removed."
-			}
-		}
-
-		return true, false
 	}
 
 	// ----------------------------------------------------------------

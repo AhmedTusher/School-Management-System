@@ -192,3 +192,41 @@ func ordinal(n int) string {
 	}
 	return strconv.Itoa(n) + suffix
 }
+
+// StudentNotice is one item in the student's notification bell. Key changes
+// whenever the content changes (new upload, new or edited marks), so the
+// browser shows it as new again until the student opens that tab.
+type StudentNotice struct {
+	Key    string
+	Tab    string // dashboard tab it opens: "routine" or "results"
+	Icon   string
+	Title  string
+	Detail string
+	Exam   int // index into ExamSummaries for exam results, otherwise -1
+}
+
+func studentNotices(v *View) []StudentNotice {
+	var out []StudentNotice
+	if v.ClassRoutinePDF != "" {
+		out = append(out, StudentNotice{Key: "routine:" + v.ClassRoutinePDF, Tab: "routine", Icon: "🗓️",
+			Title: "New class routine published", Detail: v.ClassRoutineUpdated, Exam: -1})
+	}
+	for i, e := range v.ExamSummaries {
+		detail := "Total " + strconv.Itoa(e.Total) + " / " + strconv.Itoa(e.Full)
+		if e.RankLabel != "" {
+			detail += " · Rank " + e.RankLabel
+		}
+		out = append(out, StudentNotice{
+			Key: fmt.Sprintf("exam:%s:%d:%d", e.Exam, len(e.Results), e.Total), Tab: "results", Icon: "📊",
+			Title: "Result published: " + e.Exam, Detail: detail, Exam: i})
+	}
+	if v.User.ReportCardPDF != "" {
+		out = append(out, StudentNotice{Key: "card:" + v.User.ReportCardPDF, Tab: "results", Icon: "📄",
+			Title: "Your report card is ready", Detail: v.User.ReportCardExam, Exam: -1})
+	}
+	for _, rp := range v.ClassResultPDFs {
+		out = append(out, StudentNotice{Key: "sheet:" + rp.FilePath, Tab: "results", Icon: "📄",
+			Title: "Result sheet published", Detail: rp.Title, Exam: -1})
+	}
+	return out
+}

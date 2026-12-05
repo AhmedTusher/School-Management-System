@@ -45,7 +45,7 @@ type LeadershipQuote struct {
 }
 
 /*
- * SchoolStats holds home page counters, routine/calendar PDFs,
+ * SchoolStats holds home page counters, class routine PDFs,
  * and About page leadership portraits and quotes
  */
 type SchoolStats struct {
@@ -54,7 +54,7 @@ type SchoolStats struct {
 	TotalStaff            int               `json:"totalStaff"`
 	Established           int               `json:"established"`
 	RoutinePDFs           map[string]string `json:"routinePdfs,omitempty"`
-	CalendarPDF           string            `json:"calendarPdf,omitempty"`
+	RoutineUpdated        map[string]string `json:"routineUpdated,omitempty"` // class -> upload date
 	ChairpersonName       string            `json:"chairpersonName,omitempty"`
 	ChairpersonRole       string            `json:"chairpersonRole,omitempty"`
 	ChairpersonMessage    string            `json:"chairpersonMessage,omitempty"`

@@ -1,7 +1,7 @@
 // handlers_admin.go - handles /admin role checks, student records, exam results,
 // report card PDFs, and teacher classroom attendance roll.
 // Office content management actions (teachers, notices, gallery, admissions,
-// achievements, stats, routine/calendar PDFs, school admins) live in handlers_office.go.
+// achievements, stats, class routine PDFs, school admins) live in handlers_office.go.
 package main
 
 import (
