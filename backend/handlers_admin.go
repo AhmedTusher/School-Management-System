@@ -430,7 +430,9 @@ func (a *App) serveAdmin(w http.ResponseWriter, r *http.Request, id string, u Us
 					break
 				}
 			}
-			if rClass == "" || rSubj == "" || dErr != nil || !subjAllowed {
+			if !teacherHasClass(u, rClass) {
+				v.Error = "You can only take attendance for your assigned classes. Ask the school admin to assign Class " + rClass + " to you."
+			} else if rClass == "" || rSubj == "" || dErr != nil || !subjAllowed {
 				v.Error = "Select a valid class, date and your assigned subject."
 			} else {
 				marked := 0
@@ -639,8 +641,13 @@ func (a *App) serveAdmin(w http.ResponseWriter, r *http.Request, id string, u Us
 		if rc == "" {
 			rc = strings.TrimSpace(r.URL.Query().Get("class"))
 		}
-		if rc == "" {
-			rc = "9"
+		// Teachers only see their assigned classes, the same as in Student Progress.
+		v.RollClasses = teacherClassList(u)
+		if !teacherHasClass(u, rc) {
+			rc = ""
+			if len(v.RollClasses) > 0 {
+				rc = v.RollClasses[0]
+			}
 		}
 		v.RollClass = rc
 		v.RollDate = strings.TrimSpace(r.URL.Query().Get("roll_date"))
@@ -670,7 +677,7 @@ func (a *App) serveAdmin(w http.ResponseWriter, r *http.Request, id string, u Us
 			v.RollSubject = v.RollSubjects[0].Name
 		}
 		for _, st := range v.Students {
-			if st.Class == rc {
+			if rc != "" && st.Class == rc {
 				for _, att := range st.Attendance {
 					if att.Date == v.RollDate && att.Subject == v.RollSubject {
 						st.CurrentStatus = att.Status

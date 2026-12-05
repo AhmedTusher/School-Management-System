@@ -56,6 +56,7 @@ type View struct {
 	ClassRoutinePDF                   string
 	ClassRoutineUpdated               string // date the routine was uploaded
 	RollClass                         string
+	RollClasses                       []string // classes this teacher may take attendance for
 	RollSubject                       string
 	RollDate                          string
 	RollExam                          string

@@ -135,8 +135,9 @@ func teacherHasClass(u User, class string) bool {
 	return false
 }
 
-// progressRoster returns the teacher's classes and ONLY the students in them.
-func progressRoster(teacher User, students []User) ([]string, []ProgressStudent) {
+// teacherClassList returns a teacher's assigned classes (1-10), sorted and without duplicates.
+// Both Student Progress and Class Attendance use it, so a teacher sees the same classes in each.
+func teacherClassList(teacher User) []string {
 	var classes []string
 	seen := map[string]bool{}
 	for _, c := range teacher.TeacherClasses {
@@ -151,6 +152,16 @@ func progressRoster(teacher User, students []User) ([]string, []ProgressStudent)
 		b, _ := strconv.Atoi(classes[j])
 		return a < b
 	})
+	return classes
+}
+
+// progressRoster returns the teacher's classes and ONLY the students in them.
+func progressRoster(teacher User, students []User) ([]string, []ProgressStudent) {
+	classes := teacherClassList(teacher)
+	seen := map[string]bool{}
+	for _, c := range classes {
+		seen[c] = true
+	}
 	var out []ProgressStudent
 	for _, s := range students {
 		if s.Role == "student" && seen[s.Class] {

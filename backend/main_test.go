@@ -522,7 +522,7 @@ func TestThreeTierRolePermissions(t *testing.T) {
 		t.Fatal(err)
 	}
 	a.users["pupil@example.com"] = User{Email: "pupil@example.com", Name: "Rahim", StudentID: "901", Class: "9", Group: "Science", Role: "student"}
-	a.users["math@example.com"] = User{Email: "math@example.com", Name: "Math Teacher", Role: "teacher", TeacherSubject: "Mathematics"}
+	a.users["math@example.com"] = User{Email: "math@example.com", Name: "Math Teacher", Role: "teacher", TeacherSubject: "Mathematics", TeacherClasses: []string{"9"}}
 	a.users["office@example.com"] = User{Email: "office@example.com", Name: "Office Admin", Role: "admin"}
 	a.users["boss@example.com"] = User{Email: "boss@example.com", Name: "Super Admin", Role: "superadmin"}
 

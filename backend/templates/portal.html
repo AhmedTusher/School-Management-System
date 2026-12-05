@@ -971,21 +971,16 @@
           <p class="card-desc">Select the class, subject and date to load the class roll. When a teacher saves the
             sheet,
             every student's account and attendance percentage updates automatically.</p>
+          {{if not .RollClasses}}
+          <p class="empty-state" style="margin-top:12px">No classes are assigned to you yet. Ask the school admin to add your
+            classes under Teachers → Edit → Assigned classes.</p>
+          {{else}}
           <form action="/admin" method="get" class="student-db-toolbar" style="margin-top:12px">
             <input type="hidden" name="tab" value="attendance">
             <div>
               <label for="roll_class">Class</label>
               <select id="roll_class" name="roll_class" onchange="this.form.submit()">
-                <option value="1" {{if eq .RollClass "1" }}selected{{end}}>Class 1</option>
-                <option value="2" {{if eq .RollClass "2" }}selected{{end}}>Class 2</option>
-                <option value="3" {{if eq .RollClass "3" }}selected{{end}}>Class 3</option>
-                <option value="4" {{if eq .RollClass "4" }}selected{{end}}>Class 4</option>
-                <option value="5" {{if eq .RollClass "5" }}selected{{end}}>Class 5</option>
-                <option value="6" {{if eq .RollClass "6" }}selected{{end}}>Class 6</option>
-                <option value="7" {{if eq .RollClass "7" }}selected{{end}}>Class 7</option>
-                <option value="8" {{if eq .RollClass "8" }}selected{{end}}>Class 8</option>
-                <option value="9" {{if eq .RollClass "9" }}selected{{end}}>Class 9</option>
-                <option value="10" {{if eq .RollClass "10" }}selected{{end}}>Class 10</option>
+                {{range .RollClasses}}<option value="{{.}}" {{if eq $.RollClass .}}selected{{end}}>Class {{.}}</option>{{end}}
               </select>
             </div>
             <div>
@@ -1004,7 +999,9 @@
               <button type="submit" class="secondary-button">Load Roll Sheet</button>
             </div>
           </form>
+          {{end}}
         </section>
+        {{if .RollClasses}}
         <section class="portal-card">
           <div class="row-header" style="margin-bottom:12px;flex-wrap:wrap;gap:10px">
             <div>
@@ -1094,6 +1091,7 @@
           <p class="empty-state">No students are currently registered in Class {{.RollClass}}.</p>
           {{end}}
         </section>
+        {{end}}
         {{end}}
         {{/* TAB: Student Progress (Teacher, read-only) - chart of a student's published results across the whole course. */}}
         {{if and (eq .Tab "progress") .IsTeacher}}
