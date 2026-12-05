@@ -141,7 +141,7 @@ function getAdmissionRequirements(value) {
 
   renderSeatInformation();
 
-  const baseApiURL = (location.protocol === 'file:' || (['localhost', '127.0.0.1', '[::1]'].includes(location.hostname) && location.port !== '8080'))
+  const baseApiURL = location.protocol === 'file:'
     ? 'http://localhost:8080'
     : '';
 

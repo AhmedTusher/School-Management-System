@@ -109,7 +109,7 @@ if (noticeListEl && noticeEmptyEl) {
     }).join("");
   }
 
-  const noticeApiURL = (location.protocol === "file:" || (["localhost", "127.0.0.1", "[::1]"].includes(location.hostname) && location.port !== "8080"))
+  const noticeApiURL = location.protocol === "file:"
     ? "http://localhost:8080/api/notices"
     : "/api/notices";
 
@@ -129,7 +129,7 @@ if (galleryGridEl) {
     return d.innerHTML;
   }
 
-  const galleryApiURL = (location.protocol === "file:" || (["localhost", "127.0.0.1", "[::1]"].includes(location.hostname) && location.port !== "8080"))
+  const galleryApiURL = location.protocol === "file:"
     ? "http://localhost:8080/api/gallery"
     : "/api/gallery";
 
@@ -161,7 +161,7 @@ if (achievementGridEl) {
     return d.innerHTML;
   }
 
-  const achApiURL = (location.protocol === "file:" || (["localhost", "127.0.0.1", "[::1]"].includes(location.hostname) && location.port !== "8080"))
+  const achApiURL = location.protocol === "file:"
     ? "http://localhost:8080/api/achievements"
     : "/api/achievements";
 
@@ -421,7 +421,7 @@ if ((statStudentsEl && statTeachersEl && statStaffEl) || leadershipGridEl || con
 
   document.addEventListener("schoollanguagechange", renderStats);
 
-  const statsApiURL = (location.protocol === "file:" || (["localhost", "127.0.0.1", "[::1]"].includes(location.hostname) && location.port !== "8080"))
+  const statsApiURL = location.protocol === "file:"
     ? "http://localhost:8080/api/stats"
     : "/api/stats";
 
@@ -444,7 +444,7 @@ const contactFormEl = document.getElementById("contactForm");
 const contactFormStatusEl = document.getElementById("contactFormStatus");
 
 if (contactFormEl && contactFormStatusEl) {
-  const contactApiURL = (location.protocol === "file:" || (["localhost", "127.0.0.1", "[::1]"].includes(location.hostname) && location.port !== "8080"))
+  const contactApiURL = location.protocol === "file:"
     ? "http://localhost:8080/api/contacts"
     : "/api/contacts";
 
