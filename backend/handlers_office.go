@@ -18,6 +18,13 @@ import (
 )
 
 /*
+ * allowTeacherPortrait checks preset faculty portraits or uploaded gallery images.
+ */
+func allowTeacherPortrait(img string) bool {
+	return galleryTeacherImage.MatchString(img) || validTeacherImage(img)
+}
+
+/*
  * handleOfficeAction routes admin/super-admin POST actions
  * returns (handled, httpSent)
  */
@@ -55,7 +62,7 @@ func (a *App) handleOfficeAction(w http.ResponseWriter, r *http.Request, u User,
 			}
 		}()
 
-		if tName == "" || len(tName) > 100 || tRole == "" || len(tRole) > 60 || tQual == "" || len(tQual) > 100 || !validEmail(tEmail) || !validTeacherImage(tImage) {
+		if tName == "" || len(tName) > 100 || tRole == "" || len(tRole) > 60 || tQual == "" || len(tQual) > 100 || !validEmail(tEmail) || !allowTeacherPortrait(tImage) {
 			v.Error = "Enter a valid teacher name, role, qualification, email and portrait."
 		} else {
 			head := isHeadRole(tRole)
@@ -208,8 +215,19 @@ func (a *App) handleOfficeAction(w http.ResponseWriter, r *http.Request, u User,
 
 		if idx == -1 {
 			v.Error = "Teacher profile not found."
-		} else if tName == "" || len(tName) > 100 || tRole == "" || len(tRole) > 60 || tQual == "" || len(tQual) > 100 || !validEmail(tEmail) || !validTeacherImage(tImage) {
+			return true, false
+		}
+
+		oldEmail := strings.ToLower(strings.TrimSpace(a.teachers[idx].Email))
+
+		if tImage == "" {
+			tImage = oldImage
+		}
+
+		if tName == "" || len(tName) > 100 || tRole == "" || len(tRole) > 60 || tQual == "" || len(tQual) > 100 || !validEmail(tEmail) || !allowTeacherPortrait(tImage) {
 			v.Error = "Enter a valid teacher name, role, qualification, email and portrait."
+		} else if _, taken := a.users[tEmail]; tEmail != oldEmail && taken {
+			v.Error = "That email is already used by another portal account."
 		} else {
 			head := isHeadRole(tRole)
 
@@ -239,8 +257,30 @@ func (a *App) handleOfficeAction(w http.ResponseWriter, r *http.Request, u User,
 			if err := a.saveTeachers(); err != nil {
 				v.Error = "Unable to update teacher profile."
 			} else {
-				// sync changes to linked teacher login account if one exists
-				if tAcc, ok := a.users[tEmail]; ok && tAcc.Role == "teacher" {
+				// sync changes (and email rename if changed) to linked teacher login account
+				if tEmail != oldEmail {
+					if tAcc, ok := a.users[oldEmail]; ok && tAcc.Role == "teacher" {
+						delete(a.users, oldEmail)
+						tAcc.Email = tEmail
+						tAcc.Name = tName
+						tAcc.TeacherSubject = tSubject
+						tAcc.TeacherClasses = parseTeacherClasses(r.FormValue("teacher_classes"))
+
+						if a.put(tAcc) == nil {
+							sessUpdated := false
+							for key, session := range a.sessions {
+								if session.Email == oldEmail {
+									session.Email = tEmail
+									a.sessions[key] = session
+									sessUpdated = true
+								}
+							}
+							if sessUpdated {
+								_ = a.saveSessions()
+							}
+						}
+					}
+				} else if tAcc, ok := a.users[tEmail]; ok && tAcc.Role == "teacher" {
 					tAcc.Name = tName
 					tAcc.TeacherSubject = tSubject
 					tAcc.TeacherClasses = parseTeacherClasses(r.FormValue("teacher_classes"))

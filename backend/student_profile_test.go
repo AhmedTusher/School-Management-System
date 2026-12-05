@@ -379,3 +379,39 @@ func TestStudentForgotPasswordNotifiesOffice(t *testing.T) {
 		t.Fatal("dismiss should remove the request")
 	}
 }
+
+// After merging main: a teacher photo saved earlier through the gallery uploader
+// is kept (and not deleted) on edit, and changing the email moves the login.
+func TestTeacherEditKeepsGalleryPhotoAndRenamesLogin(t *testing.T) {
+	a, err := newApp(filepath.Join(t.TempDir(), "accounts.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	a.frontendDir = t.TempDir()
+	gallery := "images/gallery/g-0123456789ab.jpg"
+	_ = os.MkdirAll(filepath.Join(a.frontendDir, "images/gallery"), 0o755)
+	_ = os.WriteFile(filepath.Join(a.frontendDir, gallery), []byte("x"), 0o644)
+	a.teachers = []Teacher{{ID: "t1", Name: "Old", Role: "Assistant teacher", Subject: "Physics", Qualification: "M.Sc.", Email: "old@example.com", Image: gallery}}
+	a.users["old@example.com"] = User{Email: "old@example.com", Name: "Old", Role: "teacher"}
+	a.users["office@example.com"] = User{Email: "office@example.com", Role: "admin"}
+	a.sessions["s"] = Session{"office@example.com", "csrf", time.Now().Add(time.Hour)}
+	c := &http.Cookie{Name: "school_session", Value: "s"}
+	if !a.teachers[0].HasUploadedPhoto() {
+		t.Fatal("gallery photo should count as a real photo")
+	}
+	request(a, "POST", "/admin?tab=teachers", url.Values{"csrf": {"csrf"}, "action": {"teacher-update"}, "teacher_id": {"t1"},
+		"teacher_name": {"New Name"}, "teacher_role": {"Assistant teacher"}, "teacher_subject": {"Physics"}, "teacher_qualification": {"M.Sc."},
+		"teacher_email": {"new@example.com"}, "teacher_image": {gallery}, "teacher_classes": {"8"}}, c)
+	if got := a.teachers[0]; got.Image != gallery || got.Name != "New Name" {
+		t.Fatalf("teacher not updated correctly: %+v", got)
+	}
+	if _, err := os.Stat(filepath.Join(a.frontendDir, gallery)); err != nil {
+		t.Fatal("gallery file must not be deleted")
+	}
+	if _, old := a.users["old@example.com"]; old {
+		t.Fatal("old login should be renamed")
+	}
+	if u := a.users["new@example.com"]; u.Role != "teacher" || len(u.TeacherClasses) != 1 {
+		t.Fatalf("login not moved to the new email: %+v", u)
+	}
+}
