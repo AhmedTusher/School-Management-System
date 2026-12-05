@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/language.css">
   <link rel="stylesheet" href="/portal.css?v=super-admin-ui-9">
-  <link rel="stylesheet" href="/portal-admin.css?v=5">
+  <link rel="stylesheet" href="/portal-admin.css?v=6">
   <link rel="stylesheet" href="/portal-student.css?v=6">
   <script src="/language.js" defer></script>
   <script src="/script.js" defer></script>
@@ -478,6 +478,7 @@
         <p class="account-meta" style="margin:8px 0;padding:8px 12px;background:#f8fafc;border-left:3px solid #16a34a;border-radius:6px">
           <strong>Office reply ({{.RepliedAt}}):</strong> {{.AdminReply}}
         </p>
+        {{if .EmailStatus}}<p class="email-status{{if eq (slice .EmailStatus 0 4) "Sent"}} ok{{else if eq .EmailStatus "Sending…"}} pending{{else}} bad{{end}}">✉ Email to {{.SenderEmail}}: {{.EmailStatus}}</p>{{end}}
         {{end}}
         <form action="/admin?tab=contact" method="post" style="margin-top:10px">
           <input type="hidden" name="csrf" value="{{$.CSRF}}">
@@ -1697,8 +1698,10 @@
                 {{end}}
                 {{if .NotificationText}}
                 <div class="admission-detail-span" style="background:#f0fdf4;border-color:#bbf7d0">
-                  <dt style="color:#15803d">📱 SMS &amp; ✉️ Email Sent to Guardian ({{.GuardianPhone}}{{if .GuardianEmail}} · {{.GuardianEmail}}{{end}}) — {{.NotifiedAt}}</dt>
+                  <dt style="color:#15803d">Guardian notification — {{.NotifiedAt}}</dt>
                   <dd style="color:#14532d;font-weight:500">{{.NotificationText}}</dd>
+                  {{if .GuardianEmail}}<dd class="email-status{{if and .EmailStatus (eq (slice .EmailStatus 0 4) "Sent")}} ok{{else if eq .EmailStatus "Sending…"}} pending{{else}} bad{{end}}">✉ Email to {{.GuardianEmail}}: {{if .EmailStatus}}{{.EmailStatus}}{{else}}Not sent{{end}}</dd>{{end}}
+                  <dd class="email-status bad">📱 SMS to {{.GuardianPhone}}: not sent automatically (no SMS service connected). Use the SMS button below.</dd>
                 </div>
                 {{end}}
               </dl>

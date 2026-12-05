@@ -450,12 +450,16 @@ func (a *App) handleOfficeAction(w http.ResponseWriter, r *http.Request, u User,
 			} else if err := a.saveAdmissions(); err != nil {
 				v.Error = "Unable to update application status."
 			} else {
-				v.Success = "Application " + appID + " marked as " + status + " — notification sent to guardian phone (" + targetApp.GuardianPhone + ")"
-
-				if targetApp.GuardianEmail != "" {
-					v.Success += " and email (" + targetApp.GuardianEmail + ")."
-				} else {
-					v.Success += "."
+				v.Success = "Application " + appID + " marked as " + status + "."
+				switch {
+				case status == "Pending":
+				case targetApp.GuardianEmail == "":
+					v.Success += " The guardian gave no email address; use the SMS button to contact them."
+				case targetApp.EmailStatus == "Sending…":
+					v.Success += " Sending the email to " + targetApp.GuardianEmail + " now; reload in a few seconds to see whether it was delivered."
+				default:
+					v.Error = "Status saved, but the email to " + targetApp.GuardianEmail + " was NOT sent: email is not set up on the server."
+					v.Success = ""
 				}
 			}
 		}
@@ -976,15 +980,31 @@ func (a *App) handleOfficeAction(w http.ResponseWriter, r *http.Request, u User,
 			} else {
 				target := a.contacts[idx]
 
-				if target.SenderEmail != "" && replyText != "" {
+				switch {
+				case target.SenderEmail == "" || replyText == "":
+					v.Success = "Message " + msgID + " marked as Replied. The sender gave no email address, so no email was sent."
+				case !a.emailConfigured():
+					a.contacts[idx].EmailStatus = emailStatusText(errEmailNotConfigured, now)
+					_ = a.saveContacts()
+					v.Error = "Reply saved, but the email was NOT sent to " + target.SenderEmail + ": email is not set up on the server."
+				default:
+					a.contacts[idx].EmailStatus = "Sending…"
+					_ = a.saveContacts()
 					subj := "Re: " + target.Subject + " — S. M. Pilot Model School"
 					body := "Dear " + target.SenderName + ",\n\n" + replyText + "\n\nRegards,\nOffice of the Headmaster\nS. M. Pilot Model School"
-					go func(to, s, b string) {
-						_ = a.sendSchoolEmail(to, s, b)
-					}(target.SenderEmail, subj, body)
-					v.Success = "Marked " + msgID + " as Replied and sent email reply to " + target.SenderEmail + "."
-				} else {
-					v.Success = "Message " + msgID + " marked as Replied."
+					go func(id, to, s, b string) {
+						status := emailStatusText(a.sendSchoolEmail(to, s, b), time.Now())
+						a.mu.Lock()
+						defer a.mu.Unlock()
+						for i := range a.contacts {
+							if a.contacts[i].ID == id {
+								a.contacts[i].EmailStatus = status
+								_ = a.saveContacts()
+								break
+							}
+						}
+					}(msgID, target.SenderEmail, subj, body)
+					v.Success = "Reply saved. Sending the email to " + target.SenderEmail + " now; reload the page in a few seconds to see whether it was delivered."
 				}
 			}
 		}

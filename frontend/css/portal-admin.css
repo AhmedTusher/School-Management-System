@@ -844,3 +844,9 @@
 .adm-file-upload { display: block; margin: 10px 0 4px; font-size: 0.8rem; font-weight: 700; color: #64748b; }
 .adm-files input[type="file"] { margin: 0; }
 form[hidden] { display: none !important; }
+
+/* Email delivery status on contact replies and admission notifications */
+.email-status { margin: 6px 0 0; font-size: 0.84rem; font-weight: 700; }
+.email-status.ok { color: #15803d; }
+.email-status.pending { color: #b45309; }
+.email-status.bad { color: #b91c1c; }

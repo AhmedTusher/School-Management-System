@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"net/url"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 )
@@ -106,5 +107,25 @@ func TestAdmissionFileDelete(t *testing.T) {
 	request(a, "POST", "/admin?tab=admissions", form, c)
 	if _, ok := a.seats.Files["../../etc"]; ok {
 		t.Fatal("unknown key accepted")
+	}
+}
+
+func TestContactReplyReportsUnsentEmail(t *testing.T) {
+	a, err := newApp(filepath.Join(t.TempDir(), "accounts.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	a.users["office@example.com"] = User{Email: "office@example.com", Role: "admin"}
+	a.sessions["s"] = Session{"office@example.com", "csrf", time.Now().Add(time.Hour)}
+	a.contacts = []ContactEnquiry{{ID: "MSG-1", SenderName: "Visitor", SenderEmail: "visitor@example.com", Subject: "Hi", Status: "Unread"}}
+	c := &http.Cookie{Name: "school_session", Value: "s"}
+	form := url.Values{"csrf": {"csrf"}, "action": {"contact-msg-reply"}, "msg_id": {"MSG-1"}, "reply_text": {"Thanks"}}
+	request(a, "POST", "/admin?tab=contact", form, c)
+	if got := a.contacts[0].EmailStatus; !strings.HasPrefix(got, "Not sent") {
+		t.Fatalf("expected 'Not sent' status, got %q", got)
+	}
+	page := request(a, "GET", "/admin?tab=contact", nil, c).Body.String()
+	if strings.Contains(page, "sent email reply") || !strings.Contains(page, "NOT sent") {
+		t.Fatal("admin must be told the email was not sent")
 	}
 }
