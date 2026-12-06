@@ -36,7 +36,7 @@
   // Real photos uploaded by the school office are named images/teachers/t-<random>.
 // Everything else is one of the built-in sample portraits.
 function portraitAlt(t) {
-  return /^images\/teachers\/t-[0-9a-f]{12}\.(jpg|png|webp)$/.test(String(t.image || ''))
+  return /^images\/(teachers\/t-[0-9a-f]{12}|gallery\/g-[0-9a-f]+)\.(jpg|png|webp)$/.test(String(t.image || ''))
     ? `Photo of ${t.name}`
     : 'Sample portrait (not a real photo)';
 }

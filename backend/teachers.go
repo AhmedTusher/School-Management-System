@@ -110,7 +110,14 @@ var uploadedTeacherImage = regexp.MustCompile(`^images/teachers/t-[0-9a-f]{12}\.
 
 // HasUploadedPhoto says whether the teacher has a real uploaded photo
 // (rather than one of the built-in sample portraits).
-func (t Teacher) HasUploadedPhoto() bool { return uploadedTeacherImage.MatchString(t.Image) }
+func (t Teacher) HasUploadedPhoto() bool {
+	return uploadedTeacherImage.MatchString(t.Image) || galleryTeacherImage.MatchString(t.Image)
+}
+
+// galleryTeacherImage matches teacher photos saved with the gallery uploader by
+// an earlier version. They stay valid, but are never deleted from here because
+// the Gallery may use the same file.
+var galleryTeacherImage = regexp.MustCompile(`^images/gallery/g-[0-9a-f]+\.(jpg|png|webp)$`)
 
 // removeTeacherPhoto deletes an uploaded teacher photo from disk when no
 // teacher uses it any more. Built-in sample portraits are never deleted.
