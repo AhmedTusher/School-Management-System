@@ -1,0 +1,332 @@
+{{define "portal-admin-overview"}}
+{{if and (not .IsTeacher) (eq .Tab "")}}
+<div class="overview-grid">
+  <a class="overview-card" href="/admin?tab=students"><span class="overview-count">{{len .Students}}</span><strong>Students</strong><span>Database, profiles and parent contacts</span></a>
+  <a class="overview-card" href="/admin?tab=results"><span class="overview-count">{{len .ResultPDFs}}</span><strong>Result PDFs</strong><span>Publish official all-subject Result PDFs</span></a>
+  <a class="overview-card" href="/admin?tab=admissions"><span class="overview-count">{{len .Admissions}}</span><strong>Admissions</strong><span>Online applications and class seat vacancies</span></a>
+  <a class="overview-card" href="/admin?tab=notices"><span class="overview-count">{{len .Notices}}</span><strong>Notices</strong><span>Announcements shown on the Notice board</span></a>
+  <a class="overview-card" href="/admin?tab=teachers"><span class="overview-count">{{len .Teachers}}</span><strong>Teachers</strong><span>Faculty &amp; teacher login accounts</span></a>
+  <a class="overview-card" href="/admin?tab=achievements"><span class="overview-count">{{len .Achievements}}</span><strong>Achievements</strong><span>Awards shown on the Achievements page</span></a>
+  <a class="overview-card" href="/admin?tab=gallery"><span class="overview-count">{{len .Gallery}}</span><strong>Gallery Photos</strong><span>Upload photos shown on the public Gallery page</span></a>
+  <a class="overview-card" href="/admin?tab=about"><span class="overview-count">2+</span><strong>About Page</strong><span>UNO, Head Teacher &amp; leadership quotes</span></a>
+  <a class="overview-card" href="/admin?tab=contact"><span class="overview-count">{{len .Contacts}}</span><strong>Contact Page</strong><span>Office phone, email &amp; visitor messages</span></a>
+  {{if .IsSuperAdmin}}<a class="overview-card" href="/admin?tab=admins"><span class="overview-count">{{len .Admins}}</span><strong>School Admins</strong><span>Office accounts and access</span></a>{{end}}
+</div>
+<section class="portal-card profile-form">
+  <div class="row-header" style="margin-bottom:8px">
+    <h2 data-bn="হোম পেজের পরিসংখ্যান">Home Page Statistics (“School at a Glance”)</h2>
+    <a class="external-page-link" href="/home.html" target="_blank">View Home page ↗</a>
+  </div>
+  <p class="card-desc">Update the total students, teachers and staff numbers displayed on the public Home page.</p>
+  <form action="/admin" method="post">
+    <input type="hidden" name="csrf" value="{{.CSRF}}">
+    <input type="hidden" name="action" value="stats-update">
+    <div class="form-grid">
+      <div><label for="st_students" data-bn="মোট শিক্ষার্থী">Total students</label><input id="st_students" name="total_students" type="number" min="0" max="50000" value="{{.Stats.TotalStudents}}" required></div>
+      <div><label for="st_teachers" data-bn="মোট শিক্ষক">Total teachers</label><input id="st_teachers" name="total_teachers" type="number" min="0" max="5000" value="{{.Stats.TotalTeachers}}" required></div>
+      <div><label for="st_staff" data-bn="মোট কর্মচারী">Total staff</label><input id="st_staff" name="total_staff" type="number" min="0" max="5000" value="{{.Stats.TotalStaff}}" required></div>
+      <div><label data-bn="প্রতিষ্ঠিত">Established</label><input value="{{.Stats.Established}}" disabled></div>
+    </div>
+    <button class="portal-button" data-bn="পরিসংখ্যান সংরক্ষণ করুন">Save home page numbers</button>
+  </form>
+</section>
+<div class="admin-layout" style="margin-top:20px">
+  <section class="portal-card">
+    <h2 data-bn="শ্রেণির রুটিন (পিডিএফ)">Publish Class Routine (PDF)</h2>
+    <p class="card-desc">Upload the official weekly Class Routine PDF for a specific class (1–10) or all classes. Students in that class will see a download button on their Student Dashboard.</p>
+    <form action="/admin" method="post" enctype="multipart/form-data">
+      <input type="hidden" name="csrf" value="{{.CSRF}}">
+      <input type="hidden" name="action" value="routine-pdf-upload">
+      <label for="routine_class">Target Class</label>
+      <select id="routine_class" name="routine_class" required>
+        <option value="All">All Classes (1–10)</option>
+        <option value="1">Class 1</option>
+        <option value="2">Class 2</option>
+        <option value="3">Class 3</option>
+        <option value="4">Class 4</option>
+        <option value="5">Class 5</option>
+        <option value="6">Class 6</option>
+        <option value="7">Class 7</option>
+        <option value="8">Class 8</option>
+        <option value="9">Class 9</option>
+        <option value="10">Class 10</option>
+      </select>
+      <label for="routine_pdf">Class Routine PDF (up to 5 MB)</label>
+      <input id="routine_pdf" name="routine_pdf" type="file" accept="application/pdf,.pdf" required>
+      <button class="portal-button">Publish Class Routine PDF</button>
+    </form>
+    {{if .Stats.RoutinePDFs}}
+    <div class="account-list" style="margin-top:16px">
+      {{range $cls, $path := .Stats.RoutinePDFs}}
+      <article class="account-row">
+        <div class="row-header">
+          <h3>{{if eq $cls "All"}}All Classes (1–10) Routine{{else}}Class {{$cls}} Routine{{end}}</h3>
+          <span class="status-pill pill-active">● Published</span>
+        </div>
+        <div class="row-actions" style="margin-top:8px">
+          <a class="secondary-button" href="/{{$path}}" target="_blank" style="text-decoration:none">View / Download PDF ↗</a>
+          <form action="/admin" method="post" onsubmit="return confirm('Remove this Class Routine PDF?');">
+            <input type="hidden" name="csrf" value="{{$.CSRF}}">
+            <input type="hidden" name="action" value="routine-pdf-delete">
+            <input type="hidden" name="routine_class" value="{{$cls}}">
+            <button class="danger-button">Remove</button>
+          </form>
+        </div>
+      </article>
+      {{end}}
+    </div>
+    {{end}}
+  </section>
+  <section class="portal-card">
+    <h2 data-bn="শিক্ষাবর্ষের সূচি (পিডিএফ)">Publish Academic Calendar (PDF)</h2>
+    <p class="card-desc">Upload the official yearly Academic Calendar PDF (exam dates, holidays and school events). Every student will see a download button on their Student Dashboard.</p>
+    <form action="/admin" method="post" enctype="multipart/form-data">
+      <input type="hidden" name="csrf" value="{{.CSRF}}">
+      <input type="hidden" name="action" value="calendar-pdf-upload">
+      <label for="calendar_pdf">Academic Calendar PDF (up to 5 MB)</label>
+      <input id="calendar_pdf" name="calendar_pdf" type="file" accept="application/pdf,.pdf" required>
+      <button class="portal-button">Publish Academic Calendar PDF</button>
+    </form>
+    {{if .Stats.CalendarPDF}}
+    <div class="account-list" style="margin-top:16px">
+      <article class="account-row">
+        <div class="row-header">
+          <h3>Academic Calendar PDF</h3>
+          <span class="status-pill pill-active">● Published</span>
+        </div>
+        <div class="row-actions" style="margin-top:8px">
+          <a class="secondary-button" href="/{{.Stats.CalendarPDF}}" target="_blank" style="text-decoration:none">View / Download PDF ↗</a>
+          <form action="/admin" method="post" onsubmit="return confirm('Remove the published Academic Calendar PDF?');">
+            <input type="hidden" name="csrf" value="{{.CSRF}}">
+            <input type="hidden" name="action" value="calendar-pdf-delete">
+            <button class="danger-button">Remove</button>
+          </form>
+        </div>
+      </article>
+    </div>
+    {{end}}
+  </section>
+</div>
+{{end}}
+{{if and (not .IsTeacher) (eq .Tab "about")}}
+<div class="section-divider-title">
+  <div>
+    <span class="eyebrow" data-bn="আমাদের সম্পর্কে পাতা">About Page</span>
+    <h2 data-bn="ইউএনও, প্রধান শিক্ষক এবং নেতৃত্বের বার্তা পরিচালনা করুন">Manage UNO, Head Teacher &amp; Leadership Quotes</h2>
+  </div>
+  <a class="external-page-link" href="/about.html" target="_blank">View About page ↗</a>
+</div>
+<section class="portal-card profile-form" style="margin-bottom: 2.5rem;">
+  <div class="row-header" style="margin-bottom:8px">
+    <h2 data-bn="আমাদের সম্পর্কে — নেতৃত্বের বার্তা ও ছবি">About Page Leadership Portraits &amp; Quotes</h2>
+  </div>
+  <p class="card-desc">Upload portraits (JPEG, PNG or WebP, up to 5 MB) and edit names, titles, and messages for the Upazila Nirbahi Officer (Chairperson) and Head Teacher displayed on the public About page.</p>
+  <form action="/admin?tab=about" method="post" enctype="multipart/form-data">
+    <input type="hidden" name="csrf" value="{{.CSRF}}">
+    <input type="hidden" name="action" value="leadership-update">
+    <div class="form-grid">
+      <div>
+        <div style="display:flex;align-items:center;gap:14px;margin-bottom:10px">
+          <img src="/{{.Stats.ChairpersonImage}}" alt="Upazila Nirbahi Officer portrait" width="64" height="80" style="width:64px;height:80px;object-fit:cover;border-radius:8px;border:1px solid #cbd5e1;flex:none">
+          <div>
+            <strong>Upazila Nirbahi Officer (Chairperson)</strong>
+            <p class="account-meta" style="margin:4px 0 0">Shown on About page</p>
+          </div>
+        </div>
+        <label for="uno_name">Upazila Nirbahi Officer name</label>
+        <input id="uno_name" name="chairperson_name" maxlength="100" value="{{.Stats.ChairpersonName}}" required>
+        <label for="uno_role">Role / Designation</label>
+        <input id="uno_role" name="chairperson_role" maxlength="120" value="{{.Stats.ChairpersonRole}}" required>
+        <label for="uno_msg">Message / Quote</label>
+        <textarea id="uno_msg" name="chairperson_message" rows="4" maxlength="1200" required>{{.Stats.ChairpersonMessage}}</textarea>
+        <label for="uno_photo">Upload new UNO portrait (optional, up to 5 MB)</label>
+        <input id="uno_photo" name="chairperson_photo" type="file" accept="image/jpeg,image/png,image/webp">
+      </div>
+      <div>
+        <div style="display:flex;align-items:center;gap:14px;margin-bottom:10px">
+          <img src="/{{.Stats.HeadTeacherImage}}" alt="Head Teacher portrait" width="64" height="80" style="width:64px;height:80px;object-fit:cover;border-radius:8px;border:1px solid #cbd5e1;flex:none">
+          <div>
+            <strong>Head Teacher</strong>
+            <p class="account-meta" style="margin:4px 0 0">Synced with About &amp; Teachers pages</p>
+          </div>
+        </div>
+        <label for="ht_name">Head Teacher name</label>
+        <input id="ht_name" name="headteacher_name" maxlength="100" value="{{.Stats.HeadTeacherName}}" required>
+        <label for="ht_role">Role / Designation</label>
+        <input id="ht_role" name="headteacher_role" maxlength="120" value="{{.Stats.HeadTeacherRole}}" required>
+        <label for="ht_msg">Message / Quote</label>
+        <textarea id="ht_msg" name="headteacher_message" rows="4" maxlength="1200" required>{{.Stats.HeadTeacherMessage}}</textarea>
+        <label for="ht_photo">Upload new Head Teacher portrait (optional, up to 5 MB)</label>
+        <input id="ht_photo" name="headteacher_photo" type="file" accept="image/jpeg,image/png,image/webp">
+      </div>
+    </div>
+    <button class="portal-button" style="margin-top:12px">Save leadership portraits &amp; messages</button>
+  </form>
+
+  <details style="margin-top:20px;padding-top:16px;border-top:1px solid #e2e8f0">
+    <summary class="secondary-button" style="cursor:pointer;list-style:none;display:inline-flex">＋ Add another person's message / quote to About page</summary>
+    <form action="/admin?tab=about" method="post" enctype="multipart/form-data" style="margin-top:14px">
+      <input type="hidden" name="csrf" value="{{.CSRF}}">
+      <input type="hidden" name="action" value="leadership-quote-add">
+      <div class="form-grid">
+        <div><label for="lq_badge">Label / Heading</label><input id="lq_badge" name="quote_badge" maxlength="60" placeholder="e.g. Assistant Head Teacher's message" required></div>
+        <div><label for="lq_name">Full name</label><input id="lq_name" name="quote_name" maxlength="100" placeholder="e.g. Md. Rafiqul Islam" required></div>
+        <div><label for="lq_role">Designation / Role</label><input id="lq_role" name="quote_role" maxlength="120" placeholder="e.g. Assistant Head Teacher" required></div>
+        <div><label for="lq_photo">Portrait image (optional, up to 5 MB)</label><input id="lq_photo" name="quote_photo" type="file" accept="image/jpeg,image/png,image/webp"></div>
+      </div>
+      <label for="lq_msg">Message / Quote text</label>
+      <textarea id="lq_msg" name="quote_message" rows="4" maxlength="1200" placeholder="Write the person's message or quote..." required></textarea>
+      <button class="portal-button" style="margin-top:8px">Add quote to About page</button>
+    </form>
+  </details>
+
+  {{if .Stats.ExtraLeadershipQuotes}}
+  <div class="account-list" style="margin-top:16px;max-height:none">
+    {{range .Stats.ExtraLeadershipQuotes}}
+    <article class="account-row">
+      <div class="row-header" style="align-items:center;gap:14px">
+        <img src="/{{.Image}}" alt="{{.Name}}" width="56" height="70" style="width:56px;height:70px;object-fit:cover;border-radius:8px;border:1px solid #cbd5e1;flex:none">
+        <div style="flex:1;min-width:0">
+          <h3>{{.Name}} <span class="role-pill pill-headmaster">{{.Badge}}</span></h3>
+          <p class="account-meta" style="margin:2px 0 0">{{.Role}}</p>
+        </div>
+      </div>
+      <p class="notice-summary-text">{{.Message}}</p>
+      <div class="row-actions">
+        <form action="/admin?tab=about" method="post" onsubmit="return confirm('Remove this quote from the About page?');">
+          <input type="hidden" name="csrf" value="{{$.CSRF}}">
+          <input type="hidden" name="action" value="leadership-quote-delete">
+          <input type="hidden" name="quote_id" value="{{.ID}}">
+          <button class="danger-button">Remove quote</button>
+        </form>
+      </div>
+    </article>
+    {{end}}
+  </div>
+  {{end}}
+</section>
+{{end}}
+{{if and (not .IsTeacher) (eq .Tab "contact")}}
+<div class="section-divider-title">
+  <div>
+    <span class="eyebrow" data-bn="যোগাযোগ পাতা">Contact Page</span>
+    <h2 data-bn="যোগাযোগের তথ্য ও ভিজিটর বার্তা পরিচালনা করুন">Manage Contact Details &amp; Visitor Messages</h2>
+  </div>
+  <a class="external-page-link" href="/contact.html" target="_blank">View Contact page ↗</a>
+</div>
+<div class="admin-layout" style="margin-bottom: 2.5rem;">
+  <section class="portal-card card-primary-accent profile-form">
+    <h2 data-bn="স্কুল যোগাযোগের তথ্য">Public Contact Details</h2>
+    <p class="card-desc">Update the school office phone, email, address, visiting hours, Facebook, and Instagram links shown on the Contact page and Home footer.</p>
+    <form action="/admin?tab=contact" method="post">
+      <input type="hidden" name="csrf" value="{{.CSRF}}">
+      <input type="hidden" name="action" value="contact-info-update">
+      <label for="c_phone">Office phone number</label>
+      <input id="c_phone" name="contact_phone" maxlength="40" value="{{.Stats.ContactPhone}}" required>
+      <label for="c_email">Office email address</label>
+      <input id="c_email" name="contact_email" type="email" maxlength="254" value="{{.Stats.ContactEmail}}" required>
+      <label for="c_hours">School &amp; office visiting hours</label>
+      <input id="c_hours" name="contact_hours" maxlength="160" value="{{.Stats.ContactHours}}" required>
+      <label for="c_fb">Facebook page URL or handle (optional)</label>
+      <input id="c_fb" name="contact_facebook" type="text" maxlength="240" value="{{.Stats.ContactFacebook}}" placeholder="https://www.facebook.com/smpilotmodelschool or smpilotmodelschool">
+      <label for="c_ig">Instagram page URL or handle (optional)</label>
+      <input id="c_ig" name="contact_instagram" type="text" maxlength="240" value="{{.Stats.ContactInstagram}}" placeholder="https://www.instagram.com/smpilotmodelschool or @smpilotmodelschool">
+      <label for="c_addr">Full school address</label>
+      <textarea id="c_addr" name="contact_address" rows="3" maxlength="240" required>{{.Stats.ContactAddress}}</textarea>
+      <button class="portal-button" style="margin-top:8px">Save contact details</button>
+    </form>
+  </section>
+  <section class="portal-card">
+    <h2 data-bn="ভিজিটরদের বার্তা ও প্রশ্ন">Visitor Messages &amp; Enquiries ({{len .Contacts}})</h2>
+    <p class="card-desc">Messages sent by guardians and visitors from the public Contact page.</p>
+    <div class="account-list" style="max-height:none">
+      {{range .Contacts}}
+      <article class="account-row">
+        <div class="row-header">
+          <div>
+            <h3>{{.Subject}}</h3>
+            <p class="account-meta">{{.ID}} · From <strong>{{.SenderName}}</strong> · {{.SubmittedAt}}</p>
+          </div>
+          {{if eq .Status "Replied"}}
+          <span class="status-pill pill-active">● Replied</span>
+          {{else}}
+          <span class="status-pill pill-warning">● Unread</span>
+          {{end}}
+        </div>
+        <p class="account-meta" style="margin:6px 0">
+          Phone: <strong>{{.SenderPhone}}</strong>{{if .SenderEmail}} · Email: <strong>{{.SenderEmail}}</strong>{{end}}
+        </p>
+        <p class="notice-summary-text">{{.Message}}</p>
+        {{if .AdminReply}}
+        <p class="account-meta" style="margin:8px 0;padding:8px 12px;background:#f8fafc;border-left:3px solid #16a34a;border-radius:6px">
+          <strong>Office reply ({{.RepliedAt}}):</strong> {{.AdminReply}}
+        </p>
+        {{end}}
+        <form action="/admin?tab=contact" method="post" style="margin-top:10px">
+          <input type="hidden" name="csrf" value="{{$.CSRF}}">
+          <input type="hidden" name="action" value="contact-msg-reply">
+          <input type="hidden" name="msg_id" value="{{.ID}}">
+          <label for="reply_{{.ID}}" style="font-size:.82rem">Reply / office note{{if .SenderEmail}} (emailed to {{.SenderEmail}}){{end}}</label>
+          <textarea id="reply_{{.ID}}" name="reply_text" rows="2" maxlength="1500" placeholder="Write a reply or internal follow-up note...">{{.AdminReply}}</textarea>
+          <div class="row-actions" style="margin-top:8px">
+            <button class="portal-button">{{if eq .Status "Replied"}}Update reply{{else}}Send / mark replied{{end}}</button>
+          </div>
+        </form>
+        <div class="row-actions" style="margin-top:6px">
+          <form action="/admin?tab=contact" method="post" onsubmit="return confirm('Delete this visitor message?');">
+            <input type="hidden" name="csrf" value="{{$.CSRF}}">
+            <input type="hidden" name="action" value="contact-msg-delete">
+            <input type="hidden" name="msg_id" value="{{.ID}}">
+            <button class="danger-button">Delete</button>
+          </form>
+        </div>
+      </article>
+      {{else}}
+      <p class="empty-state">No visitor messages received yet. Enquiries submitted from contact.html appear here.</p>
+      {{end}}
+    </div>
+  </section>
+</div>
+{{end}}
+{{if and .IsSuperAdmin (eq .Tab "admins")}}
+<div class="admin-layout" style="margin-bottom: 2.5rem;">
+<section class="portal-card card-primary-accent"><h2 data-bn="স্কুল অ্যাডমিন অ্যাকাউন্ট তৈরি করুন">Create a School Admin account</h2>
+<p class="card-desc" data-bn="স্কুল কর্তৃপক্ষের কাছে প্রজেক্ট হস্তান্তরের জন্য এখান থেকে অ্যাডমিন অ্যাকাউন্ট তৈরি করুন।">Create an account here to grant administrative access to the school office staff.</p>
+<form action="/admin?tab=admins" method="post" autocomplete="off">
+  <input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="action" value="admin-create">
+  <label for="admin_name" data-bn="অ্যাডমিনের নাম / পদবি">Admin name / designation</label><input id="admin_name" name="admin_name" maxlength="100" placeholder="e.g. Headmaster / Office Assistant" required>
+  <label for="admin_email" data-bn="অ্যাডমিনের ইমেইল">Admin email</label><input id="admin_email" name="admin_email" type="email" maxlength="254" placeholder="office@smpilot.edu.bd" autocomplete="off" required>
+  <button class="portal-button" data-bn="অ্যাডমিন তৈরি করুন">Create School Admin</button>
+</form>
+<p class="portal-hint">A temporary password will be generated for the new administrator.</p>
+</section>
+<section class="portal-card"><h2 data-bn="স্কুল অ্যাডমিনদের তালিকা">School Admins ({{len .Admins}})</h2><div class="account-list">
+{{range .Admins}}<article class="account-row">
+  <div class="row-header">
+    <h3>{{.Name}}</h3>
+    {{if .MustChange}}
+      <span class="status-pill pill-warning" data-bn="পাসওয়ার্ড পরিবর্তন প্রয়োজন">● Password change required</span>
+    {{else}}
+      <span class="status-pill pill-active" data-bn="সক্রিয় অ্যাডমিন">● Active School Admin</span>
+    {{end}}
+  </div>
+    <p class="account-email">{{.Email}}</p>
+    <div class="row-actions">
+      <form action="/admin?tab=admins" method="post"
+        onsubmit="return confirm('Are you sure you want to reset the password for {{.Name}} ({{.Email}})? A new temporary password will be generated and their current password will stop working.');">
+        <input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="admin_email"
+          value="{{.Email}}"><input type="hidden" name="action" value="admin-reset"><button class="secondary-button"
+          data-bn="নতুন অস্থায়ী পাসওয়ার্ড দিন">Reset password</button></form>
+      <form action="/admin?tab=admins" method="post"
+        onsubmit="return confirm('Are you sure you want to remove this School Admin account ({{.Email}})? They will immediately lose all access.');">
+        <input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="admin_email"
+          value="{{.Email}}"><input type="hidden" name="action" value="admin-delete"><button class="danger-button"
+          data-bn="অ্যাডমিন অ্যাক্সেস বাতিল করুন">Remove admin</button></form>
+    </div>
+    </article>{{else}}<p class="empty-state" data-bn="কোনো স্কুল অ্যাডমিন অ্যাকাউন্ট নেই।">No School Admin accounts
+      created yet.</p>{{end}}
+    </div>
+    </section>
+    </div>
+    {{end}}
+{{end}}

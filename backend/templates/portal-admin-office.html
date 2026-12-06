@@ -1,0 +1,539 @@
+{{define "portal-admin-office"}}
+        {{/* TAB: Teachers - add, edit, remove. Changes show on the public Teachers page. */}}
+        {{if eq .Tab "teachers"}}
+        <div class="section-divider-title">
+          <div>
+            <span class="eyebrow" data-bn="শিক্ষক পরিচালনা">Faculty Directory</span>
+            <h2 data-bn="শিক্ষকদের তথ্য যোগ বা পরিবর্তন করুন">Manage Faculty Members</h2>
+          </div>
+          <a class="external-page-link" href="/teachers.html" target="_blank" data-bn="শিক্ষকদের পাতা দেখুন ↗">View
+            public
+            Teachers page ↗</a>
+        </div>
+
+        <div class="admin-layout">
+          <section class="portal-card">
+            <h2 data-bn="নতুন শিক্ষক যোগ করুন">Add a new teacher</h2>
+            <p class="card-desc">Add a faculty member to appear on the public Teachers' Information page.</p>
+            <form action="/admin?tab=teachers" method="post" enctype="multipart/form-data">
+              <input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="action" value="teacher-add">
+              <label for="teacher_name" data-bn="শিক্ষকের নাম">Teacher name</label><input id="teacher_name"
+                name="teacher_name" maxlength="100" placeholder="e.g. Mohammad Ali" required>
+              <label for="teacher_role" data-bn="পদবি">Designation / Role</label>
+              <select id="teacher_role" name="teacher_role" required>
+                <option value="Assistant teacher" data-bn="সহকারী শিক্ষক">Assistant teacher</option>
+                <option value="Senior teacher" data-bn="সিনিয়র শিক্ষক">Senior teacher</option>
+                <option value="Head Teacher" data-bn="প্রধান শিক্ষক">Head Teacher</option>
+              </select>
+              <label for="teacher_subject" data-bn="বিষয়">Subject</label><input id="teacher_subject"
+                name="teacher_subject" maxlength="80" placeholder="e.g. Mathematics, English, Science" required>
+              <label for="teacher_classes">Assigned classes (for Student Progress)</label><input id="teacher_classes"
+                name="teacher_classes" maxlength="40" placeholder="e.g. 9, 10">
+              <label for="teacher_qualification" data-bn="শিক্ষাগত যোগ্যতা">Qualification</label><input
+                id="teacher_qualification" name="teacher_qualification" maxlength="100" placeholder="e.g. M.Sc., B.Ed."
+                required>
+              <label for="teacher_email" data-bn="ইমেইল">Email</label><input id="teacher_email" name="teacher_email"
+                type="email" maxlength="254" placeholder="teacher@smpilot.edu.bd" required>
+              <label for="teacher_image" data-bn="ছবি">Portrait Style</label>
+              <select id="teacher_image" name="teacher_image">
+                <option value="images/teachers/sample-teacher-1.png">Portrait 1 (Head Teacher style)</option>
+                <option value="images/teachers/sample-teacher-2-hijab.png">Portrait 2 (Female - Hijab)</option>
+                <option value="images/teachers/sample-teacher-2.png">Portrait 3 (Female)</option>
+                <option value="images/teachers/sample-teacher-3.png" selected>Portrait 4 (Male)</option>
+                <option value="images/teachers/sample-teacher-4.png">Portrait 5 (Male)</option>
+                <option value="images/teachers/sample-teacher-5.png">Portrait 6 (Male)</option>
+                <option value="images/teachers/sample-teacher-6-hijab.png">Portrait 7 (Female - Hijab)</option>
+                <option value="images/teachers/sample-teacher-6.png">Portrait 8 (Female)</option>
+                <option value="images/teachers/sample-teacher-7.png">Portrait 9 (Male)</option>
+              </select>
+              <label for="teacher_photo" data-bn="নিজস্ব ছবি আপলোড করুন (ঐচ্ছিক)">Upload photo (optional — JPEG, PNG,
+                WebP up to 5 MB)</label>
+              <input id="teacher_photo" name="teacher_photo" type="file" accept="image/jpeg,image/png,image/webp">
+              <button class="portal-button" data-bn="শিক্ষক যোগ করুন">Add teacher</button>
+            </form>
+          </section>
+          <section class="portal-card">
+            <h2 data-bn="বর্তমান শিক্ষকবৃন্দ">Current teachers ({{len .Teachers}})</h2>
+            <div class="account-list">
+              {{range .Teachers}}<article class="account-row teacher-row">
+                <div class="row-header">
+                  <div class="teacher-row-identity">
+                    <img class="teacher-row-thumb" src="/{{.Image}}" alt="{{.Name}}" width="44" height="44"
+                      loading="lazy">
+                    <h3>{{.Name}}</h3>
+                  </div>
+                  <span class="role-pill {{if .IsHead}}pill-headmaster{{else}}pill-teacher{{end}}">{{.Role}}</span>
+                </div>
+                <p class="account-meta">
+                  {{if .Subject}}<span class="meta-item"><strong>Subject:</strong> {{.Subject}}</span> · {{end}}
+                  <span class="meta-item"><strong>Qualification:</strong> {{.Qualification}}</span>
+                </p>
+                <p class="account-email">{{.Email}}</p>
+                <div class="row-actions">
+                  <details class="edit-details">
+                    <summary class="secondary-button" data-bn="তথ্য সম্পাদনা করুন">Edit details</summary>
+                    <form action="/admin?tab=teachers" method="post" enctype="multipart/form-data"
+                      class="edit-teacher-form">
+                      <input type="hidden" name="csrf" value="{{$.CSRF}}">
+                      <input type="hidden" name="action" value="teacher-update">
+                      <input type="hidden" name="teacher_id" value="{{.ID}}">
+                      <label data-bn="নাম">Name</label><input name="teacher_name" value="{{.Name}}" maxlength="100"
+                        required>
+                      <label data-bn="পদবি">Role</label>
+                      <select name="teacher_role" required>
+                        <option value="Assistant teacher" {{if eq .Role "Assistant teacher" }}selected{{end}}>Assistant
+                          teacher</option>
+                        <option value="Senior teacher" {{if eq .Role "Senior teacher" }}selected{{end}}>Senior teacher
+                        </option>
+                        <option value="Head Teacher" {{if eq .Role "Head Teacher" }}selected{{end}}>Head Teacher
+                        </option>
+                      </select>
+                      <label data-bn="বিষয়">Subject</label><input name="teacher_subject" value="{{.Subject}}"
+                        maxlength="80" required>
+                      <label>Assigned classes</label><input name="teacher_classes"
+                        value="{{index $.TeacherClassesByEmail .Email}}" maxlength="40" placeholder="e.g. 9, 10">
+                      <label data-bn="যোগ্যতা">Qualification</label><input name="teacher_qualification"
+                        value="{{.Qualification}}" maxlength="100" required>
+                      <label data-bn="ইমেইল">Email</label><input name="teacher_email" type="email" value="{{.Email}}"
+                        maxlength="254" required>
+                      <label data-bn="ছবি">Portrait</label>
+                      <select name="teacher_image">
+                        {{if and (ne .Image "") (ne .Image "images/teachers/sample-teacher-1.png") (ne .Image "images/teachers/sample-teacher-2-hijab.png") (ne .Image "images/teachers/sample-teacher-2.png") (ne .Image "images/teachers/sample-teacher-3.png") (ne .Image "images/teachers/sample-teacher-4.png") (ne .Image "images/teachers/sample-teacher-5.png") (ne .Image "images/teachers/sample-teacher-6-hijab.png") (ne .Image "images/teachers/sample-teacher-6.png") (ne .Image "images/teachers/sample-teacher-7.png")}}<option
+                          value="{{.Image}}" selected>Current uploaded photo</option>{{end}}
+                        <option value="images/teachers/sample-teacher-1.png" {{if eq .Image "images/teachers/sample-teacher-1.png" }}selected{{end}}>Portrait 1 (Head Teacher
+                          style)
+                        </option>
+                        <option value="images/teachers/sample-teacher-2-hijab.png" {{if eq .Image "images/teachers/sample-teacher-2-hijab.png" }}selected{{end}}>Portrait 2 (Female -
+                          Hijab)
+                        </option>
+                        <option value="images/teachers/sample-teacher-2.png" {{if eq .Image "images/teachers/sample-teacher-2.png" }}selected{{end}}>Portrait 3 (Female)</option>
+                        <option value="images/teachers/sample-teacher-3.png" {{if eq .Image "images/teachers/sample-teacher-3.png" }}selected{{end}}>Portrait 4 (Male)</option>
+                        <option value="images/teachers/sample-teacher-4.png" {{if eq .Image "images/teachers/sample-teacher-4.png" }}selected{{end}}>Portrait 5 (Male)</option>
+                        <option value="images/teachers/sample-teacher-5.png" {{if eq .Image "images/teachers/sample-teacher-5.png" }}selected{{end}}>Portrait 6 (Male)</option>
+                        <option value="images/teachers/sample-teacher-6-hijab.png" {{if eq .Image "images/teachers/sample-teacher-6-hijab.png" }}selected{{end}}>Portrait 7 (Female -
+                          Hijab)
+                        </option>
+                        <option value="images/teachers/sample-teacher-6.png" {{if eq .Image "images/teachers/sample-teacher-6.png" }}selected{{end}}>Portrait 8 (Female)</option>
+                        <option value="images/teachers/sample-teacher-7.png" {{if eq .Image "images/teachers/sample-teacher-7.png" }}selected{{end}}>Portrait 9 (Male)</option>
+                      </select>
+                      <label data-bn="নতুন ছবি আপলোড করুন (ঐচ্ছিক)">Upload new photo (optional — JPEG, PNG, WebP up to 5
+                        MB)</label>
+                      <input name="teacher_photo" type="file" accept="image/jpeg,image/png,image/webp">
+                      <button class="portal-button" data-bn="পরিবর্তন সংরক্ষণ করুন">Save changes</button>
+                    </form>
+                  </details>
+                  <form action="/admin?tab=teachers" method="post"
+                    onsubmit="return confirm('Issue a new temporary portal login password for {{.Name}} ({{.Email}})?');">
+                    <input type="hidden" name="csrf" value="{{$.CSRF}}">
+                    <input type="hidden" name="action" value="teacher-password">
+                    <input type="hidden" name="teacher_id" value="{{.ID}}">
+                    <button class="secondary-button" data-bn="শিক্ষক লগইন পাসওয়ার্ড দিন">Issue login password</button>
+                  </form>
+                  <form action="/admin?tab=teachers" method="post"
+                    onsubmit="return confirm('Are you sure you want to remove this teacher ({{.Name}}) from the public directory?');">
+                    <input type="hidden" name="csrf" value="{{$.CSRF}}">
+                    <input type="hidden" name="action" value="teacher-delete">
+                    <input type="hidden" name="teacher_id" value="{{.ID}}">
+                    <button class="danger-button" data-bn="শিক্ষক মুছে ফেলুন">Remove teacher</button>
+                  </form>
+                </div>
+              </article>{{else}}<p class="empty-state" data-bn="কোনো শিক্ষক তালিকাভুক্ত নেই।">No teachers registered
+                yet.
+              </p>{{end}}
+            </div>
+          </section>
+        </div>
+        {{end}}
+        {{/* TAB: Notices - publish or remove. Changes show on the public Notice board. */}}
+        {{if eq .Tab "notices"}}
+        <div class="section-divider-title">
+          <div>
+            <span class="eyebrow" data-bn="বিজ্ঞপ্তি বোর্ড">Notice Board</span>
+            <h2 data-bn="স্কুলের বিজ্ঞপ্তি প্রকাশ ও পরিচালনা করুন">Manage Official Notices</h2>
+          </div>
+          <a class="external-page-link" href="/notice.html" target="_blank" data-bn="বিজ্ঞপ্তি পাতা দেখুন ↗">View public
+            Notice page ↗</a>
+        </div>
+
+        <div class="admin-layout">
+          <section class="portal-card">
+            <h2 data-bn="নতুন বিজ্ঞপ্তি প্রকাশ করুন">Publish a new notice</h2>
+            <p class="card-desc">Post an official announcement to appear immediately on the public Notice Board.</p>
+            <form action="/admin?tab=notices" method="post">
+              <input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="action" value="notice-add">
+              <label for="notice_title" data-bn="বিজ্ঞপ্তির শিরোনাম">Notice title</label><input id="notice_title"
+                name="notice_title" maxlength="140" placeholder="e.g. Annual Examination 2026 Schedule" required>
+              <label for="notice_category" data-bn="বিভাগ">Category</label>
+              <select id="notice_category" name="notice_category" required>
+                <option value="Admission" data-bn="ভর্তি">Admission</option>
+                <option value="Examination" data-bn="পরীক্ষা">Examination</option>
+                <option value="Academic" data-bn="শিক্ষা কার্যক্রম">Academic</option>
+                <option value="Event" data-bn="অনুষ্ঠান">Event</option>
+                <option value="General" data-bn="সাধারণ" selected>General</option>
+                <option value="Urgent" data-bn="জরুরি">Urgent</option>
+              </select>
+              <label for="notice_date" data-bn="প্রকাশের তারিখ">Publish date</label><input id="notice_date"
+                name="notice_date" type="date">
+              <label for="notice_summary" data-bn="বিজ্ঞপ্তির বিবরণ">Details / Summary</label><textarea
+                id="notice_summary" name="notice_summary" rows="4" maxlength="600"
+                placeholder="Write the full announcement details for students and guardians..." required></textarea>
+              <label class="checkbox-field" for="notice_pinned"><input id="notice_pinned" name="notice_pinned"
+                  type="checkbox" value="on"><span data-bn="গুরুত্বপূর্ণ বিজ্ঞপ্তি হিসেবে উপরে পিন করুন">Pin as
+                  important
+                  announcement</span></label>
+              <button class="portal-button" data-bn="বিজ্ঞপ্তি প্রকাশ করুন">Publish notice</button>
+            </form>
+          </section>
+          <section class="portal-card">
+            <h2 data-bn="প্রকাশিত বিজ্ঞপ্তিসমূহ">Published notices ({{len .Notices}})</h2>
+            <div class="account-list">
+              {{range .Notices}}<article class="account-row notice-row">
+                <div class="row-header">
+                  <h3>{{.Title}}</h3>
+                  <div class="notice-badges">
+                    {{if .IsPinned}}<span class="status-pill pill-warning" data-bn="পিন করা">📌 Pinned</span>{{end}}
+                    <span class="role-pill pill-headmaster">{{.Category}}</span>
+                  </div>
+                </div>
+                <p class="account-meta"><strong>Published:</strong> {{.PublishDate}}</p>
+                <p class="notice-summary-text">{{.Summary}}</p>
+                <div class="row-actions">
+                  <form action="/admin?tab=notices" method="post"
+                    onsubmit="return confirm('Are you sure you want to remove this notice ({{.Title}}) from the public Notice Board?');">
+                    <input type="hidden" name="csrf" value="{{$.CSRF}}">
+                    <input type="hidden" name="action" value="notice-delete">
+                    <input type="hidden" name="notice_id" value="{{.ID}}">
+                    <button class="danger-button" data-bn="বিজ্ঞপ্তি মুছে ফেলুন">Remove notice</button>
+                  </form>
+                </div>
+              </article>{{else}}<p class="empty-state" data-bn="কোনো বিজ্ঞপ্তি প্রকাশিত নেই।">No notices published yet.
+              </p>
+              {{end}}
+            </div>
+          </section>
+        </div>
+        {{end}}
+        {{/* TAB: Gallery - upload or remove photos shown on gallery.html. */}}
+        {{if eq .Tab "gallery"}}
+        <div class="section-divider-title">
+          <div>
+            <span class="eyebrow" data-bn="গ্যালারি পরিচালনা">School Gallery</span>
+            <h2 data-bn="গ্যালারিতে ছবি যোগ বা মুছে ফেলুন">Manage Gallery Photos</h2>
+          </div>
+          <a class="external-page-link" href="/gallery.html" target="_blank" data-bn="গ্যালারি পাতা দেখুন ↗">View public
+            Gallery page ↗</a>
+        </div>
+
+        <div class="admin-layout">
+          <section class="portal-card">
+            <h2 data-bn="নতুন ছবি আপলোড করুন">Upload a new photo</h2>
+            <p class="card-desc">Upload a JPEG, PNG or WebP picture (up to 5 MB) from your computer or phone to display
+              on
+              the public Gallery page.</p>
+            <form action="/admin?tab=gallery" method="post" enctype="multipart/form-data">
+              <input type="hidden" name="csrf" value="{{.CSRF}}">
+              <input type="hidden" name="action" value="gallery-add">
+              <label for="gallery_title" data-bn="ছবির ক্যাপশন / শিরোনাম">Photo caption / title</label>
+              <input id="gallery_title" name="gallery_title" maxlength="160"
+                placeholder="e.g. Annual Sports Day Prize Giving 2026" required>
+              <label for="gallery_photo" data-bn="ছবির ফাইল নির্বাচন করুন">Choose photo file (JPG, PNG, WebP)</label>
+              <input id="gallery_photo" name="gallery_photo" type="file" accept="image/jpeg,image/png,image/webp"
+                required>
+              <button class="portal-button" data-bn="গ্যালারিতে যোগ করুন">Add to Gallery</button>
+            </form>
+          </section>
+          <section class="portal-card">
+            <h2 data-bn="আপলোড করা ছবিসমূহ">Uploaded gallery photos ({{len .Gallery}})</h2>
+            <div class="account-list">
+              {{range .Gallery}}<article class="account-row">
+                <div class="row-header" style="align-items:center;gap:14px">
+                  <img src="/{{.Image}}" alt="{{.Title}}" width="84" height="63"
+                    style="width:84px;height:63px;object-fit:cover;border-radius:8px;border:1px solid #cbd5e1;flex:none">
+                  <div style="flex:1;min-width:0">
+                    <h3>{{.Title}}</h3>
+                    <p class="account-email">{{.Image}}</p>
+                  </div>
+                </div>
+                <div class="row-actions">
+                  <form action="/admin?tab=gallery" method="post"
+                    onsubmit="return confirm('Are you sure you want to remove this photo ({{.Title}}) from the Gallery?');">
+                    <input type="hidden" name="csrf" value="{{$.CSRF}}">
+                    <input type="hidden" name="action" value="gallery-delete">
+                    <input type="hidden" name="gallery_id" value="{{.ID}}">
+                    <button class="danger-button" data-bn="ছবি মুছে ফেলুন">Remove photo</button>
+                  </form>
+                </div>
+              </article>{{else}}<p class="empty-state"
+                data-bn="অ্যাডমিন প্যানেল থেকে এখনও কোনো নতুন ছবি আপলোড করা হয়নি।">
+                No new gallery photos uploaded from admin yet (the 21 default school photos are still shown on the
+                public
+                Gallery page).</p>{{end}}
+            </div>
+          </section>
+        </div>
+        {{end}}
+        {{/* TAB: Admissions - manage class seat availability and review online applications. */}}
+        {{if eq .Tab "admissions"}}
+        <div class="section-divider-title">
+          <div>
+            <span class="eyebrow" data-bn="ভর্তি ব্যবস্থাপনা">Admissions &amp; Vacancies</span>
+            <h2 data-bn="আসন সংখ্যা ও অনলাইন আবেদন পরিচালনা">Manage Class Seats &amp; Applications</h2>
+          </div>
+          <a class="external-page-link" href="/admission-form.html" target="_blank" data-bn="আবেদন ফর্ম দেখুন ↗">View
+            public
+            Application Form ↗</a>
+        </div>
+
+        <section class="portal-card" style="margin-bottom:24px">
+          <h2 data-bn="শ্রেণিভিত্তিক শূন্য আসন">Available Seats by Class</h2>
+          <p class="card-desc">Update the number of open seats for each class. Setting a class to 0 closes online
+            applications for that class immediately.</p>
+          <form action="/admin?tab=admissions" method="post" class="profile-form">
+            <input type="hidden" name="csrf" value="{{.CSRF}}">
+            <input type="hidden" name="action" value="seats-update">
+            <div class="form-grid" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr))">
+              <div><label for="s_2">Class 2</label><input id="s_2" name="seat_2" type="number" min="0" max="500"
+                  value="{{index .Seats.Classes "2"}}" required></div>
+              <div><label for="s_3">Class 3</label><input id="s_3" name="seat_3" type="number" min="0" max="500"
+                  value="{{index .Seats.Classes "3"}}" required></div>
+              <div><label for="s_4">Class 4</label><input id="s_4" name="seat_4" type="number" min="0" max="500"
+                  value="{{index .Seats.Classes "4"}}" required></div>
+              <div><label for="s_5">Class 5</label><input id="s_5" name="seat_5" type="number" min="0" max="500"
+                  value="{{index .Seats.Classes "5"}}" required></div>
+              <div><label for="s_6">Class 6</label><input id="s_6" name="seat_6" type="number" min="0" max="500"
+                  value="{{index .Seats.Classes "6"}}" required></div>
+              <div><label for="s_7">Class 7</label><input id="s_7" name="seat_7" type="number" min="0" max="500"
+                  value="{{index .Seats.Classes "7"}}" required></div>
+              <div><label for="s_8">Class 8</label><input id="s_8" name="seat_8" type="number" min="0" max="500"
+                  value="{{index .Seats.Classes "8"}}" required></div>
+              <div><label for="s_10">Class 10 (TC)</label><input id="s_10" name="seat_10" type="number" min="0"
+                  max="500" value="{{index .Seats.Classes "10"}}" required></div>
+            </div>
+            <h3 style="margin-top:16px">Class 9 Seats by Group (Total: {{index .Seats.Classes "9"}})</h3>
+            <div class="form-grid" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr))">
+              <div><label for="s_9_sci">Class 9 — Science</label><input id="s_9_sci" name="seat_9_science" type="number"
+                  min="0" max="500" value="{{index .Seats.Groups "science"}}" required></div>
+              <div><label for="s_9_hum">Class 9 — Humanities</label><input id="s_9_hum" name="seat_9_humanities"
+                  type="number" min="0" max="500" value="{{index .Seats.Groups "humanities"}}" required></div>
+              <div><label for="s_9_bus">Class 9 — Business Studies</label><input id="s_9_bus" name="seat_9_business"
+                  type="number" min="0" max="500" value="{{index .Seats.Groups "business"}}" required></div>
+            </div>
+            <button class="portal-button">Save seat availability</button>
+          </form>
+        </section>
+
+        <div class="admin-layout" style="margin-bottom:24px">
+          <section class="portal-card profile-form">
+            <h2 data-bn="গুরুত্বপূর্ণ ভর্তির তারিখ">Important Admission Dates</h2>
+            <p class="card-desc">Update the milestone dates displayed on the public Admission Process page.</p>
+            <form action="/admin?tab=admissions" method="post">
+              <input type="hidden" name="csrf" value="{{.CSRF}}">
+              <input type="hidden" name="action" value="admission-dates-update">
+              <div class="form-grid">
+                <div><label for="d_open">Applications Open</label><input id="d_open" name="date_open" maxlength="60" value="{{index .Seats.Dates "open"}}" required></div>
+                <div><label for="d_dead">Application Deadline</label><input id="d_dead" name="date_deadline" maxlength="60" value="{{index .Seats.Dates "deadline"}}" required></div>
+                <div><label for="d_exam">Lottery / Written Exam</label><input id="d_exam" name="date_exam" maxlength="60" value="{{index .Seats.Dates "exam"}}" required></div>
+                <div><label for="d_res">Results Published</label><input id="d_res" name="date_results" maxlength="60" value="{{index .Seats.Dates "results"}}" required></div>
+                <div><label for="d_cls">Classes Begin</label><input id="d_cls" name="date_classes" maxlength="60" value="{{index .Seats.Dates "classes"}}" required></div>
+              </div>
+              <button class="portal-button" style="margin-top:8px">Save admission dates</button>
+            </form>
+          </section>
+
+          <section class="portal-card profile-form">
+            <h2 data-bn="ভর্তি নীতিমালা ও ফর্ম ফাইল">Admission Policy &amp; Printable Form Files</h2>
+            <p class="card-desc">Upload replacement PDF files (up to 5 MB) for the Policy, Prospectus, and Blank Application Form buttons on the Admission Process page.</p>
+            <form action="/admin?tab=admissions" method="post" enctype="multipart/form-data">
+              <input type="hidden" name="csrf" value="{{.CSRF}}">
+              <input type="hidden" name="action" value="admission-files-update">
+              <label for="f_pol">Admission Policy PDF — <a href="/{{index .Seats.Files "policy"}}" target="_blank">View current ↗</a></label>
+              <input id="f_pol" name="policy_file" type="file" accept="application/pdf,.pdf">
+              <label for="f_pro">Admission Prospectus PDF — <a href="/{{index .Seats.Files "prospectus"}}" target="_blank">View current ↗</a></label>
+              <input id="f_pro" name="prospectus_file" type="file" accept="application/pdf,.pdf">
+              <label for="f_frm">Blank Application Form PDF — <a href="/{{index .Seats.Files "form"}}" target="_blank">View current ↗</a></label>
+              <input id="f_frm" name="form_file" type="file" accept="application/pdf,.pdf">
+              <button class="portal-button" style="margin-top:10px">Upload selected admission PDFs</button>
+            </form>
+          </section>
+        </div>
+
+        <section class="portal-card">
+          <h2 data-bn="অনলাইন ভর্তির আবেদনসমূহ">Submitted Applications ({{len .Admissions}})</h2>
+          <p class="card-desc">Review applicant details, uploaded photographs and certificates, and approve or reject
+            applications.</p>
+          <div class="admission-app-list">
+            {{range .Admissions}}<article class="admission-app-card">
+              <div class="admission-app-header">
+                <div class="admission-app-identity">
+                  {{if .StudentPhoto}}
+                  <a href="/{{.StudentPhoto}}" target="_blank" class="admission-photo-thumb"
+                    title="Click to open full-size photo">
+                    <img src="/{{.StudentPhoto}}" alt="{{.StudentName}}" width="64" height="78">
+                  </a>
+                  {{else}}
+                  <div class="admission-photo-thumb admission-photo-placeholder" aria-hidden="true">👤</div>
+                  {{end}}
+                  <div>
+                    <h3>{{.StudentName}}{{if .StudentBangla}} <span
+                        class="admission-bn-name">({{.StudentBangla}})</span>{{end}}</h3>
+                    <div class="admission-badges-row">
+                      <span class="role-pill pill-teacher">{{.ID}}</span>
+                      <span class="role-pill pill-headmaster">Class {{.Class}}{{if .Group}} · {{.Group}}{{end}}</span>
+                      {{if .Category}}<span class="role-pill pill-teacher">Category: {{.Category}}</span>{{end}}
+                      <span class="admission-submitted-time">Submitted: {{.SubmittedAt}}</span>
+                    </div>
+                  </div>
+                </div>
+                <div>
+                  {{if eq .Status "Approved"}}
+                  <span class="status-pill pill-active">● Approved</span>
+                  {{else if eq .Status "Rejected"}}
+                  <span class="status-pill pill-warning">● Rejected</span>
+                  {{else}}
+                  <span class="role-pill pill-headmaster">● Pending Review</span>
+                  {{end}}
+                </div>
+              </div>
+
+              <dl class="admission-detail-grid">
+                <div>
+                  <dt>Date of Birth &amp; Gender</dt>
+                  <dd>{{if .DOB}}{{.DOB}}{{else}}—{{end}} · <span style="text-transform:capitalize">{{if .Gender}}{{.Gender}}{{else}}—{{end}}</span></dd>
+                </div>
+                <div>
+                  <dt>17-Digit Birth Reg. No.</dt>
+                  <dd class="mono">{{if .BirthRegistration}}{{.BirthRegistration}}{{else}}Not provided{{end}}</dd>
+                </div>
+                <div>
+                  <dt>Guardian &amp; Relationship</dt>
+                  <dd>{{.GuardianName}}{{if .Relationship}} ({{.Relationship}}){{end}}{{if .GuardianNID}}<br><small>NID:
+                      {{.GuardianNID}}</small>{{end}}</dd>
+                </div>
+                <div>
+                  <dt>Guardian Contact</dt>
+                  <dd>{{.GuardianPhone}}{{if .GuardianEmail}}<br><small>{{.GuardianEmail}}</small>{{end}}</dd>
+                </div>
+                <div>
+                  <dt>Father &amp; Mother</dt>
+                  <dd>{{if or .FatherName .MotherName}}{{if .FatherName}}Father: {{.FatherName}}{{end}}{{if and .FatherName .MotherName}}<br>{{end}}{{if .MotherName}}Mother: {{.MotherName}}{{end}}{{else}}—{{end}}</dd>
+                </div>
+                <div>
+                  <dt>Present &amp; Permanent Address</dt>
+                  <dd>{{if .Address}}{{.Address}}{{else}}—{{end}}{{if or .Upazila .District}} ({{.Upazila}}{{if and .Upazila .District}}, {{end}}{{.District}}){{end}}{{if .PermanentAddress}}<br><small>Permanent:
+                      {{.PermanentAddress}}</small>{{end}}</dd>
+                </div>
+                {{if or .PreviousSchool .PreviousResult .PreviousRoll}}
+                <div class="admission-detail-span">
+                  <dt>Previous Academic Record</dt>
+                  <dd><strong>School:</strong> {{if .PreviousSchool}}{{.PreviousSchool}}{{else}}—{{end}}{{if .PreviousResult}} · <strong>Last Result:</strong> {{.PreviousResult}}{{end}}{{if .PreviousRoll}} ·
+                    <strong>Roll:</strong> {{.PreviousRoll}}{{end}}
+                  </dd>
+                </div>
+                {{end}}
+                {{if .NotificationText}}
+                <div class="admission-detail-span" style="background:#f0fdf4;border-color:#bbf7d0">
+                  <dt style="color:#15803d">📱 SMS &amp; ✉️ Email Sent to Guardian ({{.GuardianPhone}}{{if .GuardianEmail}} · {{.GuardianEmail}}{{end}}) — {{.NotifiedAt}}</dt>
+                  <dd style="color:#14532d;font-weight:500">{{.NotificationText}}</dd>
+                </div>
+                {{end}}
+              </dl>
+
+              <div class="admission-app-footer">
+                <div class="admission-doc-links">
+                  {{if .StudentPhoto}}<a class="secondary-button" href="/{{.StudentPhoto}}" target="_blank"
+                    style="text-decoration:none">📷 View Photo ↗</a>{{end}}
+                  {{if .TransferCertificate}}<a class="secondary-button" href="/{{.TransferCertificate}}"
+                    target="_blank" style="text-decoration:none">📄 Transfer Certificate (TC) ↗</a>{{end}}
+                  {{if .AcademicCertificate}}<a class="secondary-button" href="/{{.AcademicCertificate}}"
+                    target="_blank" style="text-decoration:none">📄 Academic Certificate ↗</a>{{end}}
+                  {{if .GuardianEmail}}<a class="secondary-button" href="mailto:{{.GuardianEmail}}?subject=S.%20M.%20Pilot%20Model%20School%20Admission%20({{.ID}})&amp;body={{if .NotificationText}}{{.NotificationText}}{{else}}Dear%20{{.GuardianName}},%20regarding%20admission%20application%20{{.ID}}%20for%20{{.StudentName}}%20(Class%20{{.Class}}).{{end}}" style="text-decoration:none">✉️ Email Guardian</a>{{end}}
+                  {{if .GuardianPhone}}<a class="secondary-button" href="sms:{{.GuardianPhone}}?body={{if .NotificationText}}{{.NotificationText}}{{else}}S.%20M.%20Pilot%20Model%20School:%20Admission%20application%20{{.ID}}%20for%20{{.StudentName}}%20(Class%20{{.Class}})%20has%20been%20approved.{{end}}" style="text-decoration:none">📱 SMS Guardian</a>{{end}}
+                </div>
+                <div class="admission-action-buttons">
+                  <form action="/admin?tab=admissions" method="post"><input type="hidden" name="csrf"
+                      value="{{$.CSRF}}"><input type="hidden" name="action" value="admission-status"><input
+                      type="hidden" name="admission_id" value="{{.ID}}"><input type="hidden" name="status"
+                      value="Approved"><button class="secondary-button">✓ Approve</button></form>
+                  <form action="/admin?tab=admissions" method="post"><input type="hidden" name="csrf"
+                      value="{{$.CSRF}}"><input type="hidden" name="action" value="admission-status"><input
+                      type="hidden" name="admission_id" value="{{.ID}}"><input type="hidden" name="status"
+                      value="Rejected"><button class="secondary-button">✗ Reject</button></form>
+                  <form action="/admin?tab=admissions" method="post"
+                    onsubmit="return confirm('Remove admission application {{.ID}} ({{.StudentName}})?');"><input
+                      type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="action"
+                      value="admission-delete"><input type="hidden" name="admission_id" value="{{.ID}}"><button
+                      class="danger-button">Remove</button></form>
+                </div>
+              </div>
+            </article>{{else}}<p class="empty-state">No online admission applications submitted yet. Applications
+              submitted
+              on /admission-form.html will appear here automatically.</p>{{end}}
+          </div>
+        </section>
+        {{end}}
+        {{/* TAB: Achievements - publish or remove school achievement cards on achievements.html. */}}
+        {{if eq .Tab "achievements"}}
+        <div class="section-divider-title">
+          <div>
+            <span class="eyebrow" data-bn="স্কুলের অর্জন">School Achievements</span>
+            <h2 data-bn="নতুন অর্জন যোগ বা পরিচালনা করুন">Manage School Achievements</h2>
+          </div>
+          <a class="external-page-link" href="/achievements.html" target="_blank" data-bn="অর্জনের পাতা দেখুন ↗">View
+            public
+            Achievements page ↗</a>
+        </div>
+
+        <div class="admin-layout">
+          <section class="portal-card">
+            <h2 data-bn="নতুন অর্জন প্রকাশ করুন">Publish a new achievement</h2>
+            <p class="card-desc">Add an academic or sporting achievement with a photo to display on the public
+              Achievements
+              page.</p>
+            <form action="/admin?tab=achievements" method="post" enctype="multipart/form-data">
+              <input type="hidden" name="csrf" value="{{.CSRF}}">
+              <input type="hidden" name="action" value="achievement-add">
+              <label for="achievement_title" data-bn="শিরোনাম">Achievement title</label>
+              <input id="achievement_title" name="achievement_title" maxlength="140"
+                placeholder="e.g. District Science Olympiad Champions — 2026" required>
+              <label for="achievement_category" data-bn="বিভাগ ও সাল">Category &amp; year badge</label>
+              <input id="achievement_category" name="achievement_category" maxlength="60"
+                placeholder="e.g. Academics · 2026 or Sports · 2026" required>
+              <label for="achievement_desc" data-bn="বিবরণ">Description</label>
+              <textarea id="achievement_desc" name="achievement_desc" rows="4" maxlength="600"
+                placeholder="Describe the achievement, students recognized, or results..." required></textarea>
+              <label for="achievement_photo" data-bn="ছবি">Photo (JPG, PNG, WebP)</label>
+              <input id="achievement_photo" name="achievement_photo" type="file"
+                accept="image/jpeg,image/png,image/webp" required>
+              <button class="portal-button" data-bn="অর্জন প্রকাশ করুন">Publish achievement</button>
+            </form>
+          </section>
+          <section class="portal-card">
+            <h2 data-bn="প্রকাশিত অর্জনসমূহ">Published achievements ({{len .Achievements}})</h2>
+            <div class="account-list">
+              {{range .Achievements}}<article class="account-row">
+                <div class="row-header" style="align-items:center;gap:14px">
+                  <img src="/{{.ImagePath}}" alt="{{.Title}}" width="84" height="63"
+                    style="width:84px;height:63px;object-fit:cover;border-radius:8px;border:1px solid #cbd5e1;flex:none">
+                  <div style="flex:1;min-width:0">
+                    <h3>{{.Title}}</h3>
+                    <span class="role-pill pill-headmaster">{{.Category}}</span>
+                  </div>
+                </div>
+                <p class="notice-summary-text">{{.Description}}</p>
+                <div class="row-actions">
+                  <form action="/admin?tab=achievements" method="post"
+                    onsubmit="return confirm('Are you sure you want to remove this achievement ({{.Title}})?');">
+                    <input type="hidden" name="csrf" value="{{$.CSRF}}">
+                    <input type="hidden" name="action" value="achievement-delete">
+                    <input type="hidden" name="achievement_id" value="{{.ID}}">
+                    <button class="danger-button" data-bn="অর্জন মুছে ফেলুন">Remove achievement</button>
+                  </form>
+                </div>
+              </article>{{else}}<p class="empty-state">No custom achievements added from admin yet (the default SSC
+                &amp;
+                sports achievements are still shown on the public Achievements page).</p>{{end}}
+            </div>
+          </section>
+        </div>
+    {{end}}
+{{end}}

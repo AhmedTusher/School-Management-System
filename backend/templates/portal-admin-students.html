@@ -1,0 +1,342 @@
+{{define "portal-admin-students"}}
+    {{/* TAB: Students - add a student and the searchable student database table. */}}
+    {{if eq .Tab "students"}}
+    <details class="add-student-wrap">
+      <summary class="portal-button add-student-summary">＋ Add new student</summary>
+      <div class="admin-layout">
+        <section class="portal-card">
+          <h2 data-bn="শিক্ষার্থীর অ্যাকাউন্ট তৈরি করুন">Create student account</h2>
+          <p class="card-desc">Add a new enrolled student to the portal database.</p>
+          <form action="/admin?tab=students" method="post">
+            <input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="action" value="create">
+            <label for="name" data-bn="শিক্ষার্থীর নাম">Student name</label><input id="name" name="name" maxlength="100"
+              placeholder="e.g. Rahim Uddin" required>
+            <p class="card-desc" style="margin:2px 0 0;font-size:.85rem">🆔 The Student ID is generated automatically from the class (for example <strong>2609-001</strong> for the first Class 9 student), so classmates share the same ID style.</p>
+            <label for="class" data-bn="শ্রেণি">Class</label><select id="class" name="class" required>
+              <option value="" data-bn="শ্রেণি নির্বাচন করুন">Select class</option>
+              <option>1</option>
+              <option>2</option>
+              <option>3</option>
+              <option>4</option>
+              <option>5</option>
+              <option>6</option>
+              <option>7</option>
+              <option>8</option>
+              <option>9</option>
+              <option>10</option>
+            </select>
+            <div id="student-group-field"><label for="student-group" data-bn="বিভাগ (নবম–দশম শ্রেণি)">Group (Classes
+                9–10)</label><select id="student-group" name="group">
+                <option value="" data-bn="বিভাগ নির্বাচন করুন">Select group</option>
+                <option value="Science" data-bn="বিজ্ঞান">Science</option>
+                <option value="Humanities" data-bn="মানবিক">Humanities</option>
+                <option value="Business Studies" data-bn="ব্যবসায় শিক্ষা">Business Studies</option>
+              </select></div>
+            <label for="email" data-bn="স্কুলের দেওয়া ইমেইল">School-provided email</label><input id="email"
+              name="email" type="email" maxlength="254" placeholder="student@smpilot.edu.bd" autocomplete="off"
+              required>
+            <button class="portal-button" data-bn="অ্যাকাউন্ট তৈরি করুন">Create account</button>
+          </form>
+          <p class="portal-hint" data-bn="অ্যাকাউন্ট তৈরি হলে একটি অস্থায়ী পাসওয়ার্ড দেখানো হবে।">A temporary password
+            will be displayed upon creation.</p>
+        </section>
+      </div>
+    </details>
+    <div class="section-divider-title" id="student-database">
+      <div>
+        <span class="eyebrow">Student Records</span>
+        <h2>Student Database</h2>
+      </div>
+    </div>
+    <section class="portal-card student-db-card">
+      <div class="student-db-toolbar">
+        <input type="search" id="dbSearch" placeholder="Search by name, ID or email" aria-label="Search students"
+          autocomplete="off">
+        <select id="dbClass" aria-label="Filter by class">
+          <option value="">All classes</option>
+          <option>1</option>
+          <option>2</option>
+          <option>3</option>
+          <option>4</option>
+          <option>5</option>
+          <option>6</option>
+          <option>7</option>
+          <option>8</option>
+          <option>9</option>
+          <option>10</option>
+        </select>
+        <select id="dbGroup" aria-label="Filter by group">
+          <option value="">All groups</option>
+          <option>Science</option>
+          <option>Humanities</option>
+          <option>Business Studies</option>
+        </select>
+        <select id="dbStatus" aria-label="Filter by status">
+          <option value="">All statuses</option>
+          <option value="Active">Active</option>
+          <option value="Password change required">Password change required</option>
+        </select>
+        <button type="button" class="secondary-button" id="dbExport">Export CSV</button>
+      </div>
+      <p class="portal-hint" id="dbCount" role="status"></p>
+      <div class="student-db-wrap">
+        <table class="student-db-table" id="studentDbTable">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Student ID</th>
+              <th>Name</th>
+              <th>Class</th>
+              <th>Group</th>
+              <th>Email</th>
+              <th>Status</th>
+              <th>Profile</th>
+            </tr>
+          </thead>
+          <tbody>
+            {{range $i, $s := .Students}}<tr>
+              <td></td>
+              <td>{{$s.StudentID}}</td>
+              <td>{{$s.Name}}</td>
+              <td>{{$s.Class}}</td>
+              <td>{{$s.Group}}</td>
+              <td>{{$s.Email}}</td>
+              <td>{{if $s.MustChange}}Password change required{{else}}Active{{end}}</td>
+              <td><a class="profile-link" href="/admin?tab=student&amp;email={{$s.Email}}">View profile →</a></td>
+            </tr>{{end}}
+          </tbody>
+        </table>
+        <p class="empty-state" id="dbEmpty" hidden>No students match your search.</p>
+      </div>
+    </section>
+    <script>
+      (function () {
+        var rows = [].slice.call(document.querySelectorAll('#studentDbTable tbody tr'));
+        var q = document.getElementById('dbSearch'), c = document.getElementById('dbClass'), g = document.getElementById('dbGroup'), s = document.getElementById('dbStatus');
+        var count = document.getElementById('dbCount'), empty = document.getElementById('dbEmpty');
+        function apply() {
+          var term = q.value.trim().toLowerCase(), n = 0;
+          rows.forEach(function (r) {
+            var t = [].map.call(r.cells, function (x) { return x.textContent.trim() });
+            var ok = (!term || (t[1] + ' ' + t[2] + ' ' + t[5]).toLowerCase().indexOf(term) > -1) && (!c.value || t[3] === c.value) && (!g.value || t[4] === g.value) && (!s.value || t[6] === s.value);
+            r.hidden = !ok;
+            if (ok) { n++; r.cells[0].textContent = n; }
+          });
+          count.textContent = 'Showing ' + n + ' of ' + rows.length + ' students';
+          empty.hidden = n !== 0;
+        }
+        [q, c, g, s].forEach(function (el) { el.addEventListener('input', apply) });
+        document.getElementById('dbExport').addEventListener('click', function () {
+          var lines = [['Student ID', 'Name', 'Class', 'Group', 'Email', 'Status']];
+          rows.forEach(function (r) { if (!r.hidden) lines.push([].slice.call(r.cells, 1, 7).map(function (x) { return x.textContent.trim() })) });
+          var csv = lines.map(function (l) {
+            return l.map(function (v) {
+              if (/^[=+\-@]/.test(v)) v = "'" + v;
+              return '"' + v.replace(/"/g, '""') + '"';
+            }).join(',')
+          }).join('\r\n');
+          var a = document.createElement('a');
+          a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv' }));
+          a.download = 'students.csv'; document.body.appendChild(a); a.click(); a.remove();
+        });
+        apply();
+      })();
+    </script>
+    {{end}}
+    {{/* TAB: one student profile - personal details, parents/guardian and contact numbers. */}}
+    {{if eq .Tab "student"}}
+    <a class="back-link" href="/admin?tab=students">← Back to student database</a>
+    {{if .Profile.Email}}
+    <section class="portal-card profile-hero">
+      <div class="profile-initial" aria-hidden="true">{{.ProfileInitial}}</div>
+      <div class="profile-hero-text">
+        <h2>{{.Profile.Name}}</h2>
+        <p class="account-meta"><strong>ID:</strong> {{.Profile.StudentID}} · <strong>Class:</strong>
+          {{.Profile.Class}}{{if .Profile.Group}} ({{.Profile.Group}}){{end}}</p>
+        <p class="account-email">{{.Profile.Email}}</p>
+        {{if .Profile.MustChange}}<span class="status-pill pill-warning">● Password change required</span>{{else}}<span
+          class="status-pill pill-active">● Account active</span>{{end}}
+      </div>
+      <div class="row-actions">
+        <form action="/admin?tab=student&amp;email={{.Profile.Email}}" method="post"
+          onsubmit="return confirm('Are you sure you want to issue a new temporary password for {{.Profile.Name}} ({{.Profile.Email}})? Their current password will stop working.');">
+          <input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="email"
+            value="{{.Profile.Email}}"><input type="hidden" name="action" value="reset"><button
+            class="secondary-button">Issue temporary password</button></form>
+        <form action="/admin?tab=student&amp;email={{.Profile.Email}}" method="post"
+          onsubmit="return confirm('Are you sure you want to permanently remove the student account for {{.Profile.Name}} ({{.Profile.Email}})?');">
+          <input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="email"
+            value="{{.Profile.Email}}"><input type="hidden" name="action" value="student-delete"><button
+            class="danger-button">Remove student</button></form>
+      </div>
+    </section>
+    <form class="portal-card profile-form" action="/admin?tab=student&amp;email={{.Profile.Email}}" method="post"
+      autocomplete="off">
+      <input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="email"
+        value="{{.Profile.Email}}"><input type="hidden" name="action" value="profile-update">
+      <h3>Student information</h3>
+      <div class="form-grid">
+        <div><label for="p_name">Full name (English)</label><input id="p_name" name="name" maxlength="100"
+            value="{{.Profile.Name}}" required></div>
+        <div><label for="p_name_bn">Full name (Bangla)</label><input id="p_name_bn" name="name_bangla" maxlength="100"
+            placeholder="e.g. রহিম আহমেদ" value="{{.Profile.NameBangla}}"></div>
+        <div><label>Student ID</label><input value="{{.Profile.StudentID}}" disabled></div>
+        <div><label>Class</label><input value="{{.Profile.Class}}" disabled></div>
+        <div><label for="p_section">Section</label><input id="p_section" name="section" maxlength="20" placeholder="e.g. B" value="{{.Profile.Section}}"></div>
+        <div><label for="p_session">Session</label><input id="p_session" name="session" maxlength="20" placeholder="e.g. 2026" value="{{.Profile.Session}}"></div>
+        <div><label for="p_board">Education board</label><input id="p_board" name="education_board" maxlength="40" placeholder="e.g. Cumilla / Dhaka" value="{{.Profile.EducationBoard}}"></div>
+        <div><label for="p_adm_date">Admission date</label><input id="p_adm_date" name="admission_date" maxlength="40" placeholder="e.g. 02 January 2021" value="{{.Profile.AdmissionDate}}"></div>
+        <div><label for="p_gender">Gender</label><select id="p_gender" name="gender">
+            <option value="">Not set</option>
+            <option {{if eq .Profile.Gender "Male" }}selected{{end}}>Male</option>
+            <option {{if eq .Profile.Gender "Female" }}selected{{end}}>Female</option>
+          </select></div>
+        <div><label for="p_dob">Date of birth</label><input id="p_dob" name="date_of_birth" type="date"
+            value="{{.Profile.DateOfBirth}}"></div>
+        <div><label for="p_blood">Blood group</label><select id="p_blood" name="blood_group">
+            <option value="">Not set</option>{{range $b := .BloodGroups}}<option {{if eq $.Profile.BloodGroup $b}}selected{{end}}>{{$b}}</option>{{end}}
+          </select></div>
+        <div><label for="p_religion">Religion</label><input id="p_religion" name="religion" maxlength="40" placeholder="e.g. Islam" value="{{.Profile.Religion}}"></div>
+        <div><label for="p_nationality">Nationality</label><input id="p_nationality" name="nationality" maxlength="40" placeholder="e.g. Bangladeshi" value="{{.Profile.Nationality}}"></div>
+        <div><label for="p_breg">Birth reg. no. (17 digits)</label><input id="p_breg" name="birth_registration" maxlength="25" placeholder="17-digit Birth Reg. No." value="{{.Profile.BirthRegistration}}"></div>
+      </div>
+      <div class="form-grid" style="margin-top:12px">
+        <div><label for="p_address">Present address</label><textarea id="p_address" name="address" rows="2" maxlength="300"
+          placeholder="House, road, area, district">{{.Profile.Address}}</textarea></div>
+        <div><label for="p_perm_address">Permanent address</label><textarea id="p_perm_address" name="permanent_address" rows="2" maxlength="300"
+          placeholder="Village, post, upazila, district">{{.Profile.PermanentAddress}}</textarea></div>
+      </div>
+      <h3>Parents / guardian</h3>
+      <div class="form-grid">
+        <div><label for="p_father">Father's name</label><input id="p_father" name="father_name" maxlength="100"
+            value="{{.Profile.FatherName}}"></div>
+        <div><label for="p_father_occ">Father's occupation</label><input id="p_father_occ" name="father_occupation" maxlength="80" placeholder="e.g. Businessman" value="{{.Profile.FatherOccupation}}"></div>
+        <div><label for="p_mother">Mother's name</label><input id="p_mother" name="mother_name" maxlength="100"
+            value="{{.Profile.MotherName}}"></div>
+        <div><label for="p_mother_occ">Mother's occupation</label><input id="p_mother_occ" name="mother_occupation" maxlength="80" placeholder="e.g. Homemaker" value="{{.Profile.MotherOccupation}}"></div>
+        <div><label for="p_guardian">Legal guardian</label><input id="p_guardian" name="guardian_name" maxlength="120" placeholder="e.g. Abdul Karim Uddin (Father)" value="{{.Profile.GuardianName}}"></div>
+        <div><label for="p_phone">Guardian mobile</label><input id="p_phone" name="parent_phone" type="tel"
+            maxlength="20" placeholder="01XXXXXXXXX" value="{{.Profile.ParentPhone}}"></div>
+        <div><label for="p_alt">Emergency phone</label><input id="p_alt" name="emergency_phone" type="tel"
+            maxlength="20" value="{{.Profile.EmergencyPhone}}"></div>
+        <div><label for="p_tuition">Tuition fee status</label><select id="p_tuition" name="tuition_status">
+            <option value="Unpaid" {{if ne .Profile.TuitionStatus "Paid"}}selected{{end}}>Unpaid / Due</option>
+            <option value="Paid" {{if eq .Profile.TuitionStatus "Paid"}}selected{{end}}>Paid</option>
+          </select></div>
+      </div>
+      <button class="portal-button">Save profile</button>
+    </form>
+    {{if .Profile.CorrectionRequests}}
+    <section class="portal-card" style="margin-bottom:20px">
+      <h2>Student Profile Correction Requests ({{len .Profile.CorrectionRequests}})</h2>
+      <p class="card-desc">Requests submitted by <strong>{{.Profile.Name}}</strong> from their read-only Student
+        Dashboard. Update the student's official record above and mark each request as Approved or Rejected.</p>
+      <div class="account-list">
+        {{range .Profile.CorrectionRequests}}
+        <article class="account-row">
+          <div class="row-header">
+            <h3>{{.Field}} <span class="role-pill pill-teacher">{{.ID}}</span></h3>
+            {{if eq .Status "Approved"}}
+            <span class="status-pill pill-active">● Approved &amp; Corrected</span>
+            {{else if eq .Status "Rejected"}}
+            <span class="status-pill pill-warning">● Rejected</span>
+            {{else}}
+            <span class="role-pill pill-headmaster">● Pending Review</span>
+            {{end}}
+          </div>
+          <p class="notice-summary-text">{{.Details}}</p>
+          <p class="account-email">Submitted: {{.SubmittedAt}}</p>
+          <div class="row-actions">
+            <form action="/admin?tab=student&amp;email={{$.Profile.Email}}" method="post" style="margin:0"><input
+                type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="email"
+                value="{{$.Profile.Email}}"><input type="hidden" name="action" value="correction-status"><input
+                type="hidden" name="correction_id" value="{{.ID}}"><input type="hidden" name="status"
+                value="Approved"><button class="secondary-button">✓ Mark Approved / Corrected</button></form>
+            <form action="/admin?tab=student&amp;email={{$.Profile.Email}}" method="post" style="margin:0"><input
+                type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="email"
+                value="{{$.Profile.Email}}"><input type="hidden" name="action" value="correction-status"><input
+                type="hidden" name="correction_id" value="{{.ID}}"><input type="hidden" name="status"
+                value="Rejected"><button class="secondary-button">✗ Reject</button></form>
+          </div>
+        </article>
+        {{end}}
+      </div>
+    </section>
+    {{end}}
+    {{if or (eq .Profile.Class "9") (eq .Profile.Class "10")}}
+    <form class="portal-card student-group-form" style="margin-bottom:20px"
+      action="/admin?tab=student&amp;email={{.Profile.Email}}" method="post"><input type="hidden" name="csrf"
+        value="{{.CSRF}}"><input type="hidden" name="email" value="{{.Profile.Email}}"><input type="hidden"
+        name="action" value="group"><label for="p_group" class="group-field-label">Group</label>
+      <div class="group-field-controls"><select id="p_group" name="group" required>
+          <option value="">Select group</option>
+          <option {{if eq .Profile.Group "Science" }}selected{{end}}>Science</option>
+          <option {{if eq .Profile.Group "Humanities" }}selected{{end}}>Humanities</option>
+          <option {{if eq .Profile.Group "Business Studies" }}selected{{end}}>Business Studies</option>
+        </select><button class="secondary-button">Save group</button></div>
+    </form>
+    {{end}}
+    <div class="admin-layout" id="student-results">
+      <section class="portal-card">
+        <h2>Published Subject Marks ({{len .Profile.Results}})</h2>
+        <p class="card-desc">Subject marks are published here by the school admin (teachers can only view progress).
+          Below are the marks currently recorded for <strong>{{.Profile.Name}}</strong>.</p>
+        {{if .Profile.Results}}
+        <div class="student-db-wrap" style="margin-top:12px">
+          <table class="student-db-table">
+            <thead>
+              <tr>
+                <th>Exam</th>
+                <th>Subject</th>
+                <th>Marks</th>
+                <th>Grade</th>
+              </tr>
+            </thead>
+            <tbody>
+              {{range .Profile.Results}}<tr>
+                <td>{{.Exam}}</td>
+                <td>{{.Subject}}</td>
+                <td>{{.Marks}}</td>
+                <td><strong>{{.Grade}}</strong></td>
+              </tr>{{end}}
+            </tbody>
+          </table>
+        </div>
+            {{else}}
+            <p class="empty-state">No subject marks have been published for {{.Profile.Name}} yet.</p>
+            {{end}}
+          </section>
+          <section class="portal-card">
+            <h2>Publish All-Subject Report Card (PDF)</h2>
+            <p class="card-desc">School Admin can publish an official all-subjects Report Card PDF for
+              <strong>{{.Profile.Name}}</strong> (or publish a whole-class Result Sheet PDF under <a
+                href="/admin?tab=results">Result PDFs</a>).
+            </p>
+            {{if .Profile.ReportCardPDF}}
+            <div class="account-row" style="margin-bottom:14px">
+              <div class="row-header">
+                <h3>{{if .Profile.ReportCardExam}}{{.Profile.ReportCardExam}}{{else}}Published Report Card{{end}}</h3>
+                <span class="status-pill pill-active">● Published</span>
+              </div>
+              <div class="row-actions" style="margin-top:10px">
+                <a class="secondary-button" href="/{{.Profile.ReportCardPDF}}" target="_blank"
+                  style="text-decoration:none">View / Download PDF ↗</a>
+              </div>
+            </div>
+            {{end}}
+            <form action="/admin?tab=student&amp;email={{.Profile.Email}}" method="post" enctype="multipart/form-data">
+              <input type="hidden" name="csrf" value="{{.CSRF}}">
+              <input type="hidden" name="email" value="{{.Profile.Email}}">
+              <input type="hidden" name="action" value="student-report-pdf">
+              <label for="rc_exam">Examination / Report card title</label>
+              <input id="rc_exam" name="report_exam" maxlength="100"
+                placeholder="e.g. Annual Examination 2026 Report Card" value="{{.Profile.ReportCardExam}}" required>
+              <label for="rc_pdf">All-subjects report card PDF (up to 5 MB)</label>
+              <input id="rc_pdf" name="report_pdf" type="file" accept="application/pdf,.pdf" required>
+              <button class="portal-button">Publish Report Card PDF</button>
+            </form>
+          </section>
+        </div>
+        {{end}}
+        {{end}}
+{{end}}
