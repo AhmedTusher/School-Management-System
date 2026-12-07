@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
   <head>
+    <!-- Page settings: title, stylesheets and scripts -->
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title data-bn="আমাদের স্কুল সম্পর্কে | এস. এম. পাইলট মডেল স্কুল">
@@ -13,8 +14,10 @@
     <script src="script.js?v=4" defer></script>
   </head>
   <body class="school-page about-page">
+    <!-- ========== SITE HEADER (same on every page) ========== -->
     <header class="shared-page-header">
       <nav class="navbar">
+        <!-- Menu button: opens the sidebar menu on small screens -->
         <button
           class="menu-btn"
           id="menuBtn"
@@ -26,6 +29,7 @@
           <span></span><span></span><span></span>
         </button>
 
+        <!-- School logo and name: links back to the home page -->
         <a
           class="logo"
           href="home.html#home"
@@ -42,6 +46,7 @@
           >
         </a>
 
+        <!-- Main menu: links to every page. data-bn holds the Bangla text used by language.js -->
         <ul class="menu" id="menu">
           <li class="menu-head">
             <button
@@ -62,6 +67,7 @@
           <li><a href="gallery.html" data-bn="গ্যালারি">Gallery</a></li>
           <li><a href="contact.html" data-bn="যোগাযোগ">Contact</a></li>
         </ul>
+        <!-- Language button (English / Bangla) and Login button -->
         <button
           class="language-toggle"
           id="languageToggle"
@@ -73,11 +79,15 @@
         ><a class="student-login" href="student-login.html">Login</a>
       </nav>
     </header>
+    <!-- ========== END SITE HEADER ========== -->
+    <!-- ========== MAIN PAGE CONTENT ========== -->
     <main class="school-page-main">
+      <!-- Page title -->
       <div class="page-intro">
         <h1 data-bn="আমাদের স্কুল সম্পর্কে">About our school</h1>
       </div>
 
+      <!-- SECTION: Welcome text about the school -->
       <div class="about-welcome">
         <div>
           <h2 data-bn="বাঞ্ছারামপুরের শিক্ষার পথচলায়">
@@ -124,7 +134,9 @@
           </p>
         </div>
       </div>
+      <!-- END Welcome text -->
 
+      <!-- SECTION: School history and heritage -->
       <section class="school-history" aria-labelledby="history-title">
         <h2 id="history-title" data-bn="স্কুলের ইতিহাস ও ঐতিহ্য">
           History &amp; heritage
@@ -166,12 +178,15 @@
           </figure>
         </div>
       </section>
+      <!-- END School history -->
 
+      <!-- SECTION: Messages from the chairperson and head teacher (script.js loads the saved messages) -->
       <section class="leadership-messages" aria-labelledby="messages-title">
         <h2 id="messages-title" data-bn="বিদ্যালয়ের নেতৃত্বের বার্তা">
           Messages from school leadership
         </h2>
         <div class="leadership-message-grid" id="leadershipGrid">
+          <!-- Card: chairperson message -->
           <article class="leadership-message">
             <figure class="leadership-portrait">
               <img
@@ -219,6 +234,7 @@
             </div>
           </article>
 
+          <!-- Card: head teacher message -->
           <article class="leadership-message">
             <figure class="leadership-portrait">
               <img
@@ -262,7 +278,9 @@
           </article>
         </div>
       </section>
+      <!-- END Leadership messages -->
 
+      <!-- SECTION: Learning in and beyond the classroom -->
       <section class="about-highlights" aria-labelledby="highlights-title">
         <h2 id="highlights-title" data-bn="শ্রেণিকক্ষে ও তার বাইরেও শেখা">
           Learning in and beyond the classroom
@@ -296,7 +314,9 @@
           >See the school achievements</a
         >
       </section>
+      <!-- END Learning highlights -->
 
+      <!-- Call to action: ask about a school visit -->
       <div class="page-cta">
         <div>
           <h2 data-bn="এসে আমাদের স্কুলকে জানুন">
@@ -317,6 +337,8 @@
         >
       </div>
     </main>
+    <!-- ========== END MAIN PAGE CONTENT ========== -->
+    <!-- ========== FOOTER ========== -->
     <footer class="school-page-footer">
       S. M. Pilot Model School · Established 1948
     </footer>
