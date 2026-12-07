@@ -1,5 +1,7 @@
 .DS_Store
-data/accounts.json
+**/data/accounts.json
 *.exe
 *.test
 *.out
+**/data/smtp.json
+**/data/password_requests.json

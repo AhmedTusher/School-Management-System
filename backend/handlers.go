@@ -19,6 +19,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -50,9 +51,14 @@ type View struct {
 	Achievements                      []AchievementRecord
 	Stats                             SchoolStats
 	ResultPDFs                        []ResultPDFRecord
+	Contacts                          []ContactEnquiry
 	ClassResultPDFs                   []ResultPDFRecord
 	ClassRoutinePDF                   string
+	ClassRoutineUpdated               string // date the routine was uploaded
 	RollClass                         string
+	PasswordRequests                  []PasswordRequest // students who asked the office for a new password
+	CurrentYear                       int               // default admission year on the Add student form
+	RollClasses                       []string          // classes this teacher may take attendance for
 	RollSubject                       string
 	RollDate                          string
 	RollExam                          string
@@ -69,6 +75,15 @@ type View struct {
 	MaskedParentPhone                 string
 	MaskedEmergencyPhone              string
 	MaskedBirthReg                    string
+	ExamSummaries                     []ExamSummary
+	AttendancePercent                 string // e.g. "87.5%", empty when nothing recorded
+	ClassRankLabel                    string // rank in the latest exam, e.g. "3rd of 42"
+	ClassRankExam                     string
+	LatestGPA                         string          // GPA in the latest exam, e.g. "4.19"
+	BirthDateLabel                    string          // e.g. "15 April 2011"
+	StudentNotices                    []StudentNotice // bell notifications
+	MarkSheets                        []MarkSheet     // admin mark entry, one per exam
+	AdmissionFiles                    []AdmissionFileRow
 }
 
 // A phone number may have digits, +, -, spaces and brackets (6-20 characters).
@@ -176,6 +191,35 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	// Forgot password, step 1: enter email, we make a 6-digit code (valid 15 minutes).
+	if r.URL.Path == "/forgot-password" && (r.URL.Query().Get("who") == "student" || r.FormValue("who") == "student") {
+		// Students: school logins cannot receive email, so the request goes to the
+		// school office, which issues a temporary password. The answer is the same
+		// whether or not the student exists, so it reveals nothing.
+		v := View{Mode: "student-forgot", Title: "Forgot password"}
+		if r.Method == "POST" {
+			input := strings.TrimSpace(r.FormValue("login"))
+			if input == "" || len(input) > 254 {
+				v.Error = "Enter your Student ID or school login email."
+				a.render(w, v)
+				return
+			}
+			if u, ok := a.findStudentForHelp(input); ok {
+				if err := a.addPasswordRequest(u, now); err != nil {
+					v.Error = "Something went wrong. Please contact the school office directly."
+					a.render(w, v)
+					return
+				}
+			}
+			http.Redirect(w, r, "/forgot-password?who=student&sent=1", 303)
+			return
+		}
+		v.Success = ""
+		if r.URL.Query().Get("sent") == "1" {
+			v.Success = "Thank you. The school office has been told that you forgot your password. Please contact the school office to collect a new temporary password."
+		}
+		a.render(w, v)
+		return
+	}
 	if r.URL.Path == "/forgot-password" {
 		v := View{Mode: "forgot", Title: "Forgot password"}
 		if r.Method == "POST" {
@@ -183,17 +227,33 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			candidate, exists := a.users[email]
 			if !validEmail(email) {
 				v.Error = "Enter a valid school email address."
+			} else if a.emailConfigured() && !schoolAddressCanReceiveEmail(email) {
+				// School login names (…@smpilot.edu.bd) have no inbox, so a code would never arrive.
+				// Checked before the account lookup, so it says nothing about whether the account exists.
+				v.Error = "School login emails (…@" + studentEmailDomain + ") cannot receive email, so we cannot send you a code. Please ask the school office: they will give you a temporary password, and you choose a new one when you log in."
 			} else if !exists {
 				v.Error = "No account found with that email address."
 			} else {
 				code := generateResetCode()
 				a.resets[email] = ResetCode{Code: code, Expires: now.Add(15 * time.Minute)}
-				log.Printf("Password reset verification code for %s (%s): %s", candidate.Name, email, code)
-				go func(to, name, c string) {
-					_ = a.sendSchoolEmail(to, "S. M. Pilot Model School — Password Reset Code: "+c,
-						"Dear "+name+",\n\nYour 6-digit password reset verification code is: "+c+"\n\nThis code is valid for 15 minutes.\n\nS. M. Pilot Model School")
-				}(email, candidate.Name, code)
-				http.Redirect(w, r, "/reset-password?email="+url.QueryEscape(email)+"&demo_code="+url.QueryEscape(code), 303)
+				dest := "/reset-password?email=" + url.QueryEscape(email)
+				if a.emailConfigured() {
+					// The code goes only to the account's inbox.
+					go func(to, name, c string) {
+						_ = a.sendSchoolEmail(to, "S. M. Pilot Model School — Password Reset Code: "+c,
+							"Dear "+name+",\n\nYour 6-digit password reset verification code is: "+c+"\n\nThis code is valid for 15 minutes. If you did not ask for it, you can ignore this email.\n\nS. M. Pilot Model School")
+					}(email, candidate.Name, code)
+					dest += "&sent=1"
+				} else if os.Getenv("SEED_DEMO") == "true" {
+					// Local testing only: no email is set up, so show the code on the page.
+					dest += "&demo=1"
+				} else {
+					delete(a.resets, email)
+					v.Error = "Password reset by email is not available yet. Please ask the school office for a temporary password."
+					a.render(w, v)
+					return
+				}
+				http.Redirect(w, r, dest, 303)
 				return
 			}
 		}
@@ -208,8 +268,13 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 		v := View{Mode: "reset", Title: "Reset password", ResetEmail: email}
 		if r.Method == "GET" {
-			if demoCode := r.URL.Query().Get("demo_code"); demoCode != "" {
-				v.Success = "Verification code sent to " + email + " · Verification code: " + demoCode
+			if r.URL.Query().Get("sent") == "1" {
+				v.Success = "If " + email + " has an account, a 6-digit code has been emailed to it. It is valid for 15 minutes."
+			} else if r.URL.Query().Get("demo") == "1" && os.Getenv("SEED_DEMO") == "true" && !a.emailConfigured() {
+				// Local demo mode only (SEED_DEMO=true and no email set up).
+				if rc, ok := a.resets[email]; ok {
+					v.Success = "Demo mode (email is not set up): your verification code is " + rc.Code
+				}
 			}
 		} else if r.Method == "POST" {
 			code := strings.TrimSpace(r.FormValue("code"))
@@ -219,6 +284,16 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			candidate, exists := a.users[email]
 			if !exists || !hasReset || now.After(rc.Expires) || subtle.ConstantTimeCompare([]byte(code), []byte(rc.Code)) != 1 {
 				v.Error = "Invalid or expired 6-digit verification code."
+				// After 5 wrong codes the reset is cancelled, so the code cannot be guessed.
+				if hasReset {
+					rc.Tries++
+					if rc.Tries >= 5 {
+						delete(a.resets, email)
+						v.Error = "Too many wrong codes. Please request a new code."
+					} else {
+						a.resets[email] = rc
+					}
+				}
 			} else if len(p) < 8 || len(p) > 128 {
 				v.Error = "Use a password between 8 and 128 characters."
 			} else if p != confirm {
@@ -339,7 +414,7 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	v := View{User: u, CSRF: s.CSRF, Subjects: subjectsFor(u), Attendance: u.Attendance}
-	if r.URL.Path == "/student/attendance" && u.Role == "student" && len(u.Attendance) == 0 {
+	if (r.URL.Path == "/student" || r.URL.Path == "/student/attendance") && u.Role == "student" && len(u.Attendance) == 0 {
 		v.Attendance = sampleAttendance(v.Subjects)
 		v.DemoAttendance = true
 	}
@@ -432,8 +507,10 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		if a.stats.RoutinePDFs != nil {
 			if p := a.stats.RoutinePDFs[u.Class]; p != "" {
 				v.ClassRoutinePDF = p
+				v.ClassRoutineUpdated = a.stats.RoutineUpdated[u.Class]
 			} else if p := a.stats.RoutinePDFs["All"]; p != "" {
 				v.ClassRoutinePDF = p
+				v.ClassRoutineUpdated = a.stats.RoutineUpdated["All"]
 			}
 		}
 		for _, rp := range a.resultPDFs {
@@ -441,8 +518,25 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 				v.ClassResultPDFs = append(v.ClassResultPDFs, rp)
 			}
 		}
+		v.ExamSummaries = a.examSummaries(u)
+		if len(v.ExamSummaries) > 0 && v.ExamSummaries[0].RankLabel != "" {
+			v.ClassRankLabel = v.ExamSummaries[0].RankLabel
+			v.ClassRankExam = v.ExamSummaries[0].Exam
+		}
+		if len(v.ExamSummaries) > 0 {
+			v.LatestGPA = strconv.FormatFloat(v.ExamSummaries[0].GPA, 'f', 2, 64)
+		}
+		v.BirthDateLabel = u.DateOfBirth
+		if d, err := time.Parse("2006-01-02", u.DateOfBirth); err == nil {
+			v.BirthDateLabel = d.Format("2 January 2006")
+		}
+		if pct := attendancePercent(User{Attendance: v.Attendance}); pct != nil {
+			v.AttendancePercent = strconv.FormatFloat(*pct, 'f', 1, 64) + "%"
+		}
+		v.StudentNotices = studentNotices(&v)
 		if r.URL.Path == "/student/attendance" {
-			v.Mode = "attendance"
+			// Same dashboard, opened on the Attendance tab.
+			v.Tab = "attendance"
 			v.Title = "Your attendance"
 		}
 	}
@@ -499,6 +593,9 @@ func (a *App) static(w http.ResponseWriter, r *http.Request) {
 			continue
 		}
 		w.Header().Set("Cache-Control", "no-cache")
+		if strings.HasSuffix(strings.ToLower(p), ".pdf") {
+			w.Header().Set("X-Frame-Options", "SAMEORIGIN")
+		}
 		http.ServeFile(w, r, target)
 		return
 	}

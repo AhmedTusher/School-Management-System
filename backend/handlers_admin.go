@@ -1,7 +1,7 @@
 // handlers_admin.go - handles /admin role checks, student records, exam results,
 // report card PDFs, and teacher classroom attendance roll.
 // Office content management actions (teachers, notices, gallery, admissions,
-// achievements, stats, routine/calendar PDFs, school admins) live in handlers_office.go.
+// achievements, stats, class routine PDFs, school admins) live in handlers_office.go.
 package main
 
 import (
@@ -46,7 +46,7 @@ func (a *App) serveAdmin(w http.ResponseWriter, r *http.Request, id string, u Us
 	} else {
 		switch tab {
 		case "students", "student", "notices", "admissions", "results":
-		case "teachers", "gallery", "achievements", "about":
+		case "teachers", "gallery", "achievements", "about", "contact":
 		case "admins":
 			if !v.IsSuperAdmin {
 				tab = ""
@@ -58,6 +58,7 @@ func (a *App) serveAdmin(w http.ResponseWriter, r *http.Request, id string, u Us
 	v.Tab = tab
 	profileEmail := strings.ToLower(strings.TrimSpace(r.URL.Query().Get("email")))
 	v.BloodGroups = bloodGroups
+	v.CurrentYear = now.Year()
 	if r.Method == "GET" {
 		if flash, ok := a.flashes[id]; ok {
 			v.Success = flash.Success
@@ -117,7 +118,6 @@ func (a *App) serveAdmin(w http.ResponseWriter, r *http.Request, id string, u Us
 		} else if action == "create" {
 			class := r.FormValue("class")
 			name := strings.TrimSpace(r.FormValue("name"))
-			studentID := strings.TrimSpace(r.FormValue("student_id"))
 			group := ""
 			if class == "9" || class == "10" {
 				group = r.FormValue("group")
@@ -131,15 +131,42 @@ func (a *App) serveAdmin(w http.ResponseWriter, r *http.Request, id string, u Us
 					classOK = true
 				}
 			}
-			if exists || !validEmail(email) || name == "" || len(name) > 100 || studentID == "" || len(studentID) > 50 || !classOK {
-				v.Error = "Enter a unique email, student ID, name and class (1–10)."
+			// The ID is built from admission year, class and roll, e.g. 2026-09-001.
+			// A blank roll takes the next free roll in that class and year.
+			// The login email comes from the ID: 202609001@smpilot.edu.bd.
+			year := now.Year()
+			if y := strings.TrimSpace(r.FormValue("year")); y != "" {
+				n, err := strconv.Atoi(y)
+				if err != nil || n < 2000 || n > now.Year()+1 {
+					v.Error = "Enter an admission year between 2000 and " + strconv.Itoa(now.Year()+1) + "."
+				}
+				year = n
 			}
-			for _, other := range a.users {
-				if other.StudentID == studentID && studentID != "" {
-					v.Error = "This student ID already has an account."
+			roll := 0
+			if rs := strings.TrimSpace(r.FormValue("roll")); rs != "" {
+				n, err := strconv.Atoi(rs)
+				if err != nil || n < 1 || n > 999 {
+					v.Error = "Roll must be a number from 1 to 999, or leave it blank for the next free roll."
+				}
+				roll = n
+			}
+			if name == "" || len(name) > 100 || !classOK {
+				v.Error = "Enter the student's name and class (1–10)."
+			}
+			studentID := ""
+			if v.Error == "" {
+				if roll > 0 {
+					classNum, _ := strconv.Atoi(class)
+					studentID = studentIDFor(year, classNum, roll)
+				} else {
+					studentID = a.nextStudentID(class, year)
+				}
+				email = studentEmailFor(studentID)
+				if _, taken := a.users[email]; taken || a.studentIDTaken(studentID) {
+					v.Error = "Student ID " + studentID + " is already used. Choose a different roll for Class " + class + " (" + strconv.Itoa(year) + ")."
 				}
 			}
-			student = User{Email: email, Name: name, StudentID: studentID, Class: class, Group: group, Role: "student"}
+			student = User{Email: email, Name: name, StudentID: studentID, Class: class, Group: group, Role: "student", Session: strconv.Itoa(year)}
 		} else if action == "profile-update" {
 			// Save a student's profile: check every field first, and save only if all are valid.
 			name := strings.TrimSpace(r.FormValue("name"))
@@ -434,7 +461,9 @@ func (a *App) serveAdmin(w http.ResponseWriter, r *http.Request, id string, u Us
 					break
 				}
 			}
-			if rClass == "" || rSubj == "" || dErr != nil || !subjAllowed {
+			if !teacherHasClass(u, rClass) {
+				v.Error = "You can only take attendance for your assigned classes. Ask the school admin to assign Class " + rClass + " to you."
+			} else if rClass == "" || rSubj == "" || dErr != nil || !subjAllowed {
 				v.Error = "Select a valid class, date and your assigned subject."
 			} else {
 				marked := 0
@@ -508,6 +537,25 @@ func (a *App) serveAdmin(w http.ResponseWriter, r *http.Request, id string, u Us
 					v.Success = "Attendance recorded for " + subj + " on " + dateStr + " (" + status + ")."
 				}
 			}
+		} else if action == "pw-request-dismiss" {
+			// The office handled a forgot-password request another way.
+			id := strings.TrimSpace(r.FormValue("request_id"))
+			var out []PasswordRequest
+			for _, p := range a.pwRequests {
+				if p.ID != id {
+					out = append(out, p)
+				}
+			}
+			if len(out) == len(a.pwRequests) {
+				v.Error = "That request was already handled."
+			} else {
+				a.pwRequests = out
+				if err := a.savePasswordRequests(); err != nil {
+					v.Error = "Unable to update requests."
+				} else {
+					v.Success = "Request dismissed."
+				}
+			}
 		} else if action == "student-delete" {
 			// Remove a student account and end any active login sessions for that student.
 			if !exists || student.Role != "student" {
@@ -523,6 +571,7 @@ func (a *App) serveAdmin(w http.ResponseWriter, r *http.Request, id string, u Us
 							delete(a.sessions, key)
 						}
 					}
+					a.clearPasswordRequests(email)
 					v.Success = "Student account (" + email + ") removed."
 					tab = "students"
 					profileEmail = ""
@@ -552,8 +601,9 @@ func (a *App) serveAdmin(w http.ResponseWriter, r *http.Request, id string, u Us
 				tempPass = temporary
 				tempEmail = email
 				tempAccountType = "student"
+				a.clearPasswordRequests(email)
 				if action == "create" {
-					v.Success = "Student account created: " + email
+					v.Success = "Student account created. Student ID: " + student.StudentID + " · Login email: " + email
 				} else {
 					v.Success = "New temporary password issued for student: " + email
 				}
@@ -574,6 +624,9 @@ func (a *App) serveAdmin(w http.ResponseWriter, r *http.Request, id string, u Us
 			q := url.Values{"tab": {tab}}
 			if tab == "student" && profileEmail != "" {
 				q.Set("email", profileEmail)
+				if ex := strings.TrimSpace(r.FormValue("exam")); ex != "" && strings.HasPrefix(action, "result-") {
+					q.Set("exam", ex)
+				}
 			}
 			if tab == "attendance" {
 				if rc := strings.TrimSpace(r.FormValue("roll_class")); rc != "" {
@@ -590,6 +643,9 @@ func (a *App) serveAdmin(w http.ResponseWriter, r *http.Request, id string, u Us
 				}
 			}
 			dest += "?" + q.Encode()
+			if tab == "student" && strings.HasPrefix(action, "result-") {
+				dest += "#student-results"
+			}
 		}
 		http.Redirect(w, r, dest, 303)
 		return
@@ -626,17 +682,25 @@ func (a *App) serveAdmin(w http.ResponseWriter, r *http.Request, id string, u Us
 	v.Notices = append([]NoticeRecord(nil), a.notices...)
 	v.Gallery = append([]GalleryItem(nil), a.gallery...)
 	v.Seats = a.seats
+	v.AdmissionFiles = admissionFileRows(a.seats)
 	v.Admissions = append([]AdmissionApplication(nil), a.admissions...)
 	v.Achievements = append([]AchievementRecord(nil), a.achievements...)
 	v.Stats = a.stats
 	v.ResultPDFs = append([]ResultPDFRecord(nil), a.resultPDFs...)
+	v.Contacts = append([]ContactEnquiry(nil), a.contacts...)
+	v.PasswordRequests = append([]PasswordRequest(nil), a.pwRequests...)
 	if tab == "attendance" {
 		rc := strings.TrimSpace(r.URL.Query().Get("roll_class"))
 		if rc == "" {
 			rc = strings.TrimSpace(r.URL.Query().Get("class"))
 		}
-		if rc == "" {
-			rc = "9"
+		// Teachers only see their assigned classes, the same as in Student Progress.
+		v.RollClasses = teacherClassList(u)
+		if !teacherHasClass(u, rc) {
+			rc = ""
+			if len(v.RollClasses) > 0 {
+				rc = v.RollClasses[0]
+			}
 		}
 		v.RollClass = rc
 		v.RollDate = strings.TrimSpace(r.URL.Query().Get("roll_date"))
@@ -666,7 +730,7 @@ func (a *App) serveAdmin(w http.ResponseWriter, r *http.Request, id string, u Us
 			v.RollSubject = v.RollSubjects[0].Name
 		}
 		for _, st := range v.Students {
-			if st.Class == rc {
+			if rc != "" && st.Class == rc {
 				for _, att := range st.Attendance {
 					if att.Date == v.RollDate && att.Subject == v.RollSubject {
 						st.CurrentStatus = att.Status
@@ -692,6 +756,7 @@ func (a *App) serveAdmin(w http.ResponseWriter, r *http.Request, id string, u Us
 		if p, ok := a.users[profileEmail]; ok && p.Role == "student" {
 			v.Profile = p
 			v.ProfileSubjects = subjectsFor(p)
+			v.MarkSheets = markSheets(p, v.ProfileSubjects, strings.TrimSpace(r.URL.Query().Get("exam")))
 			if r := []rune(strings.TrimSpace(p.Name)); len(r) > 0 {
 				v.ProfileInitial = strings.ToUpper(string(r[0]))
 			}

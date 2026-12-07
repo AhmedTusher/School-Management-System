@@ -686,3 +686,43 @@
   }
 }
 
+
+/* Login type switch: Student | Teacher / Admin */
+.login-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  margin: 0 0 22px;
+  border-radius: 12px;
+  background: #f1f5f9;
+}
+
+.login-switch a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  font-weight: 700;
+  font-size: 0.92rem;
+  color: #475569;
+  text-decoration: none;
+  transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+}
+
+.login-switch a:hover {
+  color: #0c1930;
+}
+
+.login-switch a.active {
+  background: #ffffff;
+  color: #0c1930;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+}
+
+.login-switch a:focus-visible {
+  outline: 2px solid #e8452c;
+  outline-offset: 2px;
+}

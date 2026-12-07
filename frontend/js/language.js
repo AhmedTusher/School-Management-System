@@ -12,6 +12,7 @@ const SCHOOL_BANGLA = {
   "Alumni": "প্রাক্তন শিক্ষার্থী",
   "Contact": "যোগাযোগ",
   "Student Login": "শিক্ষার্থী লগইন",
+  "Login": "লগইন",
   "S. M. Pilot": "এস. এম. পাইলট",
   "Model School": "মডেল স্কুল",
   "S. M. Pilot Model School": "এস. এম. পাইলট মডেল স্কুল",

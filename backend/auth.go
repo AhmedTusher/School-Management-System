@@ -31,6 +31,7 @@ type Attempts struct {
 type ResetCode struct {
 	Code    string
 	Expires time.Time
+	Tries   int // wrong codes entered so far
 }
 
 func generateResetCode() string {

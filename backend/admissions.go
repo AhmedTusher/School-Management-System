@@ -8,8 +8,13 @@
 package main
 
 import (
+	"crypto/tls"
 	"encoding/json"
+	"errors"
+	"fmt"
 	"log"
+	"mime"
+	"net"
 	"net/smtp"
 	"os"
 	"path/filepath"
@@ -45,7 +50,7 @@ type LeadershipQuote struct {
 }
 
 /*
- * SchoolStats holds home page counters, routine/calendar PDFs,
+ * SchoolStats holds home page counters, class routine PDFs,
  * and About page leadership portraits and quotes
  */
 type SchoolStats struct {
@@ -54,7 +59,7 @@ type SchoolStats struct {
 	TotalStaff            int               `json:"totalStaff"`
 	Established           int               `json:"established"`
 	RoutinePDFs           map[string]string `json:"routinePdfs,omitempty"`
-	CalendarPDF           string            `json:"calendarPdf,omitempty"`
+	RoutineUpdated        map[string]string `json:"routineUpdated,omitempty"` // class -> upload date
 	ChairpersonName       string            `json:"chairpersonName,omitempty"`
 	ChairpersonRole       string            `json:"chairpersonRole,omitempty"`
 	ChairpersonMessage    string            `json:"chairpersonMessage,omitempty"`
@@ -86,6 +91,7 @@ type ContactEnquiry struct {
 	SubmittedAt string `json:"submittedAt"`
 	AdminReply  string `json:"adminReply,omitempty"`
 	RepliedAt   string `json:"repliedAt,omitempty"`
+	EmailStatus string `json:"emailStatus,omitempty"` // result of emailing the reply
 }
 
 /*
@@ -265,6 +271,7 @@ type AdmissionApplication struct {
 	SubmittedAt         string `json:"submittedAt"`
 	NotifiedAt          string `json:"notifiedAt,omitempty"`
 	NotificationText    string `json:"notificationText,omitempty"`
+	EmailStatus         string `json:"emailStatus,omitempty"` // result of emailing the guardian
 }
 
 /*
@@ -303,8 +310,19 @@ func (a *App) loadSMTPConfig() smtpConfig {
 	return cfg
 }
 
+// errEmailNotConfigured means no sender account is set up, so nothing was sent.
+var errEmailNotConfigured = errors.New("email is not set up on the server")
+
+// emailConfigured says whether a sender account (SMTP) is set up.
+func (a *App) emailConfigured() bool {
+	cfg := a.loadSMTPConfig()
+	return cfg.Host != "" && cfg.User != "" && cfg.Pass != ""
+}
+
 /*
- * sendSchoolEmail sends an email via SMTP or logs it when SMTP is not configured
+ * sendSchoolEmail sends one plain-text email. It returns errEmailNotConfigured
+ * (after logging the message) when no SMTP account is set up. It gives up after
+ * about 30 seconds, so a slow mail server cannot hang the caller.
  */
 func (a *App) sendSchoolEmail(to, subject, bodyText string) error {
 
@@ -316,27 +334,93 @@ func (a *App) sendSchoolEmail(to, subject, bodyText string) error {
 	cfg := a.loadSMTPConfig()
 
 	if cfg.Host == "" || cfg.User == "" || cfg.Pass == "" {
-		log.Printf("[EMAIL-LOG -> %s] Subject: %s | Body: %s", to, subject, bodyText)
-		return nil
+		log.Printf("[EMAIL-NOT-SENT -> %s] email is not set up. Subject: %s", to, subject)
+		return errEmailNotConfigured
 	}
 
 	msg := "From: S. M. Pilot Model School <" + cfg.User + ">\r\n" +
 		"To: " + to + "\r\n" +
-		"Subject: " + subject + "\r\n" +
+		"Subject: " + mime.QEncoding.Encode("utf-8", subject) + "\r\n" +
+		"Date: " + time.Now().Format(time.RFC1123Z) + "\r\n" +
 		"MIME-Version: 1.0\r\n" +
 		"Content-Type: text/plain; charset=UTF-8\r\n\r\n" +
-		bodyText + "\r\n"
+		strings.ReplaceAll(bodyText, "\n", "\r\n") + "\r\n"
 
-	auth := smtp.PlainAuth("", cfg.User, cfg.Pass, cfg.Host)
-	err := smtp.SendMail(cfg.Host+":"+cfg.Port, auth, cfg.User, []string{to}, []byte(msg))
-
+	err := sendSMTP(cfg, to, []byte(msg))
 	if err != nil {
 		log.Printf("[EMAIL-ERROR -> %s] %v", to, err)
 	} else {
 		log.Printf("[EMAIL-SENT -> %s] Subject: %s", to, subject)
 	}
-
 	return err
+}
+
+// sendSMTP delivers one message with connection and overall time limits.
+// Port 465 uses TLS from the start; other ports (usually 587) use STARTTLS.
+func sendSMTP(cfg smtpConfig, to string, msg []byte) error {
+	addr := net.JoinHostPort(cfg.Host, cfg.Port)
+	tlsCfg := &tls.Config{ServerName: cfg.Host}
+	dialer := &net.Dialer{Timeout: 10 * time.Second}
+
+	var conn net.Conn
+	var err error
+	if cfg.Port == "465" {
+		conn, err = tls.DialWithDialer(dialer, "tcp", addr, tlsCfg)
+	} else {
+		conn, err = dialer.Dial("tcp", addr)
+	}
+	if err != nil {
+		return fmt.Errorf("could not reach mail server %s: %w", addr, err)
+	}
+	_ = conn.SetDeadline(time.Now().Add(30 * time.Second))
+
+	c, err := smtp.NewClient(conn, cfg.Host)
+	if err != nil {
+		conn.Close()
+		return err
+	}
+	defer c.Close()
+
+	if cfg.Port != "465" {
+		if ok, _ := c.Extension("STARTTLS"); !ok {
+			return errors.New("mail server does not support STARTTLS")
+		}
+		if err := c.StartTLS(tlsCfg); err != nil {
+			return err
+		}
+	}
+	if err := c.Auth(smtp.PlainAuth("", cfg.User, cfg.Pass, cfg.Host)); err != nil {
+		return fmt.Errorf("login to mail server failed (check the email address and app password): %w", err)
+	}
+	if err := c.Mail(cfg.User); err != nil {
+		return err
+	}
+	if err := c.Rcpt(to); err != nil {
+		return fmt.Errorf("recipient refused: %w", err)
+	}
+	wc, err := c.Data()
+	if err != nil {
+		return err
+	}
+	if _, err := wc.Write(msg); err != nil {
+		return err
+	}
+	if err := wc.Close(); err != nil {
+		return err
+	}
+	return c.Quit()
+}
+
+// emailStatusText turns a send result into a short status for the admin panel.
+func emailStatusText(err error, at time.Time) string {
+	switch {
+	case err == nil:
+		return "Sent " + at.Format("2006-01-02 15:04")
+	case errors.Is(err, errEmailNotConfigured):
+		return "Not sent: email is not set up on the server"
+	default:
+		return "Failed: " + err.Error()
+	}
 }
 
 /*
@@ -358,13 +442,30 @@ func (a *App) notifyAdmissionGuardian(app *AdmissionApplication) {
 	app.NotifiedAt = time.Now().Format("2006-01-02 15:04")
 	app.NotificationText = strings.ReplaceAll(msg, "\n\n", " ")
 
-	log.Printf("[SMS -> %s] %s", app.GuardianPhone, app.NotificationText)
+	// No SMS service is connected; the admin can use the "SMS Guardian" button.
+	log.Printf("[SMS-NOT-SENT -> %s] no SMS service is connected", app.GuardianPhone)
 
-	if app.GuardianEmail != "" {
-		go func(to, subj, body string) {
-			_ = a.sendSchoolEmail(to, subj, body)
-		}(app.GuardianEmail, subject, msg)
+	app.EmailStatus = ""
+	if app.GuardianEmail == "" {
+		return
 	}
+	if !a.emailConfigured() {
+		app.EmailStatus = emailStatusText(errEmailNotConfigured, time.Now())
+		return
+	}
+	app.EmailStatus = "Sending…"
+	go func(id, to, subj, body string) {
+		status := emailStatusText(a.sendSchoolEmail(to, subj, body), time.Now())
+		a.mu.Lock()
+		defer a.mu.Unlock()
+		for i := range a.admissions {
+			if a.admissions[i].ID == id {
+				a.admissions[i].EmailStatus = status
+				_ = a.saveAdmissions()
+				break
+			}
+		}
+	}(app.ID, app.GuardianEmail, subject, msg)
 }
 
 // ----------------------------------------------------------------
@@ -401,17 +502,44 @@ func ensureSeatDefaults(s *SeatConfig) {
 		s.Files = map[string]string{}
 	}
 
-	if s.Files["policy"] == "" {
-		s.Files["policy"] = "downloads/admission-policy-2027.pdf"
+	// A key that was never set gets the built-in file. A key set to "" means
+	// the admin deleted that file, so it stays empty and the page hides its buttons.
+	for key, def := range defaultAdmissionFiles {
+		if _, ok := s.Files[key]; !ok {
+			s.Files[key] = def
+		}
 	}
+}
 
-	if s.Files["prospectus"] == "" {
-		s.Files["prospectus"] = "downloads/admission-prospectus.html"
-	}
+var defaultAdmissionFiles = map[string]string{
+	"policy":     "downloads/admission-policy-2027.pdf",
+	"prospectus": "downloads/admission-prospectus.html",
+	"form":       "downloads/application-form.html",
+}
 
-	if s.Files["form"] == "" {
-		s.Files["form"] = "downloads/application-form.html"
+// AdmissionFileRow is one row of the admin "Admission Policy & Printable Form Files" card.
+type AdmissionFileRow struct {
+	Key, Label, Field, Path, Status string
+}
+
+func admissionFileRows(s SeatConfig) []AdmissionFileRow {
+	rows := []AdmissionFileRow{
+		{Key: "policy", Label: "Admission Policy", Field: "policy_file"},
+		{Key: "prospectus", Label: "Admission Prospectus", Field: "prospectus_file"},
+		{Key: "form", Label: "Blank Application Form", Field: "form_file"},
 	}
+	for i := range rows {
+		rows[i].Path = s.Files[rows[i].Key]
+		switch {
+		case rows[i].Path == "":
+			rows[i].Status = "Removed"
+		case strings.HasPrefix(rows[i].Path, "downloads/results/"):
+			rows[i].Status = "Uploaded"
+		default:
+			rows[i].Status = "Default file"
+		}
+	}
+	return rows
 }
 
 func defaultSeats() SeatConfig {

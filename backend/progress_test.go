@@ -195,3 +195,53 @@ func TestTrendFor(t *testing.T) {
 	}
 }
 
+
+// A teacher can only load and save attendance for their assigned classes,
+// the same classes they see in Student Progress.
+func TestTeacherAttendanceOnlyAssignedClasses(t *testing.T) {
+	a, tc, _, _, _ := progressTestApp(t)
+	teacher := a.users["t9@example.com"]
+	body := request(a, "GET", "/admin?tab=attendance&roll_class=3", nil, tc).Body.String()
+	for _, c := range teacher.TeacherClasses {
+		if !strings.Contains(body, `<option value="`+c+`"`) {
+			t.Fatalf("assigned Class %s missing from attendance list", c)
+		}
+	}
+	if strings.Contains(body, `<option value="3"`) {
+		t.Fatal("unassigned Class 3 should not be offered")
+	}
+
+	// Saving for an unassigned class must change nobody.
+	var other User
+	for _, u := range a.users {
+		if u.Role == "student" && !teacherHasClass(teacher, u.Class) {
+			other = u
+			break
+		}
+	}
+	if other.Email == "" {
+		t.Skip("test data has no student outside the teacher's classes")
+	}
+	before := len(other.Attendance)
+	subjects, _ := teacherSubjectsFor(teacher, a.teachers, other.Class)
+	form := url.Values{"csrf": {"tcsrf"}, "action": {"class-attendance-save"}, "roll_class": {other.Class}, "roll_date": {"2026-12-01"},
+		"status_" + other.Email: {"absent"}}
+	if len(subjects) > 0 {
+		form.Set("roll_subject", subjects[0].Name)
+	}
+	request(a, "POST", "/admin?tab=attendance", form, tc)
+	if got := len(a.users[other.Email].Attendance); got != before {
+		t.Fatalf("attendance saved for unassigned Class %s", other.Class)
+	}
+
+	// The same save for an assigned class still works.
+	rahim := a.users["rahim@example.com"]
+	subjects, _ = teacherSubjectsFor(teacher, a.teachers, rahim.Class)
+	before = len(rahim.Attendance)
+	request(a, "POST", "/admin?tab=attendance", url.Values{"csrf": {"tcsrf"}, "action": {"class-attendance-save"},
+		"roll_class": {rahim.Class}, "roll_subject": {subjects[0].Name}, "roll_date": {"2026-12-01"},
+		"status_rahim@example.com": {"present"}}, tc)
+	if got := len(a.users["rahim@example.com"].Attendance); got != before+1 {
+		t.Fatalf("attendance for assigned Class %s not saved (%d -> %d)", rahim.Class, before, got)
+	}
+}

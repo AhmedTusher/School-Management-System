@@ -821,3 +821,86 @@
   }
 }
 
+
+/* ---------- Admin: subject mark sheet ---------- */
+.admin-layout-single { grid-template-columns: 1fr !important; }
+.marks-card { margin-bottom: 20px; }
+.marks-head h2 { margin-bottom: 4px; }
+.marks-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 16px 0 14px; padding: 4px; background: #f1f5f9; border-radius: 12px; }
+.marks-tab { flex: 1 1 160px; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 12px; border: 0; border-radius: 9px; background: transparent; font: inherit; font-weight: 700; font-size: 0.9rem; color: #475569; cursor: pointer; }
+.marks-tab:hover { color: #0c1930; }
+.marks-tab.active { background: #fff; color: #0c1930; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12); }
+.marks-tab small { padding: 2px 8px; border-radius: 999px; background: #e2e8f0; color: #475569; font-size: 0.74rem; font-weight: 800; }
+.marks-tab small.partial { background: #fef3c7; color: #92400e; }
+.marks-tab small.done { background: #dcfce7; color: #166534; }
+.marks-table { width: 100%; border-collapse: collapse; }
+.marks-table th { text-align: left; font-size: 0.78rem; font-weight: 800; color: #64748b; text-transform: uppercase; letter-spacing: 0.04em; padding: 10px 12px; background: #f8fafc; border-bottom: 1px solid #e2e8f0; }
+.marks-table td { padding: 8px 12px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+.marks-table td small { display: block; color: #94a3b8; font-size: 0.78rem; }
+.marks-table .num { text-align: center; width: 1%; white-space: nowrap; }
+.marks-table th.num { text-align: center; }
+.marks-input { width: 90px; padding: 8px 10px; margin: 0; border: 1px solid #cbd5e1; border-radius: 8px; font: inherit; font-weight: 700; text-align: center; }
+.marks-input:focus { outline: none; border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15); }
+.marks-input.invalid { border-color: #dc2626; background: #fef2f2; }
+.marks-grade { display: inline-block; min-width: 38px; padding: 3px 8px; border-radius: 999px; background: #dcfce7; color: #166534; font-weight: 800; font-size: 0.82rem; }
+.marks-grade.empty { background: none; color: #94a3b8; }
+.marks-grade.fail { background: #fee2e2; color: #991b1b; }
+.marks-remove { width: 30px; height: 30px; border: 1px solid transparent; border-radius: 8px; background: none; color: #94a3b8; cursor: pointer; font-size: 0.9rem; }
+.marks-remove:hover { background: #fef2f2; border-color: #fecaca; color: #dc2626; }
+.marks-foot { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 14px; padding-top: 14px; border-top: 1px solid #e2e8f0; position: sticky; bottom: 0; background: #fff; }
+.marks-summary { display: flex; gap: 18px; flex-wrap: wrap; font-size: 0.9rem; color: #475569; }
+.marks-summary strong { color: #0c1930; }
+.marks-save { margin: 0; width: auto; }
+@media (max-width: 560px) { .marks-input { width: 70px; } .marks-table td, .marks-table th { padding: 8px 6px; } }
+.marks-card form[hidden] { display: none !important; }
+
+/* ---------- Admin: admission document files ---------- */
+.adm-files { display: flex; flex-direction: column; gap: 10px; }
+.adm-file-row { padding: 12px 14px; border: 1px solid #e2e8f0; border-radius: 12px; background: #f8fafc; }
+.adm-file-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.adm-file-top strong { color: #0c1930; }
+.adm-file-status { padding: 2px 9px; border-radius: 999px; background: #e2e8f0; color: #475569; font-size: 0.74rem; font-weight: 800; }
+.adm-file-status.uploaded { background: #dcfce7; color: #166534; }
+.adm-file-status.removed { background: #fee2e2; color: #991b1b; }
+.adm-file-actions { margin-left: auto; display: flex; align-items: center; gap: 12px; font-size: 0.86rem; font-weight: 700; }
+.adm-file-delete { padding: 5px 12px; border: 1px solid #fecaca; border-radius: 8px; background: #fff; color: #dc2626; font: inherit; cursor: pointer; }
+.adm-file-delete:hover { background: #fef2f2; }
+.adm-file-upload { display: block; margin: 10px 0 4px; font-size: 0.8rem; font-weight: 700; color: #64748b; }
+.adm-files input[type="file"] { margin: 0; }
+form[hidden] { display: none !important; }
+
+/* Email delivery status on contact replies and admission notifications */
+.email-status { margin: 6px 0 0; font-size: 0.84rem; font-weight: 700; }
+.email-status.ok { color: #15803d; }
+.email-status.pending { color: #b45309; }
+.email-status.bad { color: #b91c1c; }
+
+/* Teacher photo upload */
+.field-hint { margin: 4px 0 10px; font-size: 0.8rem; color: #64748b; }
+.teacher-photo-current { display: flex; align-items: center; gap: 10px; margin: 2px 0 8px; }
+.teacher-photo-current img { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; border: 2px solid #e2e8f0; background: #f1f5f9; }
+.teacher-photo-current span { font-size: 0.84rem; font-weight: 700; color: #475569; }
+
+/* Add student: admission year + roll, and the ID / email preview */
+.student-id-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.student-id-fields>div{display:flex;flex-direction:column}
+.student-id-preview{display:grid;gap:6px;margin:12px 0 16px;padding:12px 14px;border:1px dashed #b9c7d8;border-radius:10px;background:#f6f9fc;font-size:.9rem}
+.student-id-preview div{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.student-id-preview span{color:#5b6b7f}
+.student-id-preview strong{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:600;color:#14324f;text-align:right}
+.student-id-preview div:last-child strong{font-family:inherit;font-weight:500}
+
+/* Forgot-password requests from students */
+.tab-badge{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;margin-left:4px;border-radius:999px;background:#d93025;color:#fff;font-size:.72rem;font-weight:700;line-height:1;vertical-align:middle}
+.pw-requests{margin-bottom:20px;border-left:4px solid #e8a317;background:#fffaf0}
+.pw-requests-head{display:flex;gap:12px;align-items:flex-start}
+.pw-requests-head h2{margin:0 0 4px;font-size:1.1rem}
+.pw-requests-icon{font-size:1.5rem;line-height:1}
+.pw-requests-list{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:10px}
+.pw-requests-list li{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 14px;border:1px solid #f0dfb8;border-radius:10px;background:#fff}
+.pw-who{display:flex;flex-direction:column;gap:2px}
+.pw-who span{color:#41556b;font-size:.9rem}
+.pw-who small{color:#7a8899}
+.pw-actions{display:flex;gap:8px;flex-wrap:wrap}
+.pw-actions form{margin:0}
+.pw-actions button{width:auto;margin:0;padding:8px 14px}
