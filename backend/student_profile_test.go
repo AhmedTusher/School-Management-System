@@ -114,24 +114,6 @@ func TestAdmissionFileDelete(t *testing.T) {
 	}
 }
 
-func TestPasswordResetCodeIsNeverShownOnTheLiveSite(t *testing.T) {
-	t.Setenv("SEED_DEMO", "")
-	a, err := newApp(filepath.Join(t.TempDir(), "accounts.json"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	a.users["pupil@example.com"] = User{Email: "pupil@example.com", Name: "Pupil", Role: "student"}
-	w := request(a, "POST", "/forgot-password", url.Values{"email": {"pupil@example.com"}}, nil)
-	if loc := w.Header().Get("Location"); strings.Contains(loc, "code") {
-		t.Fatalf("reset code leaked in redirect: %s", loc)
-	}
-	if _, ok := a.resets["pupil@example.com"]; ok {
-		t.Fatal("without email set up, no reset code should be created on the live site")
-	}
-	if !strings.Contains(w.Body.String(), "ask the school office") {
-		t.Fatal("expected a clear message that email reset is not available")
-	}
-}
 
 func TestPasswordResetStopsAfterFiveWrongCodes(t *testing.T) {
 	a, err := newApp(filepath.Join(t.TempDir(), "accounts.json"))
@@ -286,40 +268,91 @@ func TestCreateStudentWithChosenRoll(t *testing.T) {
 	}
 }
 
-// School login emails (@smpilot.edu.bd) have no inbox, so when email is set up
-// the site tells the user to ask the office and creates no reset code. The
-// answer is the same whether or not the account exists.
-func TestSchoolLoginEmailResetGoesToOffice(t *testing.T) {
-	for _, k := range []string{"SMTP_HOST", "SMTP_USER", "SMTP_PASS", "SMTP_FROM", "SMTP_PORT"} {
-		t.Setenv(k, "")
-	}
-	t.Setenv("SMTP_HOST", "smtp.invalid")
-	t.Setenv("SMTP_PORT", "587")
-	t.Setenv("SMTP_USER", "office@example.com")
-	t.Setenv("SMTP_PASS", "x")
-	t.Setenv("SMTP_FROM", "office@example.com")
-	t.Setenv("SCHOOL_DOMAIN_EMAIL", "")
+// Teachers and School Admins who forget their password are sent to the office,
+// like students: no email code is made and the answer never reveals whether the
+// account exists. School Admin requests are shown to, and reset by, the Super
+// Admin only.
+func TestStaffForgotPasswordNotifiesOffice(t *testing.T) {
 	a, err := newApp(filepath.Join(t.TempDir(), "accounts.json"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !a.emailConfigured() {
-		t.Skip("email settings are not read from SMTP_* here")
-	}
-	a.users["202609001@smpilot.edu.bd"] = User{Email: "202609001@smpilot.edu.bd", Name: "Pupil", Role: "student"}
-	var bodies []string
-	for _, email := range []string{"202609001@smpilot.edu.bd", "nobody@smpilot.edu.bd"} {
+	a.users["farzana@smpilot.edu.bd"] = User{Email: "farzana@smpilot.edu.bd", Name: "Farzana", Role: "teacher"}
+	a.users["office@smpilot.edu.bd"] = User{Email: "office@smpilot.edu.bd", Name: "Office", Role: "admin"}
+	a.users["owner@smpilot.edu.bd"] = User{Email: "owner@smpilot.edu.bd", Name: "Owner", Role: "superadmin"}
+	a.users["head@smpilot.edu.bd"] = User{Email: "head@smpilot.edu.bd", Name: "Head", Role: "admin"}
+	a.sessions["adm"] = Session{"head@smpilot.edu.bd", "csrf", time.Now().Add(time.Hour)}
+	a.sessions["sup"] = Session{"owner@smpilot.edu.bd", "csrf", time.Now().Add(time.Hour)}
+	admin := &http.Cookie{Name: "school_session", Value: "adm"}
+	super := &http.Cookie{Name: "school_session", Value: "sup"}
+
+	for _, email := range []string{"farzana@smpilot.edu.bd", "office@smpilot.edu.bd", "nobody@smpilot.edu.bd"} {
 		w := request(a, "POST", "/forgot-password", url.Values{"email": {email}}, nil)
-		if w.Code != 200 || !strings.Contains(w.Body.String(), "ask the school office") {
-			t.Fatalf("%s: expected the office message, got %d", email, w.Code)
+		if w.Code != 303 || w.Header().Get("Location") != "/forgot-password?sent=1" {
+			t.Fatalf("%s: expected redirect to the thank-you page, got %d %q", email, w.Code, w.Header().Get("Location"))
 		}
-		if _, ok := a.resets[email]; ok {
-			t.Fatalf("%s: no reset code should be made", email)
-		}
-		bodies = append(bodies, w.Body.String())
 	}
-	if strings.Contains(bodies[0], "No account found") || strings.Contains(bodies[1], "No account found") {
-		t.Fatal("the message must not reveal whether the account exists")
+	if len(a.resets) != 0 {
+		t.Fatal("no email code should be made")
+	}
+	if len(a.pwRequests) != 2 {
+		t.Fatalf("expected requests for the teacher and the School Admin only, got %+v", a.pwRequests)
+	}
+	if page := request(a, "GET", "/forgot-password?sent=1", nil, nil).Body.String(); !strings.Contains(page, "contact the school office") {
+		t.Fatal("the person should be told to contact the school office")
+	}
+
+	// A School Admin sees the teacher request but not the School Admin one.
+	page := request(a, "GET", "/admin", nil, admin).Body.String()
+	if !strings.Contains(page, "Farzana") || strings.Contains(page, "office@smpilot.edu.bd") {
+		t.Fatal("a School Admin should see teacher requests only")
+	}
+	// ...and cannot reset a School Admin even with the request ID.
+	var adminReq, teacherReq string
+	for _, p := range a.pwRequests {
+		if p.Role == "admin" {
+			adminReq = p.ID
+		} else {
+			teacherReq = p.ID
+		}
+	}
+	request(a, "POST", "/admin?tab=students", url.Values{"csrf": {"csrf"}, "action": {"pw-request-issue"}, "request_id": {adminReq}}, admin)
+	if a.users["office@smpilot.edu.bd"].MustChange {
+		t.Fatal("a School Admin must not reset another School Admin")
+	}
+	// The School Admin resets the teacher.
+	request(a, "POST", "/admin?tab=students", url.Values{"csrf": {"csrf"}, "action": {"pw-request-issue"}, "request_id": {teacherReq}}, admin)
+	if !a.users["farzana@smpilot.edu.bd"].MustChange || len(a.pwRequests) != 1 {
+		t.Fatal("issuing a teacher password should work and clear the request")
+	}
+	if page := request(a, "GET", "/admin?tab=students", nil, admin).Body.String(); !strings.Contains(page, "Temporary password:") || !strings.Contains(page, "(Teacher)") {
+		t.Fatal("expected the temporary password for the teacher")
+	}
+
+	// The Super Admin sees and resets the School Admin request.
+	if page := request(a, "GET", "/admin", nil, super).Body.String(); !strings.Contains(page, "office@smpilot.edu.bd") {
+		t.Fatal("the Super Admin should see School Admin requests")
+	}
+	request(a, "POST", "/admin?tab=students", url.Values{"csrf": {"csrf"}, "action": {"pw-request-issue"}, "request_id": {adminReq}}, super)
+	if !a.users["office@smpilot.edu.bd"].MustChange || len(a.pwRequests) != 0 {
+		t.Fatal("the Super Admin should reset the School Admin and clear the request")
+	}
+}
+
+// Nobody can reset the Super Admin from the website, so that address gets a
+// message instead of a request.
+func TestSuperAdminForgotPasswordShowsMessage(t *testing.T) {
+	a, err := newApp(filepath.Join(t.TempDir(), "accounts.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	a.users["owner@smpilot.edu.bd"] = User{Email: "owner@smpilot.edu.bd", Name: "Owner", Role: "superadmin"}
+	w := request(a, "POST", "/forgot-password", url.Values{"email": {"owner@smpilot.edu.bd"}}, nil)
+	if w.Code != 200 || !strings.Contains(w.Body.String(), "Super Admin password cannot be reset") {
+		t.Fatalf("expected the Super Admin message, got %d", w.Code)
+	}
+	if len(a.pwRequests) != 0 || len(a.resets) != 0 {
+		t.Fatal("no request or code should be made for the Super Admin")
 	}
 }
 
