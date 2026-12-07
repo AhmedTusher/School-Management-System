@@ -1,0 +1,303 @@
+{{define "portal-teacher"}}
+        {{/* TAB: Attendance Roll - teacher selects class, subject and date, then marks the entire class roll at once. */}}
+        {{if eq .Tab "attendance"}}
+        <div class="section-divider-title">
+          <div>
+            <span class="eyebrow">Teacher Class Roll</span>
+            <h2>Mark Class Attendance</h2>
+          </div>
+        </div>
+        <section class="portal-card" style="margin-bottom:20px">
+          <p class="card-desc">Select the class, subject and date to load the class roll. When a teacher saves the
+            sheet,
+            every student's account and attendance percentage updates automatically.</p>
+          <form action="/admin" method="get" class="student-db-toolbar" style="margin-top:12px">
+            <input type="hidden" name="tab" value="attendance">
+            <div>
+              <label for="roll_class">Class</label>
+              <select id="roll_class" name="roll_class" onchange="this.form.submit()">
+                <option value="1" {{if eq .RollClass "1" }}selected{{end}}>Class 1</option>
+                <option value="2" {{if eq .RollClass "2" }}selected{{end}}>Class 2</option>
+                <option value="3" {{if eq .RollClass "3" }}selected{{end}}>Class 3</option>
+                <option value="4" {{if eq .RollClass "4" }}selected{{end}}>Class 4</option>
+                <option value="5" {{if eq .RollClass "5" }}selected{{end}}>Class 5</option>
+                <option value="6" {{if eq .RollClass "6" }}selected{{end}}>Class 6</option>
+                <option value="7" {{if eq .RollClass "7" }}selected{{end}}>Class 7</option>
+                <option value="8" {{if eq .RollClass "8" }}selected{{end}}>Class 8</option>
+                <option value="9" {{if eq .RollClass "9" }}selected{{end}}>Class 9</option>
+                <option value="10" {{if eq .RollClass "10" }}selected{{end}}>Class 10</option>
+              </select>
+            </div>
+            <div>
+              <label for="roll_subject">Subject</label>
+              <select id="roll_subject" name="roll_subject" onchange="this.form.submit()">
+                {{range .RollSubjects}}<option value="{{.Name}}" {{if eq $.RollSubject .Name}}selected{{end}}>{{.Name}}
+                </option>{{end}}
+              </select>
+            </div>
+            <div>
+              <label for="roll_date">Date</label>
+              <input id="roll_date" name="roll_date" type="date" value="{{.RollDate}}" onchange="this.form.submit()"
+                required>
+            </div>
+            <div style="align-self:end">
+              <button type="submit" class="secondary-button">Load Roll Sheet</button>
+            </div>
+          </form>
+        </section>
+        <section class="portal-card">
+          <div class="row-header" style="margin-bottom:12px;flex-wrap:wrap;gap:10px">
+            <div>
+              <h2>Class {{.RollClass}} — {{.RollSubject}} ({{.RollDate}})</h2>
+              <p class="card-desc" style="margin:4px 0 0">{{len .RollStudents}} students enrolled in Class
+                {{.RollClass}}.
+              </p>
+            </div>
+            {{if .RollStudents}}
+            <div class="row-actions" style="margin:0">
+              <button type="button" class="secondary-button" onclick="setAllRollStatus('present')">Mark all
+                Present</button>
+              <button type="button" class="secondary-button" onclick="setAllRollStatus('absent')">Mark all
+                Absent</button>
+            </div>
+            {{end}}
+          </div>
+          {{if .RollStudents}}
+          <form
+            action="/admin?tab=attendance&amp;roll_class={{.RollClass}}&amp;roll_subject={{.RollSubject}}&amp;roll_date={{.RollDate}}"
+            method="post">
+            <input type="hidden" name="csrf" value="{{.CSRF}}">
+            <input type="hidden" name="action" value="class-attendance-save">
+            <input type="hidden" name="roll_class" value="{{.RollClass}}">
+            <input type="hidden" name="roll_subject" value="{{.RollSubject}}">
+            <input type="hidden" name="roll_date" value="{{.RollDate}}">
+            <div class="student-db-wrap">
+              <table class="student-db-table">
+                <thead>
+                  <tr>
+                    <th>Student ID</th>
+                    <th>Student Name</th>
+                    <th>Group</th>
+                    <th>Attendance (Click to toggle)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {{range .RollStudents}}
+                  {{$isAbsent := eq .CurrentStatus "absent"}}
+                  <tr>
+                    <td><strong>{{.StudentID}}</strong></td>
+                    <td>{{.Name}}</td>
+                    <td>{{if .Group}}{{.Group}}{{else}}—{{end}}</td>
+                    <td>
+                      <input type="hidden" name="status_{{.Email}}" class="roll-status-input"
+                        value="{{if $isAbsent}}absent{{else}}present{{end}}">
+                      <button type="button" class="att-toggle-btn {{if $isAbsent}}is-absent{{else}}is-present{{end}}"
+                        onclick="toggleRollStatus(this)" aria-pressed="{{if $isAbsent}}false{{else}}true{{end}}">
+                        <span class="att-toggle-dot"></span>
+                        <span class="att-toggle-label">{{if $isAbsent}}✗ Absent{{else}}✓ Present{{end}}</span>
+                      </button>
+                    </td>
+                  </tr>{{end}}
+                </tbody>
+              </table>
+            </div>
+            <button class="portal-button" style="margin-top:16px">Save Class {{.RollClass}} Attendance ({{len .RollStudents}} students)</button>
+          </form>
+          <script>
+            function applyRollBtnState(btn, status) {
+              var input = btn.parentElement.querySelector('.roll-status-input');
+              var label = btn.querySelector('.att-toggle-label');
+              input.value = status;
+              if (status === 'absent') {
+                btn.classList.remove('is-present');
+                btn.classList.add('is-absent');
+                btn.setAttribute('aria-pressed', 'false');
+                label.textContent = '✗ Absent';
+              } else {
+                btn.classList.remove('is-absent');
+                btn.classList.add('is-present');
+                btn.setAttribute('aria-pressed', 'true');
+                label.textContent = '✓ Present';
+              }
+            }
+            function toggleRollStatus(btn) {
+              var input = btn.parentElement.querySelector('.roll-status-input');
+              applyRollBtnState(btn, input.value === 'present' ? 'absent' : 'present');
+            }
+            function setAllRollStatus(status) {
+              document.querySelectorAll('.att-toggle-btn').forEach(function (btn) {
+                applyRollBtnState(btn, status);
+              });
+            }
+          </script>
+          {{else}}
+          <p class="empty-state">No students are currently registered in Class {{.RollClass}}.</p>
+          {{end}}
+        </section>
+        {{end}}
+        {{/* TAB: Student Progress (Teacher, read-only) - chart of a student's published results across the whole course. */}}
+        {{if and (eq .Tab "progress") .IsTeacher}}
+        <div class="section-divider-title">
+          <div>
+            <span class="eyebrow">Read-only · Published results</span>
+            <h2>Student Progress</h2>
+          </div>
+        </div>
+        <section class="portal-card" style="margin-bottom:20px">
+          <p class="card-desc">Pick one of your classes and a student to see their performance across the whole course.
+            Marks come from results already published by the school admin; teachers cannot enter or change marks.</p>
+          {{if .ProgressClasses}}
+          <form id="progressForm" class="student-db-toolbar" style="margin-top:12px" onsubmit="return false">
+            <div><label for="pg_class">Class</label>
+              <select id="pg_class">
+                <option value="">Select class</option>
+                {{range .ProgressClasses}}<option value="{{.}}">Class {{.}}</option>{{end}}
+              </select>
+            </div>
+            <div><label for="pg_student">Student</label>
+              <select id="pg_student" disabled>
+                <option value="">Select student</option>
+                {{range .ProgressStudents}}<option value="{{.StudentID}}" data-class="{{.Class}}" hidden>{{.Name}}
+                  ({{.StudentID}})</option>{{end}}
+              </select>
+            </div>
+            <div><label for="pg_subject">Subject</label>
+              <select id="pg_subject">
+                <option value="">All Subjects</option>
+              </select>
+            </div>
+            <div style="align-self:end"><button type="submit" id="pg_view" class="portal-button" style="margin-top:0"
+                disabled>View Progress</button></div>
+          </form>
+          {{else}}
+          <p class="empty-state">No classes are assigned to your account yet. Please ask the Super Admin to assign your
+            classes.</p>
+          {{end}}
+        </section>
+        <section id="pg_result" class="progress-result" hidden>
+          <div id="pg_status" class="progress-status" role="status" aria-live="polite"></div>
+          <div id="pg_body" hidden>
+            <div class="progress-cards" id="pg_cards"></div>
+            <section class="portal-card progress-chart-card">
+              <h3 id="pg_title" style="margin:0 0 12px"></h3>
+              <div class="progress-chart-wrap"><canvas id="pg_chart" aria-label="Student performance chart"
+                  role="img"></canvas></div>
+            </section>
+            <section class="portal-card" style="margin-top:20px">
+              <h3 style="margin:0 0 12px">Exact marks</h3>
+              <div class="student-db-wrap">
+                <table class="student-db-table" id="pg_table"></table>
+              </div>
+            </section>
+          </div>
+        </section>
+        <script src="/chart.umd.min.js"></script>
+        <script src="/progress.js?v=1"></script>
+        {{end}}
+        {{/* TAB: Results (Admin only) - publish official all-subject result PDFs. */}}
+        {{if eq .Tab "results"}}
+        <div class="section-divider-title">
+          <div>
+            <span class="eyebrow">Official Examination Results (Admin)</span>
+            <h2>Publish All-Subject Result PDFs</h2>
+          </div>
+        </div>
+        <div class="admin-layout">
+          <section class="portal-card">
+            <h2>Publish Class Result Sheet (PDF)</h2>
+            <p class="card-desc">Upload the official all-subjects result sheet PDF for a class (or all classes). Every
+              student in that class will immediately see the PDF download in their Student Dashboard.</p>
+            <form action="/admin?tab=results" method="post" enctype="multipart/form-data">
+              <input type="hidden" name="csrf" value="{{.CSRF}}">
+              <input type="hidden" name="action" value="result-pdf-add">
+              <label for="res_exam">Examination</label>
+              <select id="res_exam" name="result_exam" required>
+                <option value="Half-Yearly Examination">Half-Yearly Examination</option>
+                <option value="Annual Examination">Annual Examination</option>
+                <option value="Class Test">Class Test</option>
+              </select>
+              <label for="res_class">Target Class</label>
+              <select id="res_class" name="result_class" required>
+                <option value="All">All Classes (1–10)</option>
+                <option value="1">Class 1</option>
+                <option value="2">Class 2</option>
+                <option value="3">Class 3</option>
+                <option value="4">Class 4</option>
+                <option value="5">Class 5</option>
+                <option value="6">Class 6</option>
+                <option value="7">Class 7</option>
+                <option value="8">Class 8</option>
+                <option value="9">Class 9</option>
+                <option value="10">Class 10</option>
+              </select>
+              <label for="res_title">Result sheet title</label>
+              <input id="res_title" name="result_title" maxlength="140"
+                placeholder="e.g. Class 9 Half-Yearly All-Subjects Result Sheet 2026" required>
+              <label for="res_pdf">PDF file (up to 5 MB)</label>
+              <input id="res_pdf" name="result_pdf" type="file" accept="application/pdf,.pdf" required>
+              <button class="portal-button">Publish Class Result PDF</button>
+            </form>
+          </section>
+          <section class="portal-card">
+            <h2>Published Class Result PDFs ({{len .ResultPDFs}})</h2>
+            <div class="account-list">
+              {{range .ResultPDFs}}<article class="account-row">
+                <div class="row-header">
+                  <h3>{{.Title}}</h3>
+                  <span class="role-pill pill-headmaster">{{if eq .Class "All"}}All Classes{{else}}Class
+                    {{.Class}}{{end}}</span>
+                </div>
+                <p class="account-meta"><strong>Exam:</strong> {{.Exam}} · <strong>Published:</strong> {{.PublishedAt}}
+                </p>
+                <div class="row-actions">
+                  <a class="secondary-button" href="/{{.FilePath}}" target="_blank" style="text-decoration:none">View /
+                    Download PDF ↗</a>
+                  <form action="/admin?tab=results" method="post"
+                    onsubmit="return confirm('Remove this published Result PDF ({{.Title}})?');">
+                    <input type="hidden" name="csrf" value="{{$.CSRF}}">
+                    <input type="hidden" name="action" value="result-pdf-delete">
+                    <input type="hidden" name="result_pdf_id" value="{{.ID}}">
+                    <button class="danger-button">Remove</button>
+                  </form>
+                </div>
+              </article>{{else}}<p class="empty-state">No Class Result PDFs published yet.</p>{{end}}
+            </div>
+          </section>
+        </div>
+        <section class="portal-card" style="margin-top:20px">
+          <h2>Student Result Summary &amp; Individual Report Card PDFs</h2>
+          <p class="card-desc">Subject marks are published by the school admin only; teachers can view progress but
+            cannot
+            enter marks. As School Admin, you can see how many subjects have been graded for each student and upload
+            their
+            official all-subjects Report Card PDF.</p>
+          <div class="student-db-wrap">
+            <table class="student-db-table">
+              <thead>
+                <tr>
+                  <th>Student ID</th>
+                  <th>Name</th>
+                  <th>Class</th>
+                  <th>Subjects Graded by Teachers</th>
+                  <th>Report Card PDF</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {{range .Students}}<tr>
+                  <td>{{.StudentID}}</td>
+                  <td>{{.Name}}</td>
+                  <td>Class {{.Class}}{{if .Group}} ({{.Group}}){{end}}</td>
+                  <td>{{len .Results}} subjects</td>
+                  <td>{{if .ReportCardPDF}}<a href="/{{.ReportCardPDF}}" target="_blank">Uploaded ↗</a>{{else}}—{{end}}
+                  </td>
+                  <td><a class="profile-link" href="/admin?tab=student&amp;email={{.Email}}#student-results">View Marks
+                      /
+                      Upload PDF →</a></td>
+                </tr>{{end}}
+              </tbody>
+            </table>
+          </div>
+        </section>
+        {{end}}
+{{end}}
