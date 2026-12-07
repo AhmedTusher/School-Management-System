@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
   <head>
+    <!-- Page settings: title, stylesheets and scripts -->
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title data-bn="বিজ্ঞপ্তি বোর্ড | এস. এম. পাইলট মডেল স্কুল">
@@ -13,8 +14,10 @@
     <script src="script.js" defer></script>
   </head>
   <body class="school-page">
+    <!-- ========== SITE HEADER (same on every page) ========== -->
     <header class="shared-page-header">
       <nav class="navbar">
+        <!-- Menu button: opens the sidebar menu on small screens -->
         <button
           class="menu-btn"
           id="menuBtn"
@@ -26,6 +29,7 @@
           <span></span><span></span><span></span>
         </button>
 
+        <!-- School logo and name: links back to the home page -->
         <a
           class="logo"
           href="home.html#home"
@@ -42,6 +46,7 @@
           >
         </a>
 
+        <!-- Main menu: links to every page. data-bn holds the Bangla text used by language.js -->
         <ul class="menu" id="menu">
           <li class="menu-head">
             <button
@@ -62,6 +67,7 @@
           <li><a href="gallery.html" data-bn="গ্যালারি">Gallery</a></li>
           <li><a href="contact.html" data-bn="যোগাযোগ">Contact</a></li>
         </ul>
+        <!-- Language button (English / Bangla) and Login button -->
         <button
           class="language-toggle"
           id="languageToggle"
@@ -73,7 +79,10 @@
         ><a class="student-login" href="student-login.html">Login</a>
       </nav>
     </header>
+    <!-- ========== END SITE HEADER ========== -->
+    <!-- ========== MAIN PAGE CONTENT ========== -->
     <main class="school-page-main">
+      <!-- Page title and short intro -->
       <div class="page-intro">
         <span class="eyebrow" data-bn="স্কুলের খবর">School updates</span>
         <h1 data-bn="বিজ্ঞপ্তি বোর্ড">Notice board</h1>
@@ -86,8 +95,11 @@
         Find admission guidance and school information in one place.
       </p>
 
+      <!-- ROW: notice board + useful links -->
       <div class="notice-layout">
+        <!-- Panel: notice board -->
         <section class="info-panel notice-board-panel" id="noticeBoardPanel">
+          <!-- Notice board title and count badge -->
           <div class="notice-board-header">
             <div>
               <span class="notice-symbol" aria-hidden="true">☰</span>
@@ -96,6 +108,7 @@
             <span class="notice-count-badge" id="noticeCountBadge">3 notices</span>
           </div>
 
+          <!-- Notice list. script.js replaces these sample notices with the ones saved by the office -->
           <div class="notice-list" id="noticeList" aria-live="polite">
             <article class="notice-item is-pinned">
               <div class="notice-item-meta">
@@ -126,7 +139,9 @@
               <p>Starting from 15 November, morning assembly will begin at 8:15 AM sharp. All students must wear the full school winter uniform including the navy-blue sweater.</p>
             </article>
           </div>
+          <!-- END Notice list -->
 
+          <!-- Shown only when there are no notices -->
           <div class="notice-empty-state" id="noticeEmptyState" hidden>
             <p
               data-bn="এখানে এখনও তারিখসহ কোনো বিজ্ঞপ্তি প্রকাশিত হয়নি। বর্তমান সময়সূচি ও জরুরি তথ্য জানতে স্কুল অফিসে যোগাযোগ করুন।"
@@ -143,6 +158,7 @@
           </div>
         </section>
 
+        <!-- Panel: useful links -->
         <aside class="info-panel">
           <h2 data-bn="প্রয়োজনীয় তথ্য">Useful information</h2>
           <div class="notice-resources">
@@ -170,7 +186,10 @@
           </div>
         </aside>
       </div>
+      <!-- END notice board + useful links -->
     </main>
+    <!-- ========== END MAIN PAGE CONTENT ========== -->
+    <!-- ========== FOOTER ========== -->
     <footer class="school-page-footer">
       S. M. Pilot Model School · Established 1948
     </footer>

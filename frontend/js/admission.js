@@ -478,7 +478,13 @@ function getAdmissionRequirements(value) {
         method: 'POST',
         body: new FormData(application)
       })
-        .then(r => (r.ok ? r.json() : null))
+        .then(r => {
+          if (r.status === 429) {
+            text.textContent = translate('Too many applications were sent from this connection. Your application is saved on this browser; please try again in an hour or apply at the school office.', 'এই সংযোগ থেকে অনেকগুলো আবেদন পাঠানো হয়েছে। আপনার আবেদন এই ব্রাউজারে সংরক্ষিত আছে; এক ঘণ্টা পরে আবার চেষ্টা করুন অথবা স্কুল অফিসে আবেদন করুন।');
+            return null;
+          }
+          return r.ok ? r.json() : null;
+        })
         .then(res => {
           if (res && res.id) {
             text.textContent = translate(`Reference: ${res.id}. Your application has been submitted to the school office for review.`, `রেফারেন্স: ${res.id}। আপনার আবেদনটি পর্যালোচনার জন্য স্কুল অফিসে জমা হয়েছে।`);

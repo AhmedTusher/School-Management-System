@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
   <head>
+    <!-- Page settings: title, stylesheets and scripts -->
     <script src="language.js" defer></script>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -10,8 +11,10 @@
     <link rel="stylesheet" href="language.css" />
   </head>
   <body>
+    <!-- Scroll progress bar on the right edge (styled in style.css) -->
     <div class="scroll-bar" id="scrollBar"></div>
 
+    <!-- ========== SITE HEADER (same on every page) ========== -->
     <header class="shared-page-header">
       <nav class="navbar">
         <!-- Sidebar menu button -->
@@ -26,6 +29,7 @@
           <span></span><span></span><span></span>
         </button>
 
+        <!-- School logo and name: links back to the home page -->
         <a
           class="logo"
           href="home.html#home"
@@ -63,6 +67,7 @@
           <li><a href="gallery.html" data-bn="গ্যালারি">Gallery</a></li>
           <li><a href="contact.html" data-bn="যোগাযোগ">Contact</a></li>
         </ul>
+        <!-- Language button (English / Bangla) and Login button -->
         <button
           class="language-toggle"
           id="languageToggle"
@@ -74,12 +79,16 @@
         ><a class="student-login" href="student-login.html">Login</a>
       </nav>
     </header>
+    <!-- ========== END SITE HEADER ========== -->
+    <!-- ========== MAIN PAGE CONTENT ========== -->
     <main>
+      <!-- SECTION: Gallery -->
       <section
         class="gallery-section"
         id="Gallery"
         aria-labelledby="gallery-title"
       >
+        <!-- Gallery title and intro text -->
         <div class="gallery-heading">
           <span class="eyebrow">Life at our school</span>
           <h2 id="gallery-title">Moments that bring us together</h2>
@@ -88,50 +97,8 @@
             school life.
           </p>
         </div>
+        <!-- Photo cards with captions. script.js replaces these samples with the photos saved by the office -->
         <div class="gallery-grid" id="galleryGrid">
-          <article
-            class="gallery-story"
-            lang="bn"
-            aria-labelledby="workshop-title"
-          >
-            <h3 id="workshop-title">
-              ❤️ ইয়ুথ অ্যাওয়ার্ড পোর্টাল বিষয়ক ওয়ার্কশপ -২০২৬
-            </h3>
-            <dl class="event-details">
-              <div>
-                <dt>প্রধান অতিথি</dt>
-                <dd>
-                  জনাব মো: আল এমরান খাঁন<br />উপজেলা নির্বাহী অফিসার,
-                  বাঞ্ছারামপুর, ব্রাহ্মণবাড়িয়া।
-                </dd>
-              </div>
-              <div>
-                <dt>রিসোর্স পার্সন</dt>
-                <dd>
-                  মো মমিনুল ইসলাম<br />মেম্বার সেক্রেটারি<br />ইউথ এ্যাওয়ার্ড
-                  পোর্টাল জাতীয় টাস্কফোর্স।<br />জাতীয় সদর দফতর, কাকরাইল ঢাকা
-                </dd>
-              </div>
-              <div>
-                <dt>কো-অর্ডিনেটর</dt>
-                <dd>
-                  মোহাম্মদ আতিকুর রহমান<br />সম্পাদক, বাংলাদেশ স্কাউট,
-                  বাঞ্ছারামপুর উপজেলা শাখা।
-                </dd>
-              </div>
-              <div>
-                <dt>ভেন্যু</dt>
-                <dd>উপজেলা পরিষদ মিলনায়তন।</dd>
-              </div>
-              <div>
-                <dt>অংশগ্রহণে</dt>
-                <dd>
-                  মাধ্যমিক পর্যায়ের স্কুল, মাদ্রাসা ও কারিগরি প্রতিষ্ঠানের
-                  স্কাউট/আইটি শিক্ষকবৃন্দ।
-                </dd>
-              </div>
-            </dl>
-          </article>
           <figure class="gallery-card">
             <a href="images/1.jpg" aria-label="View scouts workshop">
               <img
@@ -175,13 +142,6 @@
             </a>
             <figcaption lang="bn">স্কাউট ও আইটি শিক্ষকদের অংশগ্রহণ</figcaption>
           </figure>
-          <article
-            class="gallery-story"
-            lang="bn"
-            aria-labelledby="swimming-title"
-          >
-            <h3 id="swimming-title">গ্রীষ্মকালীন ক্রীড়া প্রতিযোগিতা-২০২৬</h3>
-          </article>
           <figure class="gallery-card">
             <a href="images/4.jpg" aria-label="View student recognition">
               <img
@@ -434,8 +394,12 @@
             <figcaption>Together on campus</figcaption>
           </figure>
         </div>
+        <!-- END Event stories -->
       </section>
+      <!-- END Gallery -->
     </main>
+    <!-- ========== END MAIN PAGE CONTENT ========== -->
+    <!-- Main site script (menu, language, gallery loading) -->
     <script src="script.js?v=2" defer></script>
   </body>
 </html>

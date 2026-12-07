@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
   <head>
+    <!-- Page settings: title, stylesheets and scripts -->
     <script src="language.js" defer></script>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -12,9 +13,12 @@
     <link rel="stylesheet" href="language.css" />
   </head>
   <body class="teachers-page">
+    <!-- Wrapper around the header (for the teachers page background) -->
     <div class="teachers-top">
+      <!-- ========== SITE HEADER (same on every page) ========== -->
       <header class="shared-page-header">
         <nav class="navbar">
+          <!-- Menu button: opens the sidebar menu on small screens -->
           <button
             class="menu-btn"
             id="menuBtn"
@@ -26,6 +30,7 @@
             <span></span><span></span><span></span>
           </button>
 
+          <!-- School logo and name: links back to the home page -->
           <a
             class="logo"
             href="home.html#home"
@@ -42,6 +47,7 @@
             >
           </a>
 
+          <!-- Main menu: links to every page. data-bn holds the Bangla text used by language.js -->
           <ul class="menu" id="menu">
             <li class="menu-head">
               <button
@@ -64,6 +70,7 @@
             <li><a href="gallery.html" data-bn="গ্যালারি">Gallery</a></li>
             <li><a href="contact.html" data-bn="যোগাযোগ">Contact</a></li>
           </ul>
+          <!-- Language button (English / Bangla) and Login button -->
           <button
             class="language-toggle"
             id="languageToggle"
@@ -75,10 +82,14 @@
           ><a class="student-login" href="student-login.html">Login</a>
         </nav>
       </header>
+      <!-- ========== END SITE HEADER ========== -->
     </div>
+    <!-- ========== MAIN PAGE CONTENT ========== -->
     <main class="teachers-main">
+      <!-- Page title -->
       <div class="teachers-title"><h1>Meet our teachers</h1></div>
 
+      <!-- SECTION: Head teacher profile -->
       <section class="head-teacher" aria-labelledby="head-title">
         <div class="teacher-portrait">
           <img
@@ -112,7 +123,10 @@
           >
         </div>
       </section>
+      <!-- END Head teacher profile -->
+      <!-- SECTION: Teaching staff -->
       <section class="faculty-section" aria-labelledby="faculty-title">
+        <!-- Teaching staff title and intro -->
         <div class="faculty-heading">
           <span class="eyebrow">Our faculty</span>
           <h2 id="faculty-title">Teaching staff</h2>
@@ -128,7 +142,9 @@
           7 profiles displayed
         </p>
         <p id="noTeachers" hidden>No profiles match your search.</p>
+        <!-- Teacher cards. teachers.js replaces these samples with the teachers saved by the office -->
         <div class="faculty-grid" id="teacherProfiles">
+          <!-- Teacher card 1 -->
           <article class="teacher-card">
             <div class="teacher-portrait">
               <img
@@ -162,6 +178,7 @@
               </dl>
             </div>
           </article>
+          <!-- Teacher card 2 -->
           <article class="teacher-card">
             <div class="teacher-portrait">
               <img
@@ -195,6 +212,7 @@
               </dl>
             </div>
           </article>
+          <!-- Teacher card 3 -->
           <article class="teacher-card">
             <div class="teacher-portrait">
               <img
@@ -228,6 +246,7 @@
               </dl>
             </div>
           </article>
+          <!-- Teacher card 4 -->
           <article class="teacher-card">
             <div class="teacher-portrait">
               <img
@@ -261,6 +280,7 @@
               </dl>
             </div>
           </article>
+          <!-- Teacher card 5 -->
           <article class="teacher-card">
             <div class="teacher-portrait">
               <img
@@ -294,6 +314,7 @@
               </dl>
             </div>
           </article>
+          <!-- Teacher card 6 -->
           <article class="teacher-card">
             <div class="teacher-portrait">
               <img
@@ -329,7 +350,10 @@
             </div>
           </article>
         </div>
+        <!-- END Teacher cards -->
       </section>
+      <!-- END Teaching staff -->
+      <!-- How to arrange a meeting with a teacher -->
       <div class="teacher-contact">
         <p>
           To arrange a meeting with a teacher, please contact the school office.
@@ -339,6 +363,8 @@
         >
       </div>
     </main>
+    <!-- ========== END MAIN PAGE CONTENT ========== -->
+    <!-- ========== FOOTER ========== -->
     <footer class="teachers-footer">
       S. M. Pilot Model School · Established 1948
     </footer>

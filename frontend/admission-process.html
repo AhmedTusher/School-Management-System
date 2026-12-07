@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
   <head>
+    <!-- Page settings: title, stylesheets and scripts. admission.js fills in live seats, dates and download links from /api/admissions/seats. -->
     <script src="language.js" defer></script>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -12,8 +13,10 @@
     <link rel="stylesheet" href="language.css" />
   </head>
   <body>
+    <!-- ========== SITE HEADER (same on every page) ========== -->
     <header class="shared-page-header">
       <nav class="navbar">
+        <!-- Menu button: opens the sidebar menu on small screens -->
         <button
           class="menu-btn"
           id="menuBtn"
@@ -27,6 +30,7 @@
           <span> </span>
         </button>
 
+        <!-- School logo and name: links back to the home page -->
         <a
           class="logo"
           href="home.html#home"
@@ -43,6 +47,7 @@
           </span>
         </a>
 
+        <!-- Main menu: links to every page. data-bn holds the Bangla text used by language.js -->
         <ul class="menu" id="menu">
           <li class="menu-head">
             <button
@@ -63,6 +68,7 @@
           <li><a href="gallery.html" data-bn="গ্যালারি">Gallery</a></li>
           <li><a href="contact.html" data-bn="যোগাযোগ">Contact</a></li>
         </ul>
+        <!-- Language button (English / Bangla) and Login button -->
         <button
           class="language-toggle"
           id="languageToggle"
@@ -74,7 +80,10 @@
         ><a class="student-login" href="student-login.html">Login</a>
       </nav>
     </header>
+    <!-- ========== END SITE HEADER ========== -->
+    <!-- ========== MAIN PAGE CONTENT ========== -->
     <main class="admission-main">
+      <!-- Page title and "back to Admission" link -->
       <div class="admission-page-heading">
         <a class="back-admission" href="admission.html"
           >← <span data-bn="ভর্তির মূল পৃষ্ঠা">Admission</span></a
@@ -83,10 +92,13 @@
           Admission process & requirements
         </h1>
       </div>
+      <!-- Big button that opens the online application form -->
       <a class="primary-action" href="admission-form.html"
         ><span data-bn="আবেদন ফর্ম খুলুন">Open application form</span></a
       >
+      <!-- Wrapper for all admission information sections -->
       <div id="process" class="admission-process">
+        <!-- Shortcut links that jump to sections further down this page -->
         <nav class="admission-shortcuts" aria-label="Admission page sections">
           <a href="#eligibility"
             ><span data-bn="শ্রেণি ও আসন">Classes &amp; seats</span></a
@@ -98,6 +110,7 @@
             ><span data-bn="১০ম শ্রেণি">Class 10</span></a
           ><a href="#admission-faq"><span data-bn="প্রশ্নোত্তর">FAQs</span></a>
         </nav>
+        <!-- SECTION: Important dates (admission.js updates the date text) -->
         <section id="admission-dates">
           <h2 data-bn="গুরুত্বপূর্ণ তারিখ">Important dates</h2>
           <p
@@ -141,6 +154,8 @@
             </li>
           </ol>
         </section>
+        <!-- END Important dates -->
+        <!-- SECTION: Classes, ages and available seats -->
         <section class="panel" id="eligibility">
           <h2 data-bn="শ্রেণি, বয়স ও আসনসংখ্যা">
             Classes, ages &amp; available seats
@@ -151,6 +166,7 @@
             Admission is subject to the official school notice. Confirm class
             availability and age cut-off with the office.
           </p>
+          <!-- Age rules box -->
           <div class="age-guidance">
             <h3 data-bn="বয়সের যোগ্যতা (প্রদত্ত ২০২৭ নীতিমালা)">
               Age eligibility (supplied 2027 policy)
@@ -167,6 +183,7 @@
               checked separately.
             </p>
           </div>
+          <!-- Seats table: one row per class. admission.js fills each data-seat-class cell -->
           <div class="table-wrap">
             <table>
               <thead>
@@ -277,7 +294,10 @@
             </table>
           </div>
         </section>
+        <!-- END Classes, ages and seats -->
+        <!-- ROW: How to apply + Documents to prepare (two panels side by side) -->
         <div class="info-grid">
+          <!-- Panel: steps to apply -->
           <section class="panel">
             <h2 data-bn="আবেদন প্রক্রিয়া">How to apply</h2>
             <ol class="text-list">
@@ -308,6 +328,7 @@
               </li>
             </ol>
           </section>
+          <!-- Panel: documents needed -->
           <section class="panel">
             <h2 data-bn="প্রয়োজনীয় কাগজপত্র">Documents to prepare</h2>
             <ul class="text-list">
@@ -339,7 +360,10 @@
             </ul>
           </section>
         </div>
+        <!-- END How to apply + Documents -->
+        <!-- ROW: Admission exam + Fees (two panels side by side) -->
         <div class="info-grid">
+          <!-- Panel: lottery and written exam details -->
           <section class="panel">
             <h2 data-bn="লটারি ও লিখিত ভর্তি পরীক্ষা">
               Lottery &amp; written admission exam
@@ -354,6 +378,7 @@
               are available. Dates will be announced by the school.
             </p>
           </section>
+          <!-- Panel: fees and scholarships -->
           <section class="panel">
             <h2 data-bn="ফি, বৃত্তি ও ফি মওকুফ">
               Fees, scholarships &amp; waivers
@@ -367,6 +392,8 @@
             </p>
           </section>
         </div>
+        <!-- END Admission exam + Fees -->
+        <!-- SECTION: Policy and printable forms (downloads) -->
         <section class="panel" id="admission-downloads">
           <h2 data-bn="নীতিমালা ও প্রিন্টযোগ্য ফর্ম">
             Policy &amp; printable forms
@@ -377,6 +404,7 @@
             Download an admission overview or a blank application form. Use your
             browser’s Print option to print or save either document as PDF.
           </p>
+          <!-- Download buttons. admission.js sets each link from data-admission-file and hides it if the office deleted that file -->
           <div class="action-row">
             <a
               class="secondary-action"
@@ -414,15 +442,20 @@
               <span data-bn="খালি ফর্ম ডাউনলোড">Download blank form</span>
             </a>
           </div>
+          <!-- Shown only when every download above is hidden -->
           <p id="admissionFilesEmpty" hidden data-bn="ভর্তির কাগজপত্র শীঘ্রই প্রকাশ করা হবে।">
             Admission documents will be published soon.
           </p>
         </section>
+        <!-- END Policy and forms -->
+        <!-- SECTION: Class 10 vacancies (admission.js writes the message) -->
         <section class="panel" id="class10-transfer">
           <h2 data-bn="১০ম শ্রেণিতে আসনসংখ্যা">Class 10 vacancies</h2>
           <p id="class10Vacancy" role="status"></p>
         </section>
+        <!-- END Class 10 vacancies -->
 
+        <!-- SECTION: Frequently asked questions (each <details> opens on click) -->
         <section id="admission-faq">
           <h2 data-bn="সাধারণ প্রশ্ন">Frequently asked questions</h2>
           <details>
@@ -477,7 +510,10 @@
             </p>
           </details>
         </section>
+        <!-- END FAQ -->
+        <!-- ROW: Transport + Office address with map -->
         <div class="info-grid">
+          <!-- Panel: transport and facilities -->
           <section class="panel">
             <h2 data-bn="যাতায়াত ও সুযোগ-সুবিধা">
               Transport &amp; facilities
@@ -490,6 +526,7 @@
               making arrangements.
             </p>
           </section>
+          <!-- Panel: office address and Google map -->
           <section class="panel">
             <h2 data-bn="ভর্তি অফিসের ঠিকানা">Find the admission office</h2>
             <p
@@ -507,8 +544,12 @@
             </iframe>
           </section>
         </div>
+        <!-- END Transport + Office -->
       </div>
+      <!-- End of admission information wrapper -->
     </main>
+    <!-- ========== END MAIN PAGE CONTENT ========== -->
+    <!-- ========== FOOTER ========== -->
     <footer class="admission-footer">
       S. M. Pilot Model School · Established 1948
     </footer>

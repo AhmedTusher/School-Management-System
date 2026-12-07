@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
   <head>
+    <!-- Page settings: title, stylesheets and scripts -->
     <script src="language.js" defer></script>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -10,10 +11,14 @@
     <link rel="stylesheet" href="language.css" />
   </head>
   <body>
+    <!-- Scroll progress bar on the right edge (styled in style.css) -->
     <div class="scroll-bar" id="scrollBar"></div>
 
+    <!-- ========== HERO HEADER: menu, school name, stats and notice ========== -->
     <header class="hero" id="home">
+      <!-- Top bar: menu, logo, language and Login -->
       <nav class="navbar">
+        <!-- Menu button: opens the sidebar menu on small screens -->
         <button
           class="menu-btn"
           id="menuBtn"
@@ -25,6 +30,7 @@
           <span></span><span></span><span></span>
         </button>
 
+        <!-- School logo and name: links back to the home page -->
         <a
           class="logo"
           href="home.html#home"
@@ -41,6 +47,7 @@
           >
         </a>
 
+        <!-- Main menu: links to every page. data-bn holds the Bangla text used by language.js -->
         <ul class="menu" id="menu">
           <li class="menu-head">
             <button
@@ -61,6 +68,7 @@
           <li><a href="gallery.html" data-bn="গ্যালারি">Gallery</a></li>
           <li><a href="contact.html" data-bn="যোগাযোগ">Contact</a></li>
         </ul>
+        <!-- Language button (English / Bangla) and Login button -->
         <button
           class="language-toggle"
           id="languageToggle"
@@ -72,6 +80,7 @@
         ><a class="student-login" href="student-login.html">Login</a>
       </nav>
 
+      <!-- Hero text: school name, tagline, welcome and admission button -->
       <div class="content">
         <span class="eyebrow"
           >A tradition of learning · A future of possibilities</span
@@ -88,6 +97,7 @@
           >Explore admission <span aria-hidden="true">↗</span></a
         >
 
+        <!-- School at a glance numbers (script.js loads the saved numbers) -->
         <dl class="school-stats" aria-label="School at a glance">
           <div>
             <dt>Total students</dt>
@@ -107,6 +117,7 @@
           </div>
         </dl>
 
+        <!-- Notice card linking to the admission page -->
         <aside class="announcement" id="notice" aria-labelledby="notice-title">
           <span class="notice-tag">School notice</span>
           <div>
@@ -122,8 +133,11 @@
         </aside>
       </div>
     </header>
+    <!-- ========== END HERO HEADER ========== -->
 
+    <!-- ========== MAIN PAGE CONTENT ========== -->
     <main>
+      <!-- SECTION: Join our school -->
       <section
         class="admission-section"
         id="Admission"
@@ -138,7 +152,9 @@
         </p>
       </section>
     </main>
+    <!-- ========== END MAIN PAGE CONTENT ========== -->
 
+    <!-- ========== FOOTER: contact details (script.js fills the saved phone, email and social links) ========== -->
     <footer class="contact-footer" id="contact" aria-labelledby="contact-title">
       <div>
         <h2 id="contact-title">Get in touch</h2>
@@ -158,6 +174,7 @@
       </address>
     </footer>
 
+    <!-- Main site script (menu, language, stats and contact loading) -->
     <script src="script.js" defer></script>
   </body>
 </html>

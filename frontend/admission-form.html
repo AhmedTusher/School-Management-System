@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
   <head>
+    <!-- Page settings: title, stylesheets and scripts -->
     <script src="language.js" defer></script>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -12,8 +13,10 @@
     <link rel="stylesheet" href="language.css" />
   </head>
   <body>
+    <!-- ========== SITE HEADER (same on every page) ========== -->
     <header class="shared-page-header">
       <nav class="navbar">
+        <!-- Menu button: opens the sidebar menu on small screens -->
         <button
           class="menu-btn"
           id="menuBtn"
@@ -27,6 +30,7 @@
           <span> </span>
         </button>
 
+        <!-- School logo and name: links back to the home page -->
         <a
           class="logo"
           href="home.html#home"
@@ -43,6 +47,7 @@
           </span>
         </a>
 
+        <!-- Main menu: links to every page. data-bn holds the Bangla text used by language.js -->
         <ul class="menu" id="menu">
           <li class="menu-head">
             <button
@@ -63,6 +68,7 @@
           <li><a href="gallery.html" data-bn="গ্যালারি">Gallery</a></li>
           <li><a href="contact.html" data-bn="যোগাযোগ">Contact</a></li>
         </ul>
+        <!-- Language button (English / Bangla) and Login button -->
         <button
           class="language-toggle"
           id="languageToggle"
@@ -74,7 +80,10 @@
         ><a class="student-login" href="student-login.html">Login</a>
       </nav>
     </header>
+    <!-- ========== END SITE HEADER ========== -->
+    <!-- ========== MAIN PAGE CONTENT ========== -->
     <main class="admission-main">
+      <!-- Page title and links back to Admission and the process page -->
       <div class="admission-page-heading">
         <a class="back-admission" href="admission.html"
           >← <span data-bn="ভর্তির মূল পৃষ্ঠা">Admission</span></a
@@ -84,6 +93,7 @@
       <a class="secondary-action" href="admission-process.html"
         ><span data-bn="ভর্তি প্রক্রিয়া দেখুন">Read admission process</span></a
       >
+      <!-- SECTION: Admission application form -->
       <section class="panel" id="apply">
         <h2 data-bn="ভর্তির আবেদন ফর্ম">Admission application form</h2>
         <p
@@ -94,12 +104,14 @@
           test. You may also submit your application and required documents
           directly at the school office.
         </p>
+        <!-- Message shown only when JavaScript is turned off -->
         <noscript
           ><p>
             Enable JavaScript to check seats and open the application form. You
             can still download the blank form above.
           </p></noscript
         >
+        <!-- The form. admission.js checks seats, validates files, saves a draft and sends it to /api/admissions -->
         <form id="applicationForm" class="form-grid policy-form">
           <p class="required-key">
             <span
@@ -107,6 +119,7 @@
               >Fields marked with * are mandatory and must be filled.</span
             >
           </p>
+          <!-- Step 0: choose the class and check seats (the rest of the form opens after this) -->
           <fieldset class="application-group">
             <legend>
               <span data-bn="প্রথমে শ্রেণি ও আসন যাচাই করুন"
@@ -157,6 +170,7 @@
               aria-live="polite"
             ></div>
           </fieldset>
+          <!-- Wrapper for groups 1-6: hidden and disabled until a class with open seats is chosen -->
           <fieldset
             id="applicationDetails"
             class="application-details"
@@ -169,6 +183,7 @@
               class="class-requirements"
               role="status"
             ></div>
+            <!-- Group 1: student information and photo -->
             <fieldset class="application-group">
               <legend>
                 <span data-bn="১. শিক্ষার্থীর তথ্য"
@@ -249,6 +264,7 @@
                 >
               </div>
             </fieldset>
+            <!-- Group 2: parents and guardian information -->
             <fieldset class="application-group">
               <legend>
                 <span data-bn="২. বাবা-মা ও অভিভাবকের তথ্য"
@@ -312,6 +328,7 @@
                 /></label>
               </div>
             </fieldset>
+            <!-- Group 3: address -->
             <fieldset class="application-group">
               <legend><span data-bn="৩. ঠিকানা">3. Address</span></legend>
               <div class="application-fields">
@@ -345,6 +362,7 @@
                 /></label>
               </div>
             </fieldset>
+            <!-- Group 4: previous school details (shown only for Classes 2-9) -->
             <fieldset
               id="academicFields"
               class="full academic-fields"
@@ -425,6 +443,7 @@
                 saved in the draft; documents are not sent to the school.
               </p>
             </fieldset>
+            <!-- Group 5: application type and support information -->
             <fieldset class="application-group">
               <legend>
                 <span data-bn="৫. আবেদনের ধরন ও সহায়ক তথ্য"
@@ -494,6 +513,7 @@
                 </p>
               </div>
             </fieldset>
+            <!-- Group 6: documents upload and declaration -->
             <fieldset class="application-group">
               <legend>
                 <span data-bn="৬. কাগজপত্র ও ঘোষণা"
@@ -538,6 +558,7 @@
                 >
               </div>
             </fieldset>
+            <!-- Buttons: save the application or print the filled form -->
             <div class="full action-row">
               <button class="primary-action" type="submit">
                 <span data-bn="আবেদন সংরক্ষণ">Save application</span></button
@@ -546,7 +567,10 @@
               </button>
             </div>
           </fieldset>
+          <!-- END groups 1-6 wrapper -->
         </form>
+        <!-- END form -->
+        <!-- Success or error message after saving (admission.js fills it) -->
         <div
           id="applicationMessage"
           class="form-message"
@@ -555,7 +579,10 @@
           hidden
         ></div>
       </section>
+      <!-- END Admission application form -->
     </main>
+    <!-- ========== END MAIN PAGE CONTENT ========== -->
+    <!-- ========== FOOTER ========== -->
     <footer class="admission-footer">
       S. M. Pilot Model School · Established 1948
     </footer>

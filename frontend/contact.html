@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
   <head>
+    <!-- Page settings: title, stylesheets and scripts -->
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title data-bn="আমাদের সাথে যোগাযোগ | এস. এম. পাইলট মডেল স্কুল">
@@ -13,8 +14,10 @@
     <script src="script.js?v=5" defer></script>
   </head>
   <body class="school-page">
+    <!-- ========== SITE HEADER (same on every page) ========== -->
     <header class="shared-page-header">
       <nav class="navbar">
+        <!-- Menu button: opens the sidebar menu on small screens -->
         <button
           class="menu-btn"
           id="menuBtn"
@@ -26,6 +29,7 @@
           <span></span><span></span><span></span>
         </button>
 
+        <!-- School logo and name: links back to the home page -->
         <a
           class="logo"
           href="home.html#home"
@@ -42,6 +46,7 @@
           >
         </a>
 
+        <!-- Main menu: links to every page. data-bn holds the Bangla text used by language.js -->
         <ul class="menu" id="menu">
           <li class="menu-head">
             <button
@@ -62,6 +67,7 @@
           <li><a href="gallery.html" data-bn="গ্যালারি">Gallery</a></li>
           <li><a href="contact.html" data-bn="যোগাযোগ">Contact</a></li>
         </ul>
+        <!-- Language button (English / Bangla) and Login button -->
         <button
           class="language-toggle"
           id="languageToggle"
@@ -73,7 +79,10 @@
         ><a class="student-login" href="student-login.html">Login</a>
       </nav>
     </header>
+    <!-- ========== END SITE HEADER ========== -->
+    <!-- ========== MAIN PAGE CONTENT ========== -->
     <main class="school-page-main">
+      <!-- Page title and short intro -->
       <div class="page-intro">
         <span class="eyebrow" data-bn="আপনার সহায়তায় আমরা"
           >We are here to help</span
@@ -88,7 +97,9 @@
         contact the school office or send us a message below.
       </p>
 
+      <!-- ROW: three panels: phone, email, address -->
       <div class="page-grid contact-grid">
+        <!-- Panel: call the office -->
         <section class="info-panel">
           <h2 data-bn="অফিসে ফোন করুন">Call the office</h2>
           <a
@@ -108,6 +119,7 @@
             Sunday – Thursday, 9:00 AM – 4:00 PM (Closed Friday &amp; Saturday)
           </p>
         </section>
+        <!-- Panel: send an email -->
         <section class="info-panel">
           <h2 data-bn="ইমেইল করুন">Send an email</h2>
           <a
@@ -120,6 +132,7 @@
             Include the student’s name and class when relevant.
           </p>
         </section>
+        <!-- Panel: visit us (address) -->
         <section class="info-panel">
           <h2 data-bn="আমাদের ঠিকানা">Visit us</h2>
           <p
@@ -133,8 +146,11 @@
           </p>
         </section>
       </div>
+      <!-- END phone, email, address -->
 
+      <!-- ROW: message form + map -->
       <div class="page-grid two-columns">
+        <!-- Panel: send us a message -->
         <section class="info-panel">
           <h2 data-bn="আমাদের বার্তা পাঠান">Send us a message</h2>
           <p
@@ -142,6 +158,7 @@
           >
             Parents and visitors can send a direct enquiry to the school office.
           </p>
+          <!-- Contact form: script.js sends it to the school office -->
           <form class="contact-form" id="contactForm">
             <div class="contact-form-row">
               <label>
@@ -209,6 +226,7 @@
           </form>
         </section>
 
+        <!-- Panel: Google map of the school -->
         <section class="info-panel">
           <h2 data-bn="স্কুলের অবস্থান">Find the school</h2>
           <div class="contact-map-wrap">
@@ -231,7 +249,9 @@
           >
         </section>
       </div>
+      <!-- END message form + map -->
 
+      <!-- SECTION: How can we help? (each <details> opens on click) -->
       <section class="info-panel" style="margin-top: 28px">
         <h2 data-bn="কীভাবে সাহায্য করতে পারি?">How can we help?</h2>
         <details>
@@ -317,8 +337,11 @@
           </p>
         </details>
       </section>
+      <!-- END How can we help -->
     </main>
+    <!-- ========== END MAIN PAGE CONTENT ========== -->
 
+    <!-- ========== FOOTER: address, phone, email and social links (script.js fills the saved contact details) ========== -->
     <footer class="school-page-footer">
       <div class="school-footer-grid">
         <div>
@@ -377,6 +400,7 @@
           </p>
         </div>
       </div>
+      <!-- Footer bottom line -->
       <div class="school-footer-bottom">
         S. M. Pilot Model School · Established 1948
       </div>

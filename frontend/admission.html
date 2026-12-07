@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
   <head>
+    <!-- Page settings: title, stylesheets and scripts -->
     <script src="language.js" defer></script>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -12,8 +13,10 @@
     <link rel="stylesheet" href="language.css" />
   </head>
   <body class="admission-gateway">
+    <!-- ========== SITE HEADER (same on every page) ========== -->
     <header class="shared-page-header">
       <nav class="navbar">
+        <!-- Menu button: opens the sidebar menu on small screens -->
         <button
           class="menu-btn"
           id="menuBtn"
@@ -27,6 +30,7 @@
           <span> </span>
         </button>
 
+        <!-- School logo and name: links back to the home page -->
         <a
           class="logo"
           href="home.html#home"
@@ -43,6 +47,7 @@
           </span>
         </a>
 
+        <!-- Main menu: links to every page. data-bn holds the Bangla text used by language.js -->
         <ul class="menu" id="menu">
           <li class="menu-head">
             <button
@@ -63,6 +68,7 @@
           <li><a href="gallery.html" data-bn="গ্যালারি">Gallery</a></li>
           <li><a href="contact.html" data-bn="যোগাযোগ">Contact</a></li>
         </ul>
+        <!-- Language button (English / Bangla) and Login button -->
         <button
           class="language-toggle"
           id="languageToggle"
@@ -74,7 +80,10 @@
         ><a class="student-login" href="student-login.html">Login</a>
       </nav>
     </header>
+    <!-- ========== END SITE HEADER ========== -->
+    <!-- ========== MAIN PAGE CONTENT ========== -->
     <main class="admission-main admission-landing">
+      <!-- SECTION: Page title and welcome text -->
       <div class="admission-welcome">
         <div class="admission-page-heading">
           <span class="eyebrow" data-bn="এস. এম. পাইলট মডেল স্কুল"
@@ -89,7 +98,10 @@
           Growing together since 1948
         </p>
       </div>
+      <!-- END Page title and welcome text -->
+      <!-- SECTION: Two choice cards: admission process or application form -->
       <div class="admission-choices">
+        <!-- Card 01: opens admission-process.html -->
         <a class="admission-choice process-choice" href="admission-process.html"
           ><span class="choice-number">01</span>
           <h2 data-bn="ভর্তি প্রক্রিয়া">Admission Process</h2>
@@ -103,6 +115,7 @@
             >View process →</span
           ></a
         >
+        <!-- Card 02: opens admission-form.html -->
         <a class="admission-choice form-choice" href="admission-form.html"
           ><span class="choice-number">02</span>
           <h2 data-bn="আবেদন ফর্ম">Application Form</h2>
@@ -115,7 +128,10 @@
           <span class="choice-link" data-bn="ফর্ম খুলুন →">Open form →</span></a
         >
       </div>
+      <!-- END Choice cards -->
     </main>
+    <!-- ========== END MAIN PAGE CONTENT ========== -->
+    <!-- ========== FOOTER ========== -->
     <footer class="admission-footer">
       S. M. Pilot Model School · Established 1948
     </footer>

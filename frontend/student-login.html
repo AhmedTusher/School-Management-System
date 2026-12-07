@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
   <head>
+    <!-- Page settings: title, stylesheets and scripts. This page has no site header -->
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Login | S. M. Pilot Model School</title>
@@ -9,10 +10,12 @@
     <script src="student-login.js" defer></script>
   </head>
   <body class="portal-page">
+    <!-- ========== LOGIN CARD ========== -->
     <main class="portal-main">
       <section class="portal-card login-card">
         <h1>Login</h1>
         <p>Continue to the school portal.</p>
+        <!-- Link to the portal login. student-login.js sets the correct address -->
         <a id="portalLink" href="http://localhost:8080/login"
           >Open login page →</a
         >
@@ -20,6 +23,7 @@
           For local preview, keep the Go server running with
           <code>go run .</code>.
         </p>
+        <!-- Message shown only when JavaScript is turned off -->
         <noscript
           ><p>
             JavaScript is disabled. Use the link above to open the portal.

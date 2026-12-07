@@ -1,6 +1,6 @@
-// password_help.go - "Forgot password" for students. Student school logins
-// (…@smpilot.edu.bd) cannot receive email, so the student is told to contact
-// the school office and the office sees the request in the admin portal.
+// password_help.go - "Forgot password" for students, teachers and School Admins.
+// School logins (…@smpilot.edu.bd) cannot receive email, so the person is told
+// to contact the school office and the office sees the request in the admin portal.
 package main
 
 import (
@@ -12,14 +12,26 @@ import (
 	"time"
 )
 
-// PasswordRequest is one student asking the office for a new password.
+// PasswordRequest is one person asking the office for a new password.
 type PasswordRequest struct {
 	ID        string
 	Email     string
 	Name      string
+	Role      string // student, teacher or admin (empty in older saved requests = student)
 	StudentID string
 	Class     string
 	At        time.Time
+}
+
+// RoleLabel is the account type shown in the admin list.
+func (p PasswordRequest) RoleLabel() string {
+	switch p.Role {
+	case "teacher":
+		return "Teacher"
+	case "admin":
+		return "School Admin"
+	}
+	return "Student"
 }
 
 // AtLabel is the request time for the admin list, e.g. "6 Dec 2026, 2:40 PM".
@@ -52,10 +64,10 @@ func (a *App) findStudentForHelp(input string) (User, bool) {
 	return User{}, false
 }
 
-// addPasswordRequest records a request, once per student: asking again only
+// addPasswordRequest records a request, once per person: asking again only
 // moves it to the top with the new time. The caller must hold a.mu.
 func (a *App) addPasswordRequest(u User, now time.Time) error {
-	out := []PasswordRequest{{ID: token()[:12], Email: u.Email, Name: u.Name, StudentID: u.StudentID, Class: u.Class, At: now}}
+	out := []PasswordRequest{{ID: token()[:12], Email: u.Email, Name: u.Name, Role: u.Role, StudentID: u.StudentID, Class: u.Class, At: now}}
 	for _, p := range a.pwRequests {
 		if p.Email != u.Email {
 			out = append(out, p)
@@ -68,7 +80,7 @@ func (a *App) addPasswordRequest(u User, now time.Time) error {
 	return a.savePasswordRequests()
 }
 
-// clearPasswordRequests removes a student's requests, e.g. once the office has
+// clearPasswordRequests removes a person's requests, e.g. once the office has
 // issued a temporary password. The caller must hold a.mu.
 func (a *App) clearPasswordRequests(email string) {
 	var out []PasswordRequest
