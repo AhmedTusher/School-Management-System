@@ -556,6 +556,46 @@ func (a *App) serveAdmin(w http.ResponseWriter, r *http.Request, id string, u Us
 					v.Success = "Request dismissed."
 				}
 			}
+		} else if action == "pw-request-issue" {
+			// Issue a temporary password for a forgot-password request from a
+			// student, teacher or School Admin (School Admins: Super Admin only).
+			id := strings.TrimSpace(r.FormValue("request_id"))
+			reqEmail := ""
+			for _, p := range a.pwRequests {
+				if p.ID == id {
+					reqEmail = p.Email
+					break
+				}
+			}
+			target, found := a.users[reqEmail]
+			if reqEmail == "" {
+				v.Error = "That request was already handled."
+			} else if !found {
+				a.clearPasswordRequests(reqEmail)
+				v.Error = "That account no longer exists, so the request was removed."
+			} else if target.Role == "superadmin" {
+				v.Error = "The Super Admin password cannot be reset from the website."
+			} else if target.Role == "admin" && !v.IsSuperAdmin {
+				v.Error = "Only the Super Admin can reset a School Admin password."
+			} else {
+				temporary := token()[:20]
+				setPassword(&target, temporary)
+				target.MustChange = true
+				if err := a.put(target); err != nil {
+					v.Error = "Unable to save the new password."
+				} else {
+					for key, session := range a.sessions {
+						if session.Email == reqEmail {
+							delete(a.sessions, key)
+						}
+					}
+					tempPass = temporary
+					tempEmail = reqEmail
+					tempAccountType = target.Role
+					a.clearPasswordRequests(reqEmail)
+					v.Success = "New temporary password issued for " + target.Name + " (" + reqEmail + ")."
+				}
+			}
 		} else if action == "student-delete" {
 			// Remove a student account and end any active login sessions for that student.
 			if !exists || student.Role != "student" {
@@ -688,7 +728,13 @@ func (a *App) serveAdmin(w http.ResponseWriter, r *http.Request, id string, u Us
 	v.Stats = a.stats
 	v.ResultPDFs = append([]ResultPDFRecord(nil), a.resultPDFs...)
 	v.Contacts = append([]ContactEnquiry(nil), a.contacts...)
-	v.PasswordRequests = append([]PasswordRequest(nil), a.pwRequests...)
+	// School Admin requests are shown only to the Super Admin (the only one who may reset them).
+	v.PasswordRequests = nil
+	for _, p := range a.pwRequests {
+		if p.Role != "admin" || v.IsSuperAdmin {
+			v.PasswordRequests = append(v.PasswordRequests, p)
+		}
+	}
 	if tab == "attendance" {
 		rc := strings.TrimSpace(r.URL.Query().Get("roll_class"))
 		if rc == "" {
