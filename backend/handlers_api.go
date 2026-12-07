@@ -122,6 +122,12 @@ func (a *App) servePublicAPI(w http.ResponseWriter, r *http.Request) bool {
 			w.WriteHeader(http.StatusMethodNotAllowed)
 			return true
 		}
+		// Spam protection: at most 3 applications per hour from one address. Checked
+		// before the upload is read, because uploaded files are saved to disk.
+		if a.overLimit(a.admissionHits, r, 3) {
+			http.Error(w, "Too many applications. Please try again later or apply at the school office.", http.StatusTooManyRequests)
+			return true
+		}
 		var app AdmissionApplication
 		if strings.HasPrefix(r.Header.Get("Content-Type"), "multipart/form-data") {
 			r.Body = http.MaxBytesReader(w, r.Body, 16<<20)
@@ -210,27 +216,10 @@ func (a *App) servePublicAPI(w http.ResponseWriter, r *http.Request) bool {
 			w.WriteHeader(http.StatusMethodNotAllowed)
 			return true
 		}
-		// Spam protection: at most 5 messages per hour from one address (local testing is exempt).
-		if ip, _, err := net.SplitHostPort(r.RemoteAddr); err == nil && ip != "127.0.0.1" && ip != "::1" {
-			a.mu.Lock()
-			if a.contactHits == nil {
-				a.contactHits = map[string][]time.Time{}
-			}
-			cutoff := time.Now().Add(-time.Hour)
-			recent := a.contactHits[ip][:0]
-			for _, ts := range a.contactHits[ip] {
-				if ts.After(cutoff) {
-					recent = append(recent, ts)
-				}
-			}
-			if len(recent) >= 5 {
-				a.contactHits[ip] = recent
-				a.mu.Unlock()
-				http.Error(w, "Too many messages. Please try again later or call the school office.", http.StatusTooManyRequests)
-				return true
-			}
-			a.contactHits[ip] = append(recent, time.Now())
-			a.mu.Unlock()
+		// Spam protection: at most 5 messages per hour from one address.
+		if a.overLimit(a.contactHits, r, 5) {
+			http.Error(w, "Too many messages. Please try again later or call the school office.", http.StatusTooManyRequests)
+			return true
 		}
 		r.Body = http.MaxBytesReader(w, r.Body, 16384)
 		var input struct {
@@ -284,5 +273,30 @@ func (a *App) servePublicAPI(w http.ResponseWriter, r *http.Request) bool {
 		_ = json.NewEncoder(w).Encode(map[string]any{"ok": true, "id": rec.ID})
 		return true
 	}
+	return false
+}
+
+// overLimit reports whether this address has already sent max requests in the
+// last hour; if not, it counts this one. Local testing (127.0.0.1, ::1) is never
+// limited. The caller must not hold a.mu.
+func (a *App) overLimit(hits map[string][]time.Time, r *http.Request, max int) bool {
+	ip, _, err := net.SplitHostPort(r.RemoteAddr)
+	if err != nil || ip == "127.0.0.1" || ip == "::1" {
+		return false
+	}
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	cutoff := time.Now().Add(-time.Hour)
+	recent := hits[ip][:0]
+	for _, ts := range hits[ip] {
+		if ts.After(cutoff) {
+			recent = append(recent, ts)
+		}
+	}
+	if len(recent) >= max {
+		hits[ip] = recent
+		return true
+	}
+	hits[ip] = append(recent, time.Now())
 	return false
 }
