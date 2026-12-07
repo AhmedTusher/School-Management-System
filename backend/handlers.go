@@ -15,7 +15,6 @@ import (
 	"log"
 	"net"
 	"net/http"
-	"net/url"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -36,6 +35,7 @@ type View struct {
 	IsTeacher                         bool
 	TeacherSubjectLabel               string
 	ResetEmail                        string
+	SuperAdminHelp                    bool // forgot-password page: the address belongs to the Super Admin
 	Title, Mode, Error, Success, CSRF string
 	TempPassword                      string
 	TempUserEmail                     string
@@ -56,7 +56,7 @@ type View struct {
 	ClassRoutinePDF                   string
 	ClassRoutineUpdated               string // date the routine was uploaded
 	RollClass                         string
-	PasswordRequests                  []PasswordRequest // students who asked the office for a new password
+	PasswordRequests                  []PasswordRequest // people who asked the office for a new password
 	CurrentYear                       int               // default admission year on the Add student form
 	RollClasses                       []string          // classes this teacher may take attendance for
 	RollSubject                       string
@@ -221,41 +221,37 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if r.URL.Path == "/forgot-password" {
+		// Teachers and School Admins: school logins (…@smpilot.edu.bd) have no real
+		// inbox, so, like students, the request goes to the school office. School
+		// Admin requests are shown only to the Super Admin, who is the only one who
+		// may reset them. Nobody can reset the Super Admin from the website, so that
+		// address gets a message instead of a request.
 		v := View{Mode: "forgot", Title: "Forgot password"}
 		if r.Method == "POST" {
 			email := strings.ToLower(strings.TrimSpace(r.FormValue("email")))
-			candidate, exists := a.users[email]
 			if !validEmail(email) {
-				v.Error = "Enter a valid school email address."
-			} else if a.emailConfigured() && !schoolAddressCanReceiveEmail(email) {
-				// School login names (…@smpilot.edu.bd) have no inbox, so a code would never arrive.
-				// Checked before the account lookup, so it says nothing about whether the account exists.
-				v.Error = "School login emails (…@" + studentEmailDomain + ") cannot receive email, so we cannot send you a code. Please ask the school office: they will give you a temporary password, and you choose a new one when you log in."
-			} else if !exists {
-				v.Error = "No account found with that email address."
-			} else {
-				code := generateResetCode()
-				a.resets[email] = ResetCode{Code: code, Expires: now.Add(15 * time.Minute)}
-				dest := "/reset-password?email=" + url.QueryEscape(email)
-				if a.emailConfigured() {
-					// The code goes only to the account's inbox.
-					go func(to, name, c string) {
-						_ = a.sendSchoolEmail(to, "S. M. Pilot Model School — Password Reset Code: "+c,
-							"Dear "+name+",\n\nYour 6-digit password reset verification code is: "+c+"\n\nThis code is valid for 15 minutes. If you did not ask for it, you can ignore this email.\n\nS. M. Pilot Model School")
-					}(email, candidate.Name, code)
-					dest += "&sent=1"
-				} else if os.Getenv("SEED_DEMO") == "true" {
-					// Local testing only: no email is set up, so show the code on the page.
-					dest += "&demo=1"
-				} else {
-					delete(a.resets, email)
-					v.Error = "Password reset by email is not available yet. Please ask the school office for a temporary password."
+				v.Error = "Enter your school login email."
+				a.render(w, v)
+				return
+			}
+			if u, ok := a.users[email]; ok {
+				if u.Role == "superadmin" {
+					v.SuperAdminHelp = true
 					a.render(w, v)
 					return
 				}
-				http.Redirect(w, r, dest, 303)
-				return
+				if err := a.addPasswordRequest(u, now); err != nil {
+					v.Error = "Something went wrong. Please contact the school office directly."
+					a.render(w, v)
+					return
+				}
 			}
+			// Same answer whether or not the account exists, so it reveals nothing.
+			http.Redirect(w, r, "/forgot-password?sent=1", 303)
+			return
+		}
+		if r.URL.Query().Get("sent") == "1" {
+			v.Success = "Thank you. The school office has been told that you forgot your password. Please contact the school office to collect a new temporary password."
 		}
 		a.render(w, v)
 		return
