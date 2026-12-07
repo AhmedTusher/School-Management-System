@@ -29,27 +29,28 @@ type FlashData struct {
 // App holds everything the website needs while it is running.
 // mu is a lock: only one request may change the data at a time.
 type App struct {
-	mu          sync.Mutex
-	users        map[string]User
-	teachers     []Teacher
-	notices      []NoticeRecord
-	gallery      []GalleryItem
-	seats        SeatConfig
-	admissions   []AdmissionApplication
-	achievements []AchievementRecord
-	stats        SchoolStats
-	resultPDFs   []ResultPDFRecord
-	contacts     []ContactEnquiry
-	pwRequests   []PasswordRequest // students who asked the office for a new password
-	contactHits  map[string][]time.Time
-	sessions     map[string]Session
-	flashes     map[string]FlashData
-	attempts    map[string]Attempts
-	resets      map[string]ResetCode
-	file        string
-	frontendDir string
-	pages       *template.Template
-	secure      bool
+	mu            sync.Mutex
+	users         map[string]User
+	teachers      []Teacher
+	notices       []NoticeRecord
+	gallery       []GalleryItem
+	seats         SeatConfig
+	admissions    []AdmissionApplication
+	achievements  []AchievementRecord
+	stats         SchoolStats
+	resultPDFs    []ResultPDFRecord
+	contacts      []ContactEnquiry
+	pwRequests    []PasswordRequest // students who asked the office for a new password
+	contactHits   map[string][]time.Time
+	admissionHits map[string][]time.Time // online applications per address in the last hour
+	sessions      map[string]Session
+	flashes       map[string]FlashData
+	attempts      map[string]Attempts
+	resets        map[string]ResetCode
+	file          string
+	frontendDir   string
+	pages         *template.Template
+	secure        bool
 }
 
 // Finds the folder that holds the public pages (home.html, notice.html ...).
@@ -75,14 +76,16 @@ func detectTemplatePath() string {
 // newApp builds the App and loads saved accounts, teachers and notices from disk.
 func newApp(file string) (*App, error) {
 	a := &App{
-		users:       map[string]User{},
-		sessions:    map[string]Session{},
-		flashes:     map[string]FlashData{},
-		attempts:    map[string]Attempts{},
-		resets:      map[string]ResetCode{},
-		file:        file,
-		frontendDir: detectFrontendDir(),
-		secure:      os.Getenv("COOKIE_SECURE") == "true",
+		users:         map[string]User{},
+		sessions:      map[string]Session{},
+		flashes:       map[string]FlashData{},
+		attempts:      map[string]Attempts{},
+		resets:        map[string]ResetCode{},
+		contactHits:   map[string][]time.Time{},
+		admissionHits: map[string][]time.Time{},
+		file:          file,
+		frontendDir:   detectFrontendDir(),
+		secure:        os.Getenv("COOKIE_SECURE") == "true",
 	}
 	if err := a.load(); err != nil {
 		return nil, err
