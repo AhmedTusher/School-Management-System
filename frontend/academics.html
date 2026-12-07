@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
   <head>
+    <!-- Page settings: title, stylesheets and scripts -->
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title data-bn="শিক্ষা কার্যক্রম | এস. এম. পাইলট মডেল স্কুল">
@@ -13,8 +14,10 @@
     <script src="script.js" defer></script>
   </head>
   <body class="school-page">
+    <!-- ========== SITE HEADER (same on every page) ========== -->
     <header class="shared-page-header">
       <nav class="navbar">
+        <!-- Menu button: opens the sidebar menu on small screens -->
         <button
           class="menu-btn"
           id="menuBtn"
@@ -26,6 +29,7 @@
           <span></span><span></span><span></span>
         </button>
 
+        <!-- School logo and name: links back to the home page -->
         <a
           class="logo"
           href="home.html#home"
@@ -42,6 +46,7 @@
           >
         </a>
 
+        <!-- Main menu: links to every page. data-bn holds the Bangla text used by language.js -->
         <ul class="menu" id="menu">
           <li class="menu-head">
             <button
@@ -62,6 +67,7 @@
           <li><a href="gallery.html" data-bn="গ্যালারি">Gallery</a></li>
           <li><a href="contact.html" data-bn="যোগাযোগ">Contact</a></li>
         </ul>
+        <!-- Language button (English / Bangla) and Login button -->
         <button
           class="language-toggle"
           id="languageToggle"
@@ -73,10 +79,14 @@
         ><a class="student-login" href="student-login.html">Login</a>
       </nav>
     </header>
+    <!-- ========== END SITE HEADER ========== -->
+    <!-- ========== MAIN PAGE CONTENT ========== -->
     <main class="school-page-main">
+      <!-- Page title -->
       <div class="page-intro">
         <h1 data-bn="শিক্ষার্থীদের শিক্ষা তথ্য">Student academic resources</h1>
       </div>
+      <!-- Panel: tells students to log in to see their academic information -->
       <section class="info-panel">
         <h2 data-bn="শিক্ষার্থী লগইন প্রয়োজন">Student login required</h2>
         <p
@@ -88,6 +98,8 @@
         <a class="page-link" href="/login" data-bn="লগইন করুন →">Log in →</a>
       </section>
     </main>
+    <!-- ========== END MAIN PAGE CONTENT ========== -->
+    <!-- ========== FOOTER ========== -->
     <footer class="school-page-footer">
       S. M. Pilot Model School · Established 1948
     </footer>
