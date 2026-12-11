@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Our Proud Alumni | S. M. Pilot Model School</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="school-pages.css" />
+    <link rel="stylesheet" href="language.css" />
+    <script src="language.js" defer></script>
+    <script src="script.js" defer></script>
+    <script src="js/alumni.js" defer></script>
+  </head>
+  <body class="school-page alumni-page">
+    <header class="shared-page-header">
+      <nav class="navbar">
+        <button class="menu-btn" id="menuBtn" aria-label="Open menu" data-label="Menu" aria-controls="menu" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+        <a class="logo" href="home.html#home" aria-label="S. M. Pilot Model School home">
+          <img src="images/logo.png" alt="S. M. Pilot Model School crest" width="64" height="64" />
+          <span class="brand-text">S. M. Pilot<span class="brand-subtitle">Model School</span></span>
+        </a>
+        <ul class="menu" id="menu">
+          <li class="menu-head"><button class="menu-close" id="menuClose" aria-label="Close menu" data-label="Cross">&times;</button></li>
+          <li><a href="home.html#home" data-bn="প্রচ্ছদ">Home</a></li>
+          <li><a href="about.html" data-bn="আমাদের সম্পর্কে">About</a></li>
+          <li><a href="teachers.html" data-bn="শিক্ষকবৃন্দ">Teachers</a></li>
+          <li><a href="achievements.html" data-bn="অর্জন">Achievements</a></li>
+          <li><a href="admission.html" data-bn="ভর্তি">Admission</a></li>
+          <li><a href="notice.html" data-bn="বিজ্ঞপ্তি">Notice</a></li>
+          <li><a href="alumni.html" aria-current="page" data-bn="প্রাক্তন শিক্ষার্থী">Alumni</a></li>
+          <li><a href="gallery.html" data-bn="গ্যালারি">Gallery</a></li>
+          <li><a href="contact.html" data-bn="যোগাযোগ">Contact</a></li>
+        </ul>
+        <button class="language-toggle" id="languageToggle" type="button" lang="bn" aria-label="Switch language">বাংলা</button>
+        <a class="student-login" href="student-login.html">Login</a>
+      </nav>
+    </header>
+
+    <main class="school-page-main alumni-main">
+      <section class="alumni-hero" aria-labelledby="alumniHeroTitle">
+        <div class="alumni-hero-copy">
+          <p class="eyebrow" data-bn="আমাদের গর্বিত প্রাক্তন শিক্ষার্থী">Our school community</p>
+          <h1 id="alumniHeroTitle" data-bn="আমাদের গর্বিত প্রাক্তন শিক্ষার্থী">Our Proud Alumni</h1>
+          <p class="alumni-tagline" data-bn="একবার পাইলটিয়ান, সবসময় পাইলটিয়ান।">Once a Pilotian, Always a Pilotian.</p>
+          <p class="alumni-welcome" data-bn="এস. এম. পাইলট মডেল স্কুলের প্রাক্তন শিক্ষার্থীরা সারা বিশ্বে শিক্ষা, পেশা ও সমাজে অবদান রাখছেন। আমাদের প্রাক্তন শিক্ষার্থী পরিবারের সঙ্গে যুক্ত থাকুন এবং আপনার পথচলা সবার সঙ্গে ভাগ করুন।">
+            From classrooms in Bancharampur to communities around the world, our alumni carry the spirit of S. M. Pilot Model School with them. Reconnect with your school community and share where your journey has taken you.
+          </p>
+          <a class="alumni-register-button" href="alumni-registration.html" data-bn="প্রাক্তন শিক্ষার্থী হিসেবে নিবন্ধন করুন">Register as Alumni <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="alumni-hero-mark" aria-hidden="true"><span>SM</span><small>PILOTIAN</small></div>
+      </section>
+
+      <section class="alumni-directory-section" aria-labelledby="alumniDirectoryTitle">
+        <div class="alumni-section-heading">
+          <div>
+            <p class="eyebrow" data-bn="আমাদের বিশ্বব্যাপী পরিবার">Our global family</p>
+            <h2 id="alumniDirectoryTitle" data-bn="প্রাক্তন শিক্ষার্থী ডিরেক্টরি">Alumni Directory</h2>
+          </div>
+          <p id="alumniCount" class="alumni-count" aria-live="polite"></p>
+        </div>
+
+        <div class="alumni-directory-tools">
+          <div class="alumni-search-wrap">
+            <label class="alumni-search-label" for="alumniSearch" data-bn="নাম বা বিশ্ববিদ্যালয় দিয়ে খুঁজুন">Search by name or university</label>
+            <label class="alumni-search">
+              <span aria-hidden="true">⌕</span>
+              <input id="alumniSearch" type="search" placeholder="Search alumni…" autocomplete="off" />
+            </label>
+          </div>
+          <label class="alumni-filter-label" for="alumniUniversityFilter" data-bn="বিশ্ববিদ্যালয় অনুযায়ী ফিল্টার">Filter by university
+            <select id="alumniUniversityFilter"><option value="">All universities</option></select>
+          </label>
+        </div>
+
+        <p id="alumniDirectoryMessage" class="alumni-directory-message" role="status" aria-live="polite">Loading approved alumni…</p>
+        <div id="alumniDirectory" class="alumni-directory" aria-live="polite"></div>
+      </section>
+    </main>
+
+    <footer class="school-page-footer">S. M. Pilot Model School · Bancharampur, Brahmanbaria, Bangladesh</footer>
+  </body>
+</html>

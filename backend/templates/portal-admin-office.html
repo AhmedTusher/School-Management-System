@@ -536,4 +536,92 @@
           </section>
         </div>
     {{end}}
+        {{if eq .Tab "alumni"}}
+        <div class="section-divider-title">
+          <div>
+            <span class="eyebrow" data-bn="প্রাক্তন শিক্ষার্থী">Alumni</span>
+            <h2 data-bn="প্রাক্তন শিক্ষার্থীদের নিবন্ধন পর্যালোচনা">Alumni Management</h2>
+          </div>
+          <a class="external-page-link" href="/alumni.html" target="_blank">View public Alumni page ↗</a>
+        </div>
+        <section class="portal-card">
+          <h2>Registrations ({{len .AlumniRegistrations}})</h2>
+          <div class="student-db-toolbar" style="margin:14px 0">
+            <div><label for="alumniAdminSearch">Search by name or university</label><input id="alumniAdminSearch" type="search" oninput="filterAlumniRegistrations()" placeholder="Search registrations"></div>
+            <div><label for="alumniAdminStatus">Filter by status</label>
+              <select id="alumniAdminStatus" onchange="filterAlumniRegistrations()">
+                <option value="">All statuses</option>
+                <option value="pending">Pending</option>
+                <option value="approved">Approved</option>
+                <option value="rejected">Rejected</option>
+              </select>
+            </div>
+          </div>
+          <div class="account-list">
+            {{range .AlumniRegistrations}}
+            <article class="account-row alumni-admin-row" data-alumni-name="{{.Name}}" data-alumni-university="{{.University}}" data-alumni-status="{{.Status}}">
+              <div class="row-header">
+                <h3>{{.Name}}</h3>
+                <span class="role-pill {{if eq .Status "approved"}}pill-teacher{{else if eq .Status "rejected"}}pill-warning{{else}}pill-headmaster{{end}}">{{.Status}}</span>
+              </div>
+              <p class="account-meta"><strong>Email:</strong> {{.Email}} · <strong>Submitted:</strong> {{.SubmittedAt}}</p>
+              <p><strong>University:</strong> {{.University}}</p>
+              <p><strong>Current address:</strong> {{.CurrentAddress}}</p>
+              {{if .Foreign}}<p><strong>Living abroad:</strong> {{.Foreign}}</p>{{end}}
+              {{if .CurrentlyWorkingIn}}<p><strong>Currently working in:</strong> {{.CurrentlyWorkingIn}}</p>{{end}}
+              {{if .Photo}}<p><img src="/{{.Photo}}" alt="{{.Name}} profile photo" width="88" height="88" style="width:88px;height:88px;object-fit:cover;border-radius:50%;border:2px solid #f8c985"></p>{{else}}<p class="account-meta">No profile photo assigned.</p>{{end}}
+              <form action="/admin?tab=alumni" method="post" enctype="multipart/form-data" class="row-actions">
+                <input type="hidden" name="csrf" value="{{$.CSRF}}">
+                <input type="hidden" name="action" value="alumni-photo">
+                <input type="hidden" name="alumni_id" value="{{.ID}}">
+                <label>Profile photo (JPEG, PNG or WebP, up to 5 MB)<input type="file" name="alumni_photo" accept="image/jpeg,image/png,image/webp" required></label>
+                <button class="secondary-button">{{if .Photo}}Replace photo{{else}}Upload photo{{end}}</button>
+              </form>
+              {{if eq .Status "pending"}}
+              <div class="row-actions">
+                <form action="/admin?tab=alumni" method="post">
+                  <input type="hidden" name="csrf" value="{{$.CSRF}}">
+                  <input type="hidden" name="action" value="alumni-status">
+                  <input type="hidden" name="alumni_id" value="{{.ID}}">
+                  <input type="hidden" name="status" value="approved">
+                  <button class="portal-button">Approve</button>
+                </form>
+                <form action="/admin?tab=alumni" method="post">
+                  <input type="hidden" name="csrf" value="{{$.CSRF}}">
+                  <input type="hidden" name="action" value="alumni-status">
+                  <input type="hidden" name="alumni_id" value="{{.ID}}">
+                  <input type="hidden" name="status" value="rejected">
+                  <button class="danger-button">Reject</button>
+                </form>
+              </div>
+              {{end}}
+              <form action="/admin?tab=alumni" method="post" class="row-actions" onsubmit="return confirm('Delete this alumni registration permanently?')">
+                <input type="hidden" name="csrf" value="{{$.CSRF}}">
+                <input type="hidden" name="action" value="alumni-delete">
+                <input type="hidden" name="alumni_id" value="{{.ID}}">
+                <button class="danger-button" type="submit">Delete registration</button>
+              </form>
+            </article>
+            {{else}}
+            <p class="empty-state">No alumni registrations have been submitted.</p>
+            {{end}}
+          </div>
+          <p id="alumniAdminNoResults" class="empty-state" hidden>No registrations match those filters.</p>
+        </section>
+        <script>
+          function filterAlumniRegistrations() {
+            var query = (document.getElementById('alumniAdminSearch').value || '').trim().toLocaleLowerCase();
+            var status = document.getElementById('alumniAdminStatus').value;
+            var visible = 0;
+            document.querySelectorAll('.alumni-admin-row').forEach(function (row) {
+              var haystack = (row.dataset.alumniName + ' ' + row.dataset.alumniUniversity).toLocaleLowerCase();
+              var show = (!query || haystack.indexOf(query) !== -1) && (!status || row.dataset.alumniStatus === status);
+              row.hidden = !show;
+              if (show) visible++;
+            });
+            var empty = document.getElementById('alumniAdminNoResults');
+            if (empty) empty.hidden = visible !== 0;
+          }
+        </script>
+        {{end}}
 {{end}}
