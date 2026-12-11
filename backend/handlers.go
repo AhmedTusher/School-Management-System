@@ -597,3 +597,4 @@ func (a *App) static(w http.ResponseWriter, r *http.Request) {
 	}
 	http.NotFound(w, r)
 }
+	AlumniRegistrations               []AlumniRegistration
