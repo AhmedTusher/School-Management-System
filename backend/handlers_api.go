@@ -26,6 +26,52 @@ func (a *App) servePublicAPI(w http.ResponseWriter, r *http.Request) bool {
 		_, _ = w.Write([]byte("ok"))
 		return true
 	}
+	if r.URL.Path == "/api/alumni" {
+		w.Header().Set("Cache-Control", "no-store")
+		switch r.Method {
+		case http.MethodGet:
+			w.Header().Set("Content-Type", "application/json; charset=utf-8")
+			_ = json.NewEncoder(w).Encode(a.publicAlumni())
+		case http.MethodPost:
+			var rec AlumniRegistration
+			photo := ""
+			if strings.HasPrefix(r.Header.Get("Content-Type"), "multipart/form-data") {
+				r.Body = http.MaxBytesReader(w, r.Body, 8<<20)
+				if err := r.ParseMultipartForm(6 << 20); err != nil {
+					http.Error(w, "Could not read the registration form. Please choose a JPEG, PNG or WebP photo under 5 MB and try again.", http.StatusBadRequest)
+					return true
+				}
+				rec = AlumniRegistration{Name: r.FormValue("name"), Email: r.FormValue("email"), CurrentAddress: r.FormValue("currentAddress"), University: r.FormValue("university"), Foreign: r.FormValue("foreign"), CurrentlyWorkingIn: r.FormValue("currentlyWorkingIn")}
+				var err error
+				photo, err = a.saveUploadedImage(r, "photo", "images/alumni", "al-")
+				if err != nil {
+					http.Error(w, "A valid profile photo is required (JPEG, PNG or WebP, up to 5 MB).", http.StatusBadRequest)
+					return true
+				}
+			} else {
+				r.Body = http.MaxBytesReader(w, r.Body, 16384)
+				if err := json.NewDecoder(r.Body).Decode(&rec); err != nil {
+					http.Error(w, "Invalid alumni registration data", http.StatusBadRequest)
+					return true
+				}
+			}
+			if err := a.registerAlumnus(rec, photo); err != nil {
+				a.removeAlumniPhoto(photo)
+				if err == errDuplicateAlumniEmail {
+					http.Error(w, "A registration with this email already exists.", http.StatusConflict)
+				} else {
+					http.Error(w, err.Error(), http.StatusBadRequest)
+				}
+				return true
+			}
+			w.Header().Set("Content-Type", "application/json; charset=utf-8")
+			w.WriteHeader(http.StatusCreated)
+			_ = json.NewEncoder(w).Encode(map[string]string{"message": "Your registration was received and is pending approval."})
+		default:
+			w.WriteHeader(http.StatusMethodNotAllowed)
+		}
+		return true
+	}
 	// Public list of teachers (JSON). teachers.js reads it so the page updates live.
 	if r.URL.Path == "/api/teachers" {
 		if r.Method != "GET" {

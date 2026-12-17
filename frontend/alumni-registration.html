@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Alumni Registration | S. M. Pilot Model School</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="school-pages.css" />
+    <link rel="stylesheet" href="language.css" />
+    <script src="language.js" defer></script>
+    <script src="script.js" defer></script>
+    <script src="js/alumni-registration.js" defer></script>
+  </head>
+  <body class="school-page alumni-registration-page">
+    <header class="shared-page-header">
+      <nav class="navbar">
+        <button class="menu-btn" id="menuBtn" aria-label="Open menu" data-label="Menu" aria-controls="menu" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+        <a class="logo" href="home.html#home" aria-label="S. M. Pilot Model School home">
+          <img src="images/logo.png" alt="S. M. Pilot Model School crest" width="64" height="64" />
+          <span class="brand-text">S. M. Pilot<span class="brand-subtitle">Model School</span></span>
+        </a>
+        <ul class="menu" id="menu">
+          <li class="menu-head"><button class="menu-close" id="menuClose" aria-label="Close menu" data-label="Cross">&times;</button></li>
+          <li><a href="home.html#home" data-bn="প্রচ্ছদ">Home</a></li>
+          <li><a href="about.html" data-bn="আমাদের সম্পর্কে">About</a></li>
+          <li><a href="teachers.html" data-bn="শিক্ষকবৃন্দ">Teachers</a></li>
+          <li><a href="achievements.html" data-bn="অর্জন">Achievements</a></li>
+          <li><a href="admission.html" data-bn="ভর্তি">Admission</a></li>
+          <li><a href="notice.html" data-bn="বিজ্ঞপ্তি">Notice</a></li>
+          <li><a href="alumni.html" data-bn="প্রাক্তন শিক্ষার্থী">Alumni</a></li>
+          <li><a href="gallery.html" data-bn="গ্যালারি">Gallery</a></li>
+          <li><a href="contact.html" data-bn="যোগাযোগ">Contact</a></li>
+        </ul>
+        <button class="language-toggle" id="languageToggle" type="button" lang="bn" aria-label="Switch language">বাংলা</button>
+        <a class="student-login" href="student-login.html">Login</a>
+      </nav>
+    </header>
+
+    <main class="school-page-main alumni-registration-main">
+      <a class="alumni-back-link" href="alumni.html" data-bn="← প্রাক্তন শিক্ষার্থী পাতায় ফিরে যান">← Back to Alumni</a>
+      <section class="alumni-registration-card" aria-labelledby="alumniRegistrationTitle">
+        <p class="eyebrow" data-bn="একবার পাইলটিয়ান, সবসময় পাইলটিয়ান।">Once a Pilotian, Always a Pilotian.</p>
+        <h1 id="alumniRegistrationTitle" data-bn="প্রাক্তন শিক্ষার্থী নিবন্ধন">Alumni Registration</h1>
+        <p class="alumni-registration-intro" data-bn="আপনার তথ্য স্কুল কর্তৃপক্ষ পর্যালোচনা করবে। অনুমোদিত হলে আপনার নাম এবং নির্বাচিত তথ্য প্রাক্তন শিক্ষার্থী ডিরেক্টরিতে দেখা যাবে।">
+          Share a little about your journey. The school will review your registration before adding your profile to the public directory. Your email is used for verification and is never shown publicly.
+        </p>
+        <form id="alumniRegistrationForm" class="alumni-form" novalidate>
+          <label for="alumniName" data-bn="নাম">Name <span aria-hidden="true">*</span></label>
+          <input id="alumniName" name="name" type="text" maxlength="120" autocomplete="name" required />
+
+          <label for="alumniEmail" data-bn="ইমেইল">Email <span aria-hidden="true">*</span></label>
+          <input id="alumniEmail" name="email" type="email" maxlength="254" autocomplete="email" required />
+
+          <label for="alumniAddress" data-bn="বর্তমান ঠিকানা">Current Address <span aria-hidden="true">*</span></label>
+          <textarea id="alumniAddress" name="currentAddress" rows="3" maxlength="300" autocomplete="street-address" required></textarea>
+
+          <label for="alumniUniversity" data-bn="বিশ্ববিদ্যালয়">University <span aria-hidden="true">*</span></label>
+          <input id="alumniUniversity" name="university" type="text" maxlength="160" autocomplete="organization" required />
+
+          <label for="alumniForeign" data-bn="বিদেশে বসবাস করছেন (ঐচ্ছিক)">Foreign · Currently living abroad (optional)</label>
+          <select id="alumniForeign" name="foreign">
+            <option value="">Choose an option</option>
+            <option value="Yes">Yes</option>
+            <option value="No">No</option>
+          </select>
+
+          <label for="alumniWork" data-bn="বর্তমানে যেখানে কাজ করছেন (ঐচ্ছিক)">Currently Working In (optional)</label>
+          <input id="alumniWork" name="currentlyWorkingIn" type="text" maxlength="160" autocomplete="organization-title" />
+          <label for="alumniPhoto">Profile Photo (JPEG, PNG or WebP, up to 5 MB) <span aria-hidden="true">*</span></label>
+          <input id="alumniPhoto" name="photo" type="file" accept="image/jpeg,image/png,image/webp" required />
+
+          <button class="alumni-form-submit" type="submit" data-bn="নিবন্ধন জমা দিন">Submit Registration</button>
+          <p id="alumniFormMessage" class="alumni-form-message" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+    </main>
+    <footer class="school-page-footer">S. M. Pilot Model School · Bancharampur, Brahmanbaria, Bangladesh</footer>
+  </body>
+</html>

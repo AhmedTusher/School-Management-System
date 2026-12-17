@@ -15,6 +15,7 @@ Bilingual (**English / বাংলা**) school website and four-role web porta
   - Multi-section online application form with live Class 9 group seat checks, 5 MB photo/PDF uploads, local browser draft backup, and direct office submission (`POST /api/admissions`).
 - **Notice Board (`notice.html`):** Live public notices with pinned items, category badges (`Admission`, `Examination`, `Urgent`, `General`), and PDF attachments (`/api/notices`).
 - **Achievements (`achievements.html`) & Gallery (`gallery.html`):** Live achievement cards and campus photo gallery (`/api/achievements`, `/api/gallery`).
+- **Alumni (`alumni.html`, `alumni-registration.html`):** Public approved-alumni directory and registration with profile photo upload; admin approval, rejection, photo management, and deletion (`/api/alumni`).
 - **Contact (`contact.html`):** Admin-editable phone, email, address, visiting hours, and Facebook/Instagram links (`/api/stats`), interactive visitor enquiry form (`POST /api/contacts` with per-IP rate limiting), embedded Google Map, 6 bilingual FAQ accordions, and a multi-column footer.
 - **Academics (`academics.html`) & Portal Gateway (`student-login.html`):** Direct entry points for Student and Staff logins (`/login`, `/admin/login`).
 
@@ -58,6 +59,7 @@ backend/
 
 frontend/
   home.html, about.html, teachers.html, achievements.html, admission.html,
+  alumni.html, alumni-registration.html,
   admission-process.html, admission-form.html, notice.html, gallery.html,
   contact.html, academics.html, student-login.html
   css/                          style.css, school-pages.css, language.css, home.css, about.css,
@@ -77,6 +79,8 @@ frontend/
 |---|---|
 | `GET /healthz` | Health check (`ok`) |
 | `GET /api/stats` | Home statistics, About leadership portraits/quotes, Contact details & social links |
+| `GET /api/alumni` | Approved alumni directory; omits email addresses |
+| `POST /api/alumni` | Submit an alumni registration for administrator review |
 | `GET /api/teachers` | Public teacher directory JSON |
 | `GET /api/notices` | Public notice board JSON |
 | `GET /api/gallery` | Public gallery items JSON |

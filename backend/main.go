@@ -10,6 +10,7 @@ import (
 	"net"
 	"net/http"
 	"os"
+	"path/filepath"
 	"strings"
 	"sync"
 	"time"
@@ -40,6 +41,7 @@ type App struct {
 	stats         SchoolStats
 	resultPDFs    []ResultPDFRecord
 	contacts      []ContactEnquiry
+	alumni        []AlumniRegistration
 	pwRequests    []PasswordRequest // students who asked the office for a new password
 	contactHits   map[string][]time.Time
 	admissionHits map[string][]time.Time // online applications per address in the last hour
@@ -102,6 +104,9 @@ func newApp(file string) (*App, error) {
 	if err := a.loadAdmissions(); err != nil {
 		return nil, err
 	}
+	if err := a.loadAlumni(); err != nil {
+		return nil, err
+	}
 	if err := a.loadPasswordRequests(); err != nil {
 		return nil, err
 	}
@@ -109,7 +114,8 @@ func newApp(file string) (*App, error) {
 		return nil, err
 	}
 	var err error
-	a.pages, err = template.ParseFiles(detectTemplatePath())
+	templateDir := filepath.Dir(detectTemplatePath())
+	a.pages, err = template.ParseGlob(filepath.Join(templateDir, "*.html"))
 	return a, err
 }
 

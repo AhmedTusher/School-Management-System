@@ -45,7 +45,7 @@ func (a *App) serveAdmin(w http.ResponseWriter, r *http.Request, id string, u Us
 		}
 	} else {
 		switch tab {
-		case "students", "student", "notices", "admissions", "results":
+		case "students", "student", "notices", "admissions", "results", "alumni":
 		case "teachers", "gallery", "achievements", "about", "contact":
 		case "admins":
 			if !v.IsSuperAdmin {
@@ -728,6 +728,9 @@ func (a *App) serveAdmin(w http.ResponseWriter, r *http.Request, id string, u Us
 	v.Stats = a.stats
 	v.ResultPDFs = append([]ResultPDFRecord(nil), a.resultPDFs...)
 	v.Contacts = append([]ContactEnquiry(nil), a.contacts...)
+	if tab == "alumni" {
+		v.AlumniRegistrations = append([]AlumniRegistration(nil), a.alumni...)
+	}
 	// School Admin requests are shown only to the Super Admin (the only one who may reset them).
 	v.PasswordRequests = nil
 	for _, p := range a.pwRequests {

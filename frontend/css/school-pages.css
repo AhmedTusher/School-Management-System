@@ -4,6 +4,70 @@
 
 .school-page .shared-page-header{background:#0c1930}
 
+/* Alumni directory and separate registration page. */
+.alumni-main{max-width:1420px}
+.alumni-hero{position:relative;display:flex;align-items:center;justify-content:space-between;gap:32px;overflow:hidden;min-height:360px;margin:8px 0 54px;padding:clamp(30px,6vw,76px);border:1px solid #f8c98555;border-radius:22px;background:radial-gradient(circle at 88% 20%,#315181 0,transparent 36%),linear-gradient(125deg,#10203c 0%,#172f56 60%,#0c1930 100%);box-shadow:0 22px 54px #02081755}
+.alumni-hero-copy{position:relative;z-index:1;max-width:800px}
+.alumni-hero .eyebrow,.alumni-section-heading .eyebrow,.alumni-registration-card .eyebrow{margin:0 0 10px;color:#f8c985;text-transform:uppercase;letter-spacing:.12em;font-size:.78rem;font-weight:800}
+.alumni-hero h1{margin:0;color:#fff;font-family:Georgia,serif;font-size:clamp(2.4rem,6vw,4.3rem);line-height:1.08;letter-spacing:-.035em}
+.alumni-tagline{margin:14px 0 12px;color:#f8c985!important;font-family:Georgia,serif;font-size:clamp(1.15rem,2.5vw,1.55rem)!important;font-style:italic}
+.alumni-welcome{max-width:700px;margin:0;color:#dbe6f6!important;font-size:1.04rem!important;line-height:1.8!important}
+.alumni-register-button{display:inline-flex;align-items:center;gap:12px;margin-top:26px;padding:13px 20px;border-radius:8px;background:#f8c985;color:#10203c;text-decoration:none;font-weight:800;transition:transform .18s ease,background .18s ease}
+.alumni-register-button:hover{transform:translateY(-2px);background:#ffdc9e}
+.alumni-register-button span{font-size:1.2rem}
+.alumni-hero-mark{display:grid;place-items:center;flex:none;width:190px;height:190px;border:1px solid #f8c9858a;border-radius:50%;color:#f8c985;background:linear-gradient(145deg,#ffffff0e,#ffffff02);box-shadow:0 0 0 14px #ffffff08,0 0 0 28px #ffffff05}
+.alumni-hero-mark span{align-self:end;font-family:Georgia,serif;font-size:4.2rem;font-weight:700;letter-spacing:-.1em}
+.alumni-hero-mark small{align-self:start;margin-top:-8px;font-size:.7rem;letter-spacing:.2em;font-weight:800}
+.alumni-directory-section{padding:0 0 24px}
+.alumni-section-heading{display:flex;align-items:end;justify-content:space-between;gap:20px;margin-bottom:22px}
+.alumni-section-heading h2{margin:0;color:#fff;font-family:Georgia,serif;font-size:clamp(1.8rem,4vw,2.6rem)}
+.alumni-count{margin:0;color:#f8c985!important;font-weight:700}
+.alumni-directory-tools,.alumni-count{display:none!important}
+.alumni-directory-tools{display:grid;grid-template-columns:minmax(240px,1fr) minmax(220px,.48fr);gap:16px;margin-bottom:20px;padding:16px;border:1px solid #ffffff24;border-radius:12px;background:#152b50}
+.alumni-search-wrap{display:grid;gap:6px}
+.alumni-search-label{color:#dbe6f6;font-size:.8rem;font-weight:700}
+.alumni-search{display:flex;align-items:center;gap:10px;min-width:0;padding:0 13px;border:1px solid #7186a5;border-radius:8px;background:#0c1930;color:#f8c985}
+.alumni-search>span{font-size:1.7rem;line-height:1}
+.alumni-search input,.alumni-filter-label select{width:100%;min-width:0;padding:11px 8px;border:0;outline:0;background:transparent;color:#fff;font:inherit}
+.alumni-search input::placeholder{color:#aebed5}
+.alumni-filter-label{display:grid;gap:5px;color:#dbe6f6;font-size:.8rem;font-weight:700}
+.alumni-filter-label select{padding:10px 12px;border:1px solid #7186a5;border-radius:8px;background:#0c1930}
+.alumni-filter-label option{background:#0c1930;color:#fff}
+.alumni-directory{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.alumni-profile-card{display:grid;grid-template-columns:100px minmax(0,1fr);align-items:start;gap:18px;min-height:174px;padding:22px;border:1px solid #ffffff24;border-radius:14px;background:linear-gradient(145deg,#172f56,#10213e);box-shadow:0 10px 26px #0208172a;transition:transform .18s ease,border-color .18s ease}
+.alumni-profile-card:hover{transform:translateY(-3px);border-color:#f8c98580}
+.alumni-profile-photo{position:relative;display:grid;place-items:center;width:100px;height:100px;overflow:hidden;border:2px solid #f8c98599;border-radius:50%;background:#213e6d}
+.alumni-avatar{display:grid;place-items:center;width:100%;height:100%;color:#f8c985;font-family:Georgia,serif;font-size:2rem;font-weight:700}
+.alumni-profile-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.alumni-profile-details{min-width:0}
+.alumni-profile-details h3{margin:3px 0 7px;color:#fff;font-size:1.12rem;line-height:1.35;overflow-wrap:anywhere}
+.alumni-profile-details p{margin:5px 0;color:#dbe6f6;font-size:.88rem;line-height:1.55;overflow-wrap:anywhere}
+.alumni-profile-details .alumni-profile-university{color:#f8c985;font-weight:700}
+.alumni-profile-details .alumni-profile-meta{color:#b9c9df;font-size:.82rem}
+.alumni-directory-message{padding:30px 22px;border:1px dashed #7186a5;border-radius:12px;color:#dbe6f6!important;text-align:center}
+.alumni-directory-message[hidden]{display:none}
+.alumni-registration-main{max-width:900px}
+.alumni-back-link{display:inline-block;margin:4px 0 20px;color:#f8c985;text-decoration:none;font-weight:700}
+.alumni-back-link:hover{text-decoration:underline}
+.alumni-registration-card{padding:clamp(24px,5vw,54px);border:1px solid #ffffff24;border-radius:18px;background:linear-gradient(145deg,#152b50,#10213e);box-shadow:0 20px 50px #02081744}
+.alumni-registration-card h1{margin:0;color:#fff;font-family:Georgia,serif;font-size:clamp(2rem,5vw,3rem)}
+.alumni-registration-intro{margin:14px 0 26px;color:#d7e1f1!important;line-height:1.8}
+.alumni-form{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px}
+.alumni-form label{align-self:end;color:#e5edf8;font-size:.92rem;font-weight:700}
+.alumni-form label span{color:#f8c985}
+.alumni-form input,.alumni-form textarea,.alumni-form select{width:100%;min-width:0;padding:12px 13px;border:1px solid #7186a5;border-radius:7px;background:#0c1930;color:#fff;font:inherit}
+.alumni-form input:focus,.alumni-form textarea:focus,.alumni-form select:focus{border-color:#f8c985;outline:2px solid #f8c98538}
+.alumni-form textarea{grid-column:1/-1;resize:vertical}
+.alumni-form label[for="alumniAddress"]{grid-column:1/-1}
+.alumni-form-submit{justify-self:start;grid-column:1/-1;margin-top:8px;padding:12px 22px;border:0;border-radius:7px;background:#f8c985;color:#10203c;font:inherit;font-weight:800;cursor:pointer}
+.alumni-form-submit:hover{background:#ffdc9e}
+.alumni-form-submit:disabled{opacity:.65;cursor:wait}
+.alumni-form-message{grid-column:1/-1;min-height:1.5em;margin:0;color:#dcfce7!important}
+.alumni-form-message.is-error{color:#fecaca!important}
+@media(max-width:1050px){.alumni-directory{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.alumni-hero{min-height:0;margin:0 0 38px;padding:30px}.alumni-hero-mark{width:112px;height:112px}.alumni-hero-mark span{font-size:2.7rem}.alumni-hero-mark small{font-size:.55rem}.alumni-directory-tools{grid-template-columns:1fr}.alumni-profile-card{grid-template-columns:78px minmax(0,1fr);gap:14px;padding:17px}.alumni-profile-photo{width:78px;height:78px}}
+@media(max-width:540px){.alumni-hero{padding:28px 22px}.alumni-hero-mark{display:none}.alumni-section-heading{align-items:start;flex-direction:column;gap:8px}.alumni-directory{grid-template-columns:1fr}.alumni-form{grid-template-columns:1fr}.alumni-form label[for="alumniAddress"],.alumni-form textarea,.alumni-form-submit,.alumni-form-message{grid-column:1}.alumni-registration-card{padding:24px 18px}}
+
 /* About page: readable introduction and a contrasting highlights section. */
 .about-page .about-welcome{align-items:start}
 .about-page .school-page-main p{font-size:1.1rem;line-height:1.9;color:#e5edf8}

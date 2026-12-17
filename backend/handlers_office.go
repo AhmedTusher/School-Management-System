@@ -29,6 +29,65 @@ func allowTeacherPortrait(img string) bool {
  * returns (handled, httpSent)
  */
 func (a *App) handleOfficeAction(w http.ResponseWriter, r *http.Request, u User, v *View, action string, now time.Time, tempPass, tempEmail, tempAccountType *string) (bool, bool) {
+	if action == "alumni-delete" {
+		if u.Role != "admin" && u.Role != "superadmin" {
+			http.Error(w, "School administrator access required", http.StatusForbidden)
+			return true, true
+		}
+		if err := a.deleteAlumnus(strings.TrimSpace(r.FormValue("alumni_id"))); err != nil {
+			v.Error = err.Error()
+		} else {
+			v.Success = "Alumni registration deleted."
+		}
+		return true, false
+	}
+	if action == "alumni-status" {
+		if u.Role != "admin" && u.Role != "superadmin" {
+			http.Error(w, "School administrator access required", http.StatusForbidden)
+			return true, true
+		}
+		status := strings.ToLower(strings.TrimSpace(r.FormValue("status")))
+		if err := a.setAlumniStatus(strings.TrimSpace(r.FormValue("alumni_id")), status); err != nil {
+			v.Error = err.Error()
+		} else {
+			v.Success = "Alumni registration marked " + status + "."
+		}
+		return true, false
+	}
+	if action == "alumni-photo" {
+		if u.Role != "admin" && u.Role != "superadmin" {
+			http.Error(w, "School administrator access required", http.StatusForbidden)
+			return true, true
+		}
+		id := strings.TrimSpace(r.FormValue("alumni_id"))
+		index := -1
+		for i := range a.alumni {
+			if a.alumni[i].ID == id {
+				index = i
+				break
+			}
+		}
+		if index < 0 {
+			v.Error = "Alumni registration not found."
+			return true, false
+		}
+		photo, err := a.saveUploadedImage(r, "alumni_photo", "images/alumni", "al-")
+		if err != nil {
+			v.Error = "Choose a valid JPEG, PNG or WebP photo up to 5 MB."
+			return true, false
+		}
+		oldPhoto := a.alumni[index].Photo
+		a.alumni[index].Photo = photo
+		if err := a.saveAlumni(); err != nil {
+			a.alumni[index].Photo = oldPhoto
+			a.removeAlumniPhoto(photo)
+			v.Error = "Unable to save alumni photo."
+			return true, false
+		}
+		a.removeAlumniPhoto(oldPhoto)
+		v.Success = "Alumni photo updated."
+		return true, false
+	}
 
 	// ----------------------------------------------------------------
 	// Teachers directory & login accounts
