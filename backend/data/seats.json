@@ -1,0 +1,30 @@
+{
+  "classes": {
+    "10": 5,
+    "2": 18,
+    "3": 12,
+    "4": 0,
+    "5": 9,
+    "6": 40,
+    "7": 15,
+    "8": 0,
+    "9": 8
+  },
+  "groups": {
+    "business": 0,
+    "humanities": 3,
+    "science": 5
+  },
+  "dates": {
+    "classes": "01 Jan 2027",
+    "deadline": "15 Dec 2026",
+    "exam": "22 Dec 2026",
+    "open": "15 Nov 2026",
+    "results": "28 Dec 2026"
+  },
+  "files": {
+    "form": "downloads/results/res-c282ea693cdd.pdf",
+    "policy": "",
+    "prospectus": "downloads/results/res-acd4ac0f69a0.pdf"
+  }
+}

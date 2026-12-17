@@ -113,6 +113,15 @@ func (a *App) render(w http.ResponseWriter, v View) {
 }
 
 // Runs for every request to the website.
+//কেউ ওয়েবসাইটে এলে প্রথমে ServeHTTP চলে।
+
+//ছবি, নোটিশ, সাধারণ পাতা চাইলে সরাসরি দিয়ে দেয়।
+
+//লগইন বা admin পাতা হলে আরও পরীক্ষা করে।
+
+//ফর্ম জমা দিলে দেখে ফর্মটা আমাদের নিজের ওয়েবসাইট থেকে এসেছে কি না। বাইরের হলে বাতিল করে।
+
+//ফর্ম খুব বড় হলেও বাতিল করে।"
 func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("X-Content-Type-Options", "nosniff")
 	w.Header().Set("Referrer-Policy", "same-origin")

@@ -1,0 +1,82 @@
+[
+  {
+    "id": "t-1",
+    "name": "Mohammad Atikur Rahman",
+    "role": "Head Teacher",
+    "subject": "Administration",
+    "qualification": "M.A., M.Ed.",
+    "email": "headteacher@smpilot.edu.bd",
+    "image": "images/teachers/sample-teacher-1.png",
+    "isHead": true
+  },
+  {
+    "id": "t-2",
+    "name": "Farzana Akter",
+    "role": "Assistant teacher",
+    "subject": "Bangla",
+    "qualification": "M.A., B.Ed.",
+    "email": "farzana.bangla@smpilot.edu.bd",
+    "image": "images/teachers/sample-teacher-2-hijab.png",
+    "isHead": false
+  },
+  {
+    "id": "t-3",
+    "name": "Md. Rafiqul Islam",
+    "role": "Assistant teacher",
+    "subject": "English",
+    "qualification": "M.A., B.Ed.",
+    "email": "rafiqul.english@smpilot.edu.bd",
+    "image": "images/teachers/sample-teacher-3.png",
+    "isHead": false
+  },
+  {
+    "id": "t-4",
+    "name": "Rahima Begum",
+    "role": "Assistant teacher",
+    "subject": "Mathematics",
+    "qualification": "M.Sc., B.Ed.",
+    "email": "teacher@smpilot.edu.bd",
+    "image": "images/teachers/sample-teacher-4.png",
+    "isHead": false
+  },
+  {
+    "id": "t-5",
+    "name": "Kamrul Hasan",
+    "role": "Assistant teacher",
+    "subject": "Science",
+    "qualification": "M.Sc., B.Ed.",
+    "email": "kamrul.science@smpilot.edu.bd",
+    "image": "images/teachers/sample-teacher-5.png",
+    "isHead": false
+  },
+  {
+    "id": "t-6",
+    "name": "Nusrat Jahan",
+    "role": "Assistant teacher",
+    "subject": "ICT",
+    "qualification": "B.Sc. (CSE)",
+    "email": "nusrat.ict@smpilot.edu.bd",
+    "image": "images/teachers/sample-teacher-6-hijab.png",
+    "isHead": false
+  },
+  {
+    "id": "t-7",
+    "name": "Anwarul Haque",
+    "role": "Assistant teacher",
+    "subject": "Social Studies",
+    "qualification": "M.S.S., B.Ed.",
+    "email": "anwarul.social@smpilot.edu.bd",
+    "image": "images/teachers/sample-teacher-7.png",
+    "isHead": false
+  },
+  {
+    "id": "t-d56b9337",
+    "name": "Muhammad ali",
+    "role": "Assistant teacher",
+    "subject": "ICT",
+    "qualification": "M.Sc., B.Ed.",
+    "email": "ali@smpilot.edu.bd",
+    "image": "images/teachers/sample-teacher-3.png",
+    "isHead": false
+  }
+]
