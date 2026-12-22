@@ -1,4 +1,5 @@
 {{define "portal-admin-overview"}}
+{{template "pw-requests" .}}
 {{if and (not .IsTeacher) (eq .Tab "")}}
 <div class="overview-grid">
   <a class="overview-card" href="/admin?tab=students"><span class="overview-count">{{len .Students}}</span><strong>Students</strong><span>Database, profiles and parent contacts</span></a>

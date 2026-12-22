@@ -60,6 +60,7 @@ type SchoolStats struct {
 	Established           int               `json:"established"`
 	RoutinePDFs           map[string]string `json:"routinePdfs,omitempty"`
 	RoutineUpdated        map[string]string `json:"routineUpdated,omitempty"` // class -> upload date
+	CalendarPDF           string            `json:"calendarPdf,omitempty"`
 	ChairpersonName       string            `json:"chairpersonName,omitempty"`
 	ChairpersonRole       string            `json:"chairpersonRole,omitempty"`
 	ChairpersonMessage    string            `json:"chairpersonMessage,omitempty"`

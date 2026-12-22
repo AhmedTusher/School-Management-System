@@ -263,6 +263,18 @@
       </div>
     </section>
     {{end}}
+    {{if .Profile.ResultQuestions}}
+    <section class="portal-card" style="margin-bottom:20px">
+      <h2>Student Result Questions ({{len .Profile.ResultQuestions}})</h2>
+      <p class="card-desc">Questions submitted by {{.Profile.Name}} from the student profile.</p>
+      <div class="account-list">
+        {{range .Profile.ResultQuestions}}<article class="account-row">
+          <p class="notice-summary-text">{{.Message}}</p>
+          <p class="account-email">{{.ID}} · Submitted: {{.SubmittedAt}}</p>
+        </article>{{end}}
+      </div>
+    </section>
+    {{end}}
     {{if or (eq .Profile.Class "9") (eq .Profile.Class "10")}}
     <form class="portal-card student-group-form" style="margin-bottom:20px"
       action="/admin?tab=student&amp;email={{.Profile.Email}}" method="post"><input type="hidden" name="csrf"

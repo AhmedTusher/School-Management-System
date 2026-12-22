@@ -566,6 +566,7 @@
               </div>
               <p class="account-meta"><strong>Email:</strong> {{.Email}} · <strong>Submitted:</strong> {{.SubmittedAt}}</p>
               <p><strong>University:</strong> {{.University}}</p>
+              <p><strong>Batch year:</strong> {{if .BatchYear}}{{.BatchYear}}{{else}}Not provided{{end}}</p>
               <p><strong>Current address:</strong> {{.CurrentAddress}}</p>
               {{if .Foreign}}<p><strong>Living abroad:</strong> {{.Foreign}}</p>{{end}}
               {{if .CurrentlyWorkingIn}}<p><strong>Currently working in:</strong> {{.CurrentlyWorkingIn}}</p>{{end}}

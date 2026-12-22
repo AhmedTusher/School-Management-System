@@ -12,6 +12,8 @@ package main
 
 import (
 	"crypto/subtle"
+	"encoding/json"
+	"html/template"
 	"log"
 	"net"
 	"net/http"
@@ -76,6 +78,10 @@ type View struct {
 	MaskedEmergencyPhone              string
 	MaskedBirthReg                    string
 	ExamSummaries                     []ExamSummary
+	HalfYearlyResults                 []ResultDisplay
+	FinalResults                      []ResultDisplay
+	HalfYearlyPercent                 int
+	FinalPercent                      int
 	AttendancePercent                 string // e.g. "87.5%", empty when nothing recorded
 	ClassRankLabel                    string // rank in the latest exam, e.g. "3rd of 42"
 	ClassRankExam                     string
@@ -84,6 +90,15 @@ type View struct {
 	StudentNotices                    []StudentNotice // bell notifications
 	MarkSheets                        []MarkSheet     // admin mark entry, one per exam
 	AdmissionFiles                    []AdmissionFileRow
+	AlumniRegistrations               []AlumniRegistration
+	AttendanceJSON                    template.JS
+}
+
+type ResultDisplay struct {
+	Subject    string
+	Marks      int
+	Grade      string
+	GradePoint float64
 }
 
 // A phone number may have digits, +, -, spaces and brackets (6-20 characters).
@@ -107,21 +122,41 @@ func validBloodGroup(g string) bool {
 // Fills the HTML template with the View data and sends it to the browser.
 func (a *App) render(w http.ResponseWriter, v View) {
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	if err := a.pages.Execute(w, v); err != nil {
+	if err := a.pages.ExecuteTemplate(w, "portal.html", v); err != nil {
 		log.Print(err)
 	}
 }
 
+func attendanceCalendarJSON(records []AttendanceRecord, subjects []Subject, now time.Time) template.JS {
+	type attendanceItem struct {
+		Date    string `json:"d"`
+		Subject string `json:"s"`
+		Status  string `json:"st"`
+	}
+	type attendanceData struct {
+		Records      []attendanceItem `json:"records"`
+		Subjects     []string         `json:"subjects"`
+		DefaultMonth string           `json:"defaultMonth"`
+	}
+	data := attendanceData{
+		Records:      make([]attendanceItem, 0, len(records)),
+		Subjects:     make([]string, 0, len(subjects)),
+		DefaultMonth: now.Format("2006-01"),
+	}
+	for _, record := range records {
+		data.Records = append(data.Records, attendanceItem{record.Date, record.Subject, record.Status})
+	}
+	for _, subject := range subjects {
+		data.Subjects = append(data.Subjects, subject.Name)
+	}
+	raw, err := json.Marshal(data)
+	if err != nil {
+		return template.JS(`{"records":[],"subjects":[],"defaultMonth":""}`)
+	}
+	return template.JS(raw)
+}
+
 // Runs for every request to the website.
-//কেউ ওয়েবসাইটে এলে প্রথমে ServeHTTP চলে।
-
-//ছবি, নোটিশ, সাধারণ পাতা চাইলে সরাসরি দিয়ে দেয়।
-
-//লগইন বা admin পাতা হলে আরও পরীক্ষা করে।
-
-//ফর্ম জমা দিলে দেখে ফর্মটা আমাদের নিজের ওয়েবসাইট থেকে এসেছে কি না। বাইরের হলে বাতিল করে।
-
-//ফর্ম খুব বড় হলেও বাতিল করে।"
 func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("X-Content-Type-Options", "nosniff")
 	w.Header().Set("Referrer-Policy", "same-origin")
@@ -478,7 +513,20 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 		if r.Method == "POST" && r.URL.Path == "/student" {
 			action := strings.TrimSpace(r.FormValue("action"))
-			if action == "request-correction" {
+			if action == "submit-result-question" {
+				message := strings.TrimSpace(r.FormValue("result_question"))
+				if message == "" || len([]rune(message)) > 500 {
+					v.Error = "Enter a result question (up to 500 characters)."
+				} else {
+					question := ResultQuestion{ID: "RQ-" + strings.ToUpper(token()[:6]), Message: message, SubmittedAt: now.Format("2006-01-02 15:04")}
+					u.ResultQuestions = append([]ResultQuestion{question}, u.ResultQuestions...)
+					if err := a.put(u); err != nil {
+						v.Error = "Unable to submit your result question."
+					} else {
+						v.Success = "Your result question was sent to the school office."
+					}
+				}
+			} else if action == "request-correction" {
 				field := strings.TrimSpace(r.FormValue("correction_field"))
 				details := strings.TrimSpace(r.FormValue("correction_details"))
 				if field == "" || len(field) > 80 || details == "" || len(details) > 400 {
@@ -524,6 +572,24 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 		v.ExamSummaries = a.examSummaries(u)
+		for _, result := range u.Results {
+			grade := gradeForMarks(result.Marks)
+			display := ResultDisplay{Subject: result.Subject, Marks: result.Marks, Grade: grade, GradePoint: gradePoint(grade)}
+			switch result.Exam {
+			case "Half-Yearly Examination":
+				v.HalfYearlyResults = append(v.HalfYearlyResults, display)
+				v.HalfYearlyPercent += result.Marks
+			case "Annual Examination", "Final Examination":
+				v.FinalResults = append(v.FinalResults, display)
+				v.FinalPercent += result.Marks
+			}
+		}
+		if len(v.HalfYearlyResults) > 0 {
+			v.HalfYearlyPercent /= len(v.HalfYearlyResults)
+		}
+		if len(v.FinalResults) > 0 {
+			v.FinalPercent /= len(v.FinalResults)
+		}
 		if len(v.ExamSummaries) > 0 && v.ExamSummaries[0].RankLabel != "" {
 			v.ClassRankLabel = v.ExamSummaries[0].RankLabel
 			v.ClassRankExam = v.ExamSummaries[0].Exam
@@ -544,6 +610,9 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			v.Tab = "attendance"
 			v.Title = "Your attendance"
 		}
+	}
+	if u.Role == "student" && (r.URL.Path == "/student" || r.URL.Path == "/student/attendance") {
+		v.AttendanceJSON = attendanceCalendarJSON(v.Attendance, v.Subjects, now)
 	}
 	a.render(w, v)
 }
@@ -575,7 +644,7 @@ func (a *App) static(w http.ResponseWriter, r *http.Request) {
 		allowed = ext == ".png" || ext == ".jpg" || ext == ".jpeg" || ext == ".webp" || ext == ".svg" || ext == ".pdf" || ext == ".html"
 	}
 	clean := filepath.Clean(p)
-	if !allowed || clean != p || strings.HasPrefix(clean, ".") {
+	if !allowed || filepath.ToSlash(clean) != p || strings.HasPrefix(clean, ".") {
 		http.NotFound(w, r)
 		return
 	}
@@ -589,11 +658,11 @@ func (a *App) static(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	for _, target := range candidates {
-		resolved, err := filepath.EvalSymlinks(target)
-		if err != nil || resolved != filepath.Clean(target) {
+		absTarget, absErr := filepath.Abs(target)
+		if absErr != nil {
 			continue
 		}
-		info, err := os.Stat(target)
+		info, err := os.Stat(absTarget)
 		if err != nil || info.IsDir() {
 			continue
 		}
@@ -601,10 +670,8 @@ func (a *App) static(w http.ResponseWriter, r *http.Request) {
 		if strings.HasSuffix(strings.ToLower(p), ".pdf") {
 			w.Header().Set("X-Frame-Options", "SAMEORIGIN")
 		}
-		http.ServeFile(w, r, target)
+		http.ServeFile(w, r, absTarget)
 		return
 	}
 	http.NotFound(w, r)
-	//changed
 }
-	
