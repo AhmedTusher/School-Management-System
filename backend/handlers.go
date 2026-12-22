@@ -605,4 +605,5 @@ func (a *App) static(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	http.NotFound(w, r)
+	//changed
 }
