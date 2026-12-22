@@ -1,0 +1,56 @@
+[
+  {
+    "id": "ach-9bb80871",
+    "title": "xyz",
+    "category": "yxz",
+    "awardYear": 0,
+    "recipientName": "",
+    "description": "xyz",
+    "imagePath": "images/gallery/g-45651b4682d4.jpg"
+  },
+  {
+    "id": "ach-default-1",
+    "title": "Top in the upazila — SSC 2026",
+    "category": "SSC · 2026",
+    "awardYear": 0,
+    "recipientName": "",
+    "description": "Our school again led the upazila in SSC 2026, with a 97.89% pass rate and 14 students achieving GPA 5 (A+).",
+    "imagePath": "images/21.jpg"
+  },
+  {
+    "id": "ach-default-2",
+    "title": "District-level swimming achievement",
+    "category": "Swimming · 2026",
+    "awardYear": 0,
+    "recipientName": "",
+    "description": "Congratulations to Manju, second runner-up in district-level freestyle, breaststroke and backstroke events at the 2026 Summer Sports Competition.",
+    "imagePath": "images/4.jpg"
+  },
+  {
+    "id": "ach-default-3",
+    "title": "Book Reading Programme · 2026",
+    "category": "Academics · 2026",
+    "awardYear": 0,
+    "recipientName": "",
+    "description": "Upazila-level results of the 2026 Book Reading Programme. Congratulations to our four award winners: Md. Akib Ahmed (1st, Group B), Sujoy Saha Mugdha (2nd, Group A), Abdullah Al Alvi (3rd, Group A), and Tasnim Haque Marzia (4th, Group A).",
+    "imagePath": "images/24.jpg"
+  },
+  {
+    "id": "ach-default-4",
+    "title": "District chess runner-up · 2026",
+    "category": "Sports · 2026",
+    "awardYear": 0,
+    "recipientName": "",
+    "description": "Jubayer earned runner-up at district level in the Class 9–10 chess group of the 2026 Summer Sports Competition.",
+    "imagePath": "images/23.jpg"
+  },
+  {
+    "id": "ach-default-5",
+    "title": "First place in science \u0026 innovation",
+    "category": "Innovation · 2026",
+    "awardYear": 0,
+    "recipientName": "",
+    "description": "Our school won first place in the “Startup, Science Project and Innovation Idea Showcasing” programme organised by the Secondary and Higher Education Division, Bancharampur, Brahmanbaria.",
+    "imagePath": "images/22.jpg"
+  }
+]

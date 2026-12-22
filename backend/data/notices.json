@@ -1,0 +1,38 @@
+[
+  {
+    "id": "n-deb7bff2",
+    "title": "Annual Exam",
+    "category": "General",
+    "publishDate": "2026-12-11",
+    "summary": ";a;a;",
+    "attachment": "",
+    "isPinned": false
+  },
+  {
+    "id": "n-1",
+    "title": "2027 Academic Session Admission Schedule",
+    "category": "Admission",
+    "publishDate": "2026-11-05",
+    "summary": "Applications for Classes 1–9 are now open. Class 1 selection is by digital lottery; Classes 2–9 require a written admission test.",
+    "attachment": "downloads/admission-policy-2027.pdf",
+    "isPinned": true
+  },
+  {
+    "id": "n-2",
+    "title": "Annual Examination 2026 Routine \u0026 Guidelines",
+    "category": "Examination",
+    "publishDate": "2026-11-01",
+    "summary": "Annual examinations for Classes 1–9 will commence from November 24, 2026. Students are requested to collect their admit cards from the school office.",
+    "attachment": "",
+    "isPinned": false
+  },
+  {
+    "id": "n-3",
+    "title": "Winter Timings \u0026 Morning Assembly Notice",
+    "category": "General",
+    "publishDate": "2026-10-28",
+    "summary": "Starting November 15, morning assembly will begin at 8:30 AM and regular classes will commence at 8:45 AM.",
+    "attachment": "",
+    "isPinned": false
+  }
+]
