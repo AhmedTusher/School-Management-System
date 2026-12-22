@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="/language.css">
   <link rel="stylesheet" href="/portal.css?v=super-admin-ui-8">
   <link rel="stylesheet" href="/portal-admin.css?v=2">
-  <link rel="stylesheet" href="/portal-student.css?v=2">
+  <link rel="stylesheet" href="/portal-student.css?v=3">
   <script src="/language.js" defer></script>
   <script src="/script.js" defer></script>
   <script src="/portal.js?v=2" defer></script>
@@ -235,11 +235,12 @@
       </div>
     </div>
     {{end}}
-    {{/* Tab bar. Teachers only see Attendance Roll and Student Progress (read-only); School Admins see office tabs. */}}
+    {{/* Teacher sections */}}
     {{if .IsTeacher}}
     <nav class="admin-tabs" aria-label="Teacher sections">
       <a href="/admin?tab=attendance" class="{{if eq .Tab "attendance"}}active{{end}}">Attendance Roll
         ({{.TeacherSubjectLabel}})</a>
+      <a href="/admin?tab=results" class="{{if eq .Tab "results"}}active{{end}}">Enter Results</a>
       <a href="/admin?tab=progress" class="{{if eq .Tab "progress"}}active{{end}}">Student Progress</a>
     </nav>
     {{else}}

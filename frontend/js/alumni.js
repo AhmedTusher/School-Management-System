@@ -24,7 +24,24 @@
         return;
       }
       message.hidden = true;
+      const batches = new Map();
       alumni.forEach((person) => {
+        const year = Number(person.batchYear) > 0 ? String(person.batchYear) : "unknown";
+        if (!batches.has(year)) batches.set(year, []);
+        batches.get(year).push(person);
+      });
+
+      batches.forEach((people, year) => {
+        const group = document.createElement("section");
+        group.className = "alumni-batch-group";
+        const heading = document.createElement("h3");
+        heading.className = "alumni-batch-heading";
+        heading.textContent = year === "unknown" ? "Batch year not provided" : "Batch " + year;
+        group.append(heading);
+        const batchDirectory = document.createElement("div");
+        batchDirectory.className = "alumni-batch-directory";
+
+        people.forEach((person) => {
         const card = document.createElement("article");
         card.className = "alumni-profile-card";
         const photo = document.createElement("div");
@@ -50,7 +67,10 @@
         if (person.foreign) addText(details, "p", "Living abroad: " + person.foreign, "alumni-profile-meta");
         if (person.currentlyWorkingIn) addText(details, "p", "Currently working in: " + person.currentlyWorkingIn, "alumni-profile-meta");
         card.append(details);
-        directory.append(card);
+        batchDirectory.append(card);
+        });
+        group.append(batchDirectory);
+        directory.append(group);
       });
     })
     .catch(() => {

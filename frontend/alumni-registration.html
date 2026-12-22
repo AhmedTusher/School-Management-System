@@ -58,8 +58,12 @@
 
           <label for="alumniUniversity" data-bn="বিশ্ববিদ্যালয়">University <span aria-hidden="true">*</span></label>
           <input id="alumniUniversity" name="university" type="text" maxlength="160" autocomplete="organization" required />
+          <label for="alumniBatchYear" data-bn="ব্যাচের বছর">Batch Year <span aria-hidden="true">*</span></label>
+          <input id="alumniBatchYear" name="batchYear" type="number" inputmode="numeric" min="1900" step="1" placeholder="e.g. 2021" required />
+
 
           <label for="alumniForeign" data-bn="বিদেশে বসবাস করছেন (ঐচ্ছিক)">Foreign · Currently living abroad (optional)</label>
+
           <select id="alumniForeign" name="foreign">
             <option value="">Choose an option</option>
             <option value="Yes">Yes</option>

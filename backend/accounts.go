@@ -26,6 +26,12 @@ type ResultRecord struct {
 	Grade   string
 }
 
+type ResultQuestion struct {
+	ID          string
+	Message     string
+	SubmittedAt string
+}
+
 // ----------------------------------------------------------------
 // Student profile correction requests & privacy masking helpers
 // ----------------------------------------------------------------
@@ -116,17 +122,18 @@ func gradeForMarks(marks int) string {
 // Salt and Hash store the password safely - the real password is never saved.
 // MustChange is true until the user replaces a temporary password.
 type User struct {
-	Attendance []AttendanceRecord
-	Results    []ResultRecord
-	Group      string
-	Email      string
-	Name       string
-	StudentID  string
-	Class      string
-	Role       string
-	Salt       string
-	Hash       string
-	MustChange bool
+	Attendance      []AttendanceRecord
+	Results         []ResultRecord
+	ResultQuestions []ResultQuestion `json:"resultQuestions,omitempty"`
+	Group           string
+	Email           string
+	Name            string
+	StudentID       string
+	Class           string
+	Role            string
+	Salt            string
+	Hash            string
+	MustChange      bool
 
 	// Student profile details (optional, maintained by school administrators).
 	NameBangla         string

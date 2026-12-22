@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"sort"
 	"strings"
 	"time"
 )
@@ -27,6 +28,7 @@ type AlumniRegistration struct {
 	Email              string `json:"email"`
 	CurrentAddress     string `json:"currentAddress"`
 	University         string `json:"university"`
+	BatchYear          int    `json:"batchYear"`
 	Foreign            string `json:"foreign,omitempty"`
 	CurrentlyWorkingIn string `json:"currentlyWorkingIn,omitempty"`
 	Photo              string `json:"photo,omitempty"`
@@ -37,6 +39,7 @@ type AlumniRegistration struct {
 // PublicAlumnus intentionally has no email field.
 type PublicAlumnus struct {
 	Name               string `json:"name"`
+	BatchYear          int    `json:"batchYear,omitempty"`
 	University         string `json:"university"`
 	CurrentAddress     string `json:"currentAddress"`
 	Foreign            string `json:"foreign,omitempty"`
@@ -98,6 +101,9 @@ func (a *App) registerAlumnus(rec AlumniRegistration, photo string) error {
 	}
 	if rec.University == "" {
 		return errors.New("University is required.")
+	}
+	if rec.BatchYear < 1900 || rec.BatchYear > time.Now().Year() {
+		return errors.New("Enter a valid batch year.")
 	}
 	if len(rec.University) > 160 {
 		return errors.New("University must be 160 characters or fewer.")
@@ -181,12 +187,21 @@ func (a *App) publicAlumni() []PublicAlumnus {
 			continue
 		}
 		items = append(items, PublicAlumnus{
-			Name: rec.Name, University: rec.University,
+			Name: rec.Name, BatchYear: rec.BatchYear, University: rec.University,
 			CurrentAddress: rec.CurrentAddress, Foreign: rec.Foreign,
 			CurrentlyWorkingIn: rec.CurrentlyWorkingIn,
 			Photo:              validAlumniPhoto(rec.Photo),
 		})
 	}
+	sort.SliceStable(items, func(i, j int) bool {
+		if items[i].BatchYear == 0 || items[j].BatchYear == 0 {
+			return items[i].BatchYear != 0 && items[j].BatchYear == 0
+		}
+		if items[i].BatchYear != items[j].BatchYear {
+			return items[i].BatchYear > items[j].BatchYear
+		}
+		return strings.ToLower(items[i].Name) < strings.ToLower(items[j].Name)
+	})
 	return items
 }
 

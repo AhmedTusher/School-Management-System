@@ -13,6 +13,7 @@ import (
 	"encoding/json"
 	"net"
 	"net/http"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -41,7 +42,12 @@ func (a *App) servePublicAPI(w http.ResponseWriter, r *http.Request) bool {
 					http.Error(w, "Could not read the registration form. Please choose a JPEG, PNG or WebP photo under 5 MB and try again.", http.StatusBadRequest)
 					return true
 				}
-				rec = AlumniRegistration{Name: r.FormValue("name"), Email: r.FormValue("email"), CurrentAddress: r.FormValue("currentAddress"), University: r.FormValue("university"), Foreign: r.FormValue("foreign"), CurrentlyWorkingIn: r.FormValue("currentlyWorkingIn")}
+				batchYear, yearErr := strconv.Atoi(strings.TrimSpace(r.FormValue("batchYear")))
+				if yearErr != nil {
+					http.Error(w, "Enter a valid batch year.", http.StatusBadRequest)
+					return true
+				}
+				rec = AlumniRegistration{Name: r.FormValue("name"), Email: r.FormValue("email"), CurrentAddress: r.FormValue("currentAddress"), University: r.FormValue("university"), BatchYear: batchYear, Foreign: r.FormValue("foreign"), CurrentlyWorkingIn: r.FormValue("currentlyWorkingIn")}
 				var err error
 				photo, err = a.saveUploadedImage(r, "photo", "images/alumni", "al-")
 				if err != nil {

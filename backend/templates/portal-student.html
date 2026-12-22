@@ -60,7 +60,7 @@
                 <div class="sp-pill-row">
                   <span class="sp-hero-pill">🆔 ID {{.User.StudentID}}</span>
                   <span class="sp-hero-pill">🎓 Class {{.User.Class}}{{if .User.Group}} · {{.User.Group}}{{end}}</span>
-                  <span class="sp-hero-pill">📋 Section {{if .User.Section}}{{.User.Section}}{{else}}A{{end}}</span>
+                  <span class="sp-hero-pill">📋 Section {{if .User.Section}}{{.User.Section}}{{else}}Not set{{end}}</span>
                   <span class="sp-hero-status">● Active Student</span>
                 </div>
               </div>
@@ -77,31 +77,32 @@
               <div>
                 <span class="sp-stat-label">Student ID</span>
                 <strong class="sp-stat-val">{{.User.StudentID}}</strong>
-                <span class="sp-stat-sub">Class {{.User.Class}}{{if .User.Group}} · {{.User.Group}}{{end}} · Section {{if .User.Section}}{{.User.Section}}{{else}}A{{end}}</span>
+                <span class="sp-stat-sub">Class {{.User.Class}}{{if .User.Group}} · {{.User.Group}}{{end}} · Section {{if .User.Section}}{{.User.Section}}{{else}}Not set{{end}}</span>
               </div>
             </div>
             <button type="button" class="sp-stat-tile tile-amber sp-stat-btn" onclick="switchStudentTab('results', 'Exam results · পরীক্ষার ফলাফল', document.querySelector('[data-sp-tab=results]'))">
               <span class="sp-stat-icon">🥇</span>
               <div>
                 <span class="sp-stat-label">Class Rank</span>
-                <strong class="sp-stat-val">{{.StudentAnalytics.LatestRank}}</strong>
-                <span class="sp-stat-sub">{{.StudentAnalytics.LatestRankSub}} →</span>
+                <strong class="sp-stat-val">{{if .ClassRankLabel}}{{.ClassRankLabel}}{{else}}—{{end}}</strong>
+                <span class="sp-stat-sub">{{if .ClassRankExam}}{{.ClassRankExam}}{{else}}No exam results yet{{end}} →</span>
               </div>
             </button>
             <button type="button" class="sp-stat-tile tile-emerald sp-stat-btn" onclick="switchStudentTab('results', 'Exam results · পরীক্ষার ফলাফল', document.querySelector('[data-sp-tab=results]'))">
               <span class="sp-stat-icon">🏆</span>
               <div>
                 <span class="sp-stat-label">Latest Exam Result</span>
-                <strong class="sp-stat-val">{{.StudentAnalytics.LatestAvg}}{{if ne .StudentAnalytics.LatestGrade "—"}} ({{.StudentAnalytics.LatestGrade}}){{end}}</strong>
-                <span class="sp-stat-sub">{{if .StudentAnalytics.LatestExamLabel}}GPA {{.StudentAnalytics.LatestGPA}} · {{.StudentAnalytics.LatestExamLabel}} →{{else}}View Exam Results →{{end}}</span>
+                {{if .ExamSummaries}}{{with index .ExamSummaries 0}}<strong class="sp-stat-val">{{printf "%.1f" .Average}}%</strong>
+                <span class="sp-stat-sub">GPA {{printf "%.2f" .GPA}} · {{.Exam}} →</span>{{end}}{{else}}
+                <strong class="sp-stat-val">—</strong><span class="sp-stat-sub">View Exam Results →</span>{{end}}
               </div>
             </button>
             <button type="button" class="sp-stat-tile tile-violet sp-stat-btn" onclick="switchStudentTab('attendance', 'Attendance · উপস্থিতি', document.querySelector('[data-sp-tab=attendance]'))">
               <span class="sp-stat-icon">📅</span>
               <div>
                 <span class="sp-stat-label">Attendance Rate</span>
-                <strong class="sp-stat-val">{{.StudentAnalytics.AttendanceRate}}</strong>
-                <span class="sp-stat-sub">{{.StudentAnalytics.AttendanceSub}} →</span>
+                <strong class="sp-stat-val">{{if .AttendancePercent}}{{.AttendancePercent}}{{else}}—{{end}}</strong>
+                <span class="sp-stat-sub">Recorded attendance →</span>
               </div>
             </button>
           </div>
@@ -158,15 +159,23 @@
               <dl class="sp-kv-list">
                 <div>
                   <dt>Date of Birth</dt>
-                  <dd>{{if .User.DateOfBirth}}{{.User.DateOfBirth}}{{else}}Not set{{end}}</dd>
+                  <dd>{{if .BirthDateLabel}}{{.BirthDateLabel}}{{else}}Not set{{end}}</dd>
                 </div>
                 <div>
-                  <dt>Gender &amp; Religion</dt>
-                  <dd>{{if .User.Gender}}{{.User.Gender}}{{else}}—{{end}} · {{if .User.Religion}}{{.User.Religion}}{{else}}Islam{{end}}</dd>
+                  <dt>Roll Number</dt>
+                  <dd>{{if .User.RollNo}}{{.User.RollNo}}{{else}}Not set{{end}}</dd>
+                </div>
+                <div>
+                  <dt>Gender</dt>
+                  <dd>{{if .User.Gender}}{{.User.Gender}}{{else}}Not set{{end}}</dd>
+                </div>
+                <div>
+                  <dt>Religion</dt>
+                  <dd>{{if .User.Religion}}{{.User.Religion}}{{else}}Not set{{end}}</dd>
                 </div>
                 <div>
                   <dt>Nationality</dt>
-                  <dd>{{if .User.Nationality}}{{.User.Nationality}}{{else}}Bangladeshi{{end}}</dd>
+                  <dd>{{if .User.Nationality}}{{.User.Nationality}}{{else}}Not set{{end}}</dd>
                 </div>
                 <div>
                   <dt>Blood Group</dt>
@@ -174,11 +183,11 @@
                 </div>
                 <div>
                   <dt>Session &amp; Board</dt>
-                  <dd>{{if .User.Session}}{{.User.Session}}{{else}}2026{{end}} · {{if .User.EducationBoard}}{{.User.EducationBoard}}{{else}}Cumilla{{end}}</dd>
+                  <dd>{{if .User.Session}}{{.User.Session}}{{else}}Not set{{end}} · {{if .User.EducationBoard}}{{.User.EducationBoard}}{{else}}Not set{{end}}</dd>
                 </div>
                 <div>
                   <dt>Admission Date</dt>
-                  <dd>{{if .User.AdmissionDate}}{{.User.AdmissionDate}}{{else}}02 January 2026{{end}}</dd>
+                  <dd>{{if .User.AdmissionDate}}{{.User.AdmissionDate}}{{else}}Not set{{end}}</dd>
                 </div>
                 <div>
                   <dt>Birth Reg. No.</dt>
@@ -204,6 +213,10 @@
                   <dd>{{if .User.MotherName}}{{.User.MotherName}}{{else}}Not set{{end}}{{if .User.MotherOccupation}} <span class="sp-sub-tag">{{.User.MotherOccupation}}</span>{{end}}</dd>
                 </div>
                 <div>
+                  <dt>Guardian</dt>
+                  <dd>{{if .User.GuardianName}}{{.User.GuardianName}}{{else}}Not set{{end}}</dd>
+                </div>
+                <div>
                   <dt>Guardian Mobile</dt>
                   <dd class="mono">
                     {{if .User.ParentPhone}}
@@ -223,7 +236,7 @@
                 </div>
                 <div>
                   <dt>Email &amp; Password</dt>
-                  <dd>{{.User.Email}} · <a class="profile-password" href="/change-password" data-bn="পাসওয়ার্ড পরিবর্তন করুন">Change password →</a></dd>
+                  <dd><span class="profile-email">{{.User.Email}}</span><br><a class="profile-password" href="/change-password" data-bn="পাসওয়ার্ড পরিবর্তন করুন">Change password →</a></dd>
                 </div>
               </dl>
             </section>
@@ -308,361 +321,40 @@
           </div>
         </div>
 
-        {{/* PANEL 3: EXAM RESULTS (Separated Exams + Comparison Table + Improvement Graph) */}}
+        {{/* PANEL 3: TEACHER-ENTERED MARKS */}}
         <div id="sp-panel-results" class="sp-tab-panel" hidden>
-          {{if or .User.ReportCardPDF .ClassResultPDFs}}
-          <section class="sp-card sp-accent-blue" style="margin-bottom:20px">
-            <div class="res-pdf-bar">
-              <div>
-                <h3 class="sp-card-title" style="margin:0;border:0;padding:0"><span class="sp-title-badge badge-blue">📄</span> Official Result Sheets &amp; Report Card</h3>
-                {{if .ClassResultPDFs}}
-                <ul class="res-pdf-links">
-                  {{range .ClassResultPDFs}}
-                  <li><strong>{{.Exam}}:</strong> <a href="/{{.FilePath}}" target="_blank">{{.Title}} (PDF) ↗</a></li>
-                  {{end}}
-                </ul>
-                {{end}}
-              </div>
-              {{if .User.ReportCardPDF}}
-              <a class="sp-btn-primary" href="/{{.User.ReportCardPDF}}" target="_blank" style="text-decoration:none;display:inline-flex">📥 Download Report Card PDF{{if .User.ReportCardExam}} ({{.User.ReportCardExam}}){{end}} ↗</a>
-              {{end}}
-            </div>
-          </section>
-          {{end}}
-
-          {{if .StudentAnalytics.HasAny}}
-          <section class="res-chooser" aria-label="Choose which exam result to view">
-            <div>
-              <h3>🎯 Choose the result you want to see</h3>
-              <p>Pick one exam, the Half-Yearly vs. Year Final comparison with graphs, or show everything together.</p>
-            </div>
-            <div class="res-chooser-field">
-              <label for="resultViewSelect">Exam result</label>
-              <select id="resultViewSelect" onchange="showResultView(this.value)">
-                <option value="annual" {{if eq .StudentAnalytics.DefaultView "annual"}}selected{{end}} {{if eq .StudentAnalytics.YearFinal.Count 0}}disabled{{end}}>🏆 Year Final (Annual) Exam{{if gt .StudentAnalytics.YearFinal.Count 0}} · Rank {{.StudentAnalytics.YearFinal.RankText}}{{else}} · not published{{end}}</option>
-                <option value="halfyearly" {{if eq .StudentAnalytics.DefaultView "halfyearly"}}selected{{end}} {{if eq .StudentAnalytics.HalfYearly.Count 0}}disabled{{end}}>📘 Half-Yearly Exam{{if gt .StudentAnalytics.HalfYearly.Count 0}} · Rank {{.StudentAnalytics.HalfYearly.RankText}}{{else}} · not published{{end}}</option>
-                <option value="classtest" {{if eq .StudentAnalytics.DefaultView "classtest"}}selected{{end}} {{if eq .StudentAnalytics.ClassTest.Count 0}}disabled{{end}}>📝 Class Test{{if gt .StudentAnalytics.ClassTest.Count 0}} · Rank {{.StudentAnalytics.ClassTest.RankText}}{{else}} · not published{{end}}</option>
-                <option value="compare" {{if eq .StudentAnalytics.BothCount 0}}disabled{{end}}>⚖️ Compare Half-Yearly vs. Year Final (table &amp; graphs){{if eq .StudentAnalytics.BothCount 0}} · needs both exams{{end}}</option>
-                <option value="all">📚 Show everything</option>
-              </select>
-            </div>
-          </section>
-
-          <div class="res-kpi-grid">
-            <div class="res-kpi-card kpi-violet">
-              <div class="res-kpi-top">
-                <span class="res-kpi-label">📝 Class Test</span>
-                <span class="res-grade-badge {{.StudentAnalytics.ClassTest.OverallClass}}">{{.StudentAnalytics.ClassTest.OverallGrade}}</span>
-              </div>
-              <strong class="res-kpi-big">{{.StudentAnalytics.ClassTest.Average}}{{if ne .StudentAnalytics.ClassTest.Average "—"}}%{{end}}</strong>
-              <span class="res-kpi-sub">{{if gt .StudentAnalytics.ClassTest.Count 0}}GPA {{.StudentAnalytics.ClassTest.GPA}} · Rank {{.StudentAnalytics.ClassTest.RankText}} · {{.StudentAnalytics.ClassTest.TotalMarks}} / {{.StudentAnalytics.ClassTest.MaxMarks}}{{else}}Not published yet{{end}}</span>
-            </div>
-
-            <div class="res-kpi-card kpi-blue">
-              <div class="res-kpi-top">
-                <span class="res-kpi-label">📘 Half-Yearly Exam</span>
-                <span class="res-grade-badge {{.StudentAnalytics.HalfYearly.OverallClass}}">{{.StudentAnalytics.HalfYearly.OverallGrade}}</span>
-              </div>
-              <strong class="res-kpi-big">{{.StudentAnalytics.HalfYearly.Average}}{{if ne .StudentAnalytics.HalfYearly.Average "—"}}%{{end}}</strong>
-              <span class="res-kpi-sub">{{if gt .StudentAnalytics.HalfYearly.Count 0}}GPA {{.StudentAnalytics.HalfYearly.GPA}} · Rank {{.StudentAnalytics.HalfYearly.RankText}} · {{.StudentAnalytics.HalfYearly.TotalMarks}} / {{.StudentAnalytics.HalfYearly.MaxMarks}}{{else}}Not published yet{{end}}</span>
-            </div>
-
-            <div class="res-kpi-card kpi-emerald">
-              <div class="res-kpi-top">
-                <span class="res-kpi-label">🏆 Year Final Exam</span>
-                <span class="res-grade-badge {{.StudentAnalytics.YearFinal.OverallClass}}">{{.StudentAnalytics.YearFinal.OverallGrade}}</span>
-              </div>
-              <strong class="res-kpi-big">{{.StudentAnalytics.YearFinal.Average}}{{if ne .StudentAnalytics.YearFinal.Average "—"}}%{{end}}</strong>
-              <span class="res-kpi-sub">{{if gt .StudentAnalytics.YearFinal.Count 0}}GPA {{.StudentAnalytics.YearFinal.GPA}} · Rank {{.StudentAnalytics.YearFinal.RankText}} · {{.StudentAnalytics.YearFinal.TotalMarks}} / {{.StudentAnalytics.YearFinal.MaxMarks}}{{else}}Not published yet{{end}}</span>
-            </div>
-
-            <div class="res-kpi-card kpi-amber">
-              <div class="res-kpi-top">
-                <span class="res-kpi-label">🚀 Total Improvement</span>
-                {{if gt .StudentAnalytics.BothCount 0}}
-                <span class="res-delta-chip {{if .StudentAnalytics.OverallImproved}}delta-up{{else if .StudentAnalytics.OverallDeclined}}delta-down{{else}}delta-flat{{end}}">{{.StudentAnalytics.OverallPctText}}</span>
-                {{end}}
-              </div>
-              {{if gt .StudentAnalytics.BothCount 0}}
-              <strong class="res-kpi-big">{{.StudentAnalytics.TotalDiffText}} <small>marks</small></strong>
-              <span class="res-kpi-sub">Avg {{.StudentAnalytics.AvgDiffText}} · GPA {{.StudentAnalytics.GPADiffText}} · {{.StudentAnalytics.ImprovedCount}}/{{.StudentAnalytics.BothCount}} improved</span>
-              {{else}}
-              <strong class="res-kpi-big">—</strong>
-              <span class="res-kpi-sub">Needs both Half-Yearly &amp; Year Final</span>
-              {{end}}
-            </div>
+          <div class="result-period-grid">
+            <section class="sp-card result-period-card">
+              <h3 class="sp-card-title">Half-Yearly Examination</h3>
+              {{if .HalfYearlyResults}}
+              <div class="result-progress-label"><span>Overall progress</span><strong>{{.HalfYearlyPercent}}%</strong></div>
+              <div class="result-progress-track" role="progressbar" aria-label="Half-yearly overall progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{.HalfYearlyPercent}}"><span style="width:{{.HalfYearlyPercent}}%"></span></div>
+              <div class="result-marks-list">{{range .HalfYearlyResults}}<div class="result-mark-row"><span>{{.Subject}}</span><div class="result-mark-values"><strong>{{.Marks}}</strong><span>{{.Grade}}</span><span>GP {{printf "%.2f" .GradePoint}}</span></div></div>{{end}}</div>
+              {{else}}<p class="sp-address-text">No marks entered yet.</p>{{end}}
+            </section>
+            <section class="sp-card result-period-card">
+              <h3 class="sp-card-title">Final Examination</h3>
+              {{if .FinalResults}}
+              <div class="result-progress-label"><span>Overall progress</span><strong>{{.FinalPercent}}%</strong></div>
+              <div class="result-progress-track" role="progressbar" aria-label="Final overall progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{.FinalPercent}}"><span style="width:{{.FinalPercent}}%"></span></div>
+              <div class="result-marks-list">{{range .FinalResults}}<div class="result-mark-row"><span>{{.Subject}}</span><div class="result-mark-values"><strong>{{.Marks}}</strong><span>{{.Grade}}</span><span>GP {{printf "%.2f" .GradePoint}}</span></div></div>{{end}}</div>
+              {{else}}<p class="sp-address-text">No marks entered yet.</p>{{end}}
+            </section>
           </div>
-
-          {{/* IMPROVEMENT GRAPHS SECTION */}}
-          <section class="sp-card sp-accent-emerald" data-view="compare" style="margin-bottom:22px">
-            <div class="res-section-head">
-              <div>
-                <h3 class="sp-card-title" style="margin:0;border:0;padding:0"><span class="sp-title-badge badge-emerald">📈</span> Improvement &amp; Score Progression Graphs</h3>
-                <p class="res-section-desc">Visual breakdown of marks gained from Half-Yearly to Year Final and subject-by-subject score comparison.</p>
-              </div>
-              {{if gt .StudentAnalytics.BothCount 0}}
-              <div class="res-summary-pills">
-                <span class="res-DeltaSummary up">▲ {{.StudentAnalytics.ImprovedCount}} Improved</span>
-                {{if gt .StudentAnalytics.SteadyCount 0}}<span class="res-DeltaSummary flat">— {{.StudentAnalytics.SteadyCount}} Steady</span>{{end}}
-                {{if gt .StudentAnalytics.DeclinedCount 0}}<span class="res-DeltaSummary down">▼ {{.StudentAnalytics.DeclinedCount}} Dropped</span>{{end}}
-              </div>
-              {{end}}
-            </div>
-
-            <div class="res-charts-grid">
-              <div class="res-chart-box">
-                <div class="res-chart-title-row">
-                  <h4>Marks Improvement by Subject (Year Final − Half-Yearly)</h4>
-                  <span class="res-chart-tag tag-green">+Δ Marks Gained</span>
-                </div>
-                <div class="res-canvas-wrap">
-                  <canvas id="studentImprovementDeltaChart" aria-label="Marks improvement bar chart"></canvas>
-                </div>
-              </div>
-              <div class="res-chart-box">
-                <div class="res-chart-title-row">
-                  <h4>Half-Yearly vs. Year Final Marks Comparison</h4>
-                  <span class="res-chart-tag tag-blue">Out of 100</span>
-                </div>
-                <div class="res-canvas-wrap">
-                  <canvas id="studentExamCompareChart" aria-label="Half-Yearly vs Year Final marks chart"></canvas>
-                </div>
-              </div>
-            </div>
+          <section class="sp-card result-question-card">
+            <h3 class="sp-card-title">Question about your results?</h3>
+            <form action="/student" method="post">
+              <input type="hidden" name="csrf" value="{{.CSRF}}">
+              <input type="hidden" name="action" value="submit-result-question">
+              <label for="result_question">Write your question</label>
+              <textarea id="result_question" name="result_question" rows="4" maxlength="500" placeholder="Ask the school office about a result..." required></textarea>
+              <button class="sp-btn-primary" type="submit">Send question</button>
+            </form>
           </section>
-
-          {{/* HALF-YEARLY VS YEAR FINAL COMPARISON TABLE */}}
-          {{if .StudentAnalytics.HasComparison}}
-          <section class="sp-card sp-accent-amber" data-view="compare" style="margin-bottom:24px">
-            <div class="res-section-head">
-              <div>
-                <h3 class="sp-card-title" style="margin:0;border:0;padding:0"><span class="sp-title-badge badge-amber">⚖️</span> Half-Yearly vs. Year Final Comparison Table</h3>
-                <p class="res-section-desc">Side-by-side subject comparison measuring exact marks change and percentage growth between the two main exams.</p>
-              </div>
-            </div>
-            <div class="student-db-wrap" style="margin-top:12px">
-              <table class="student-db-table res-compare-table">
-                <thead>
-                  <tr>
-                    <th>Subject</th>
-                    <th>Half-Yearly Exam</th>
-                    <th>Year Final Exam</th>
-                    <th>Marks Change (Δ)</th>
-                    <th>Improvement Status</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {{range .StudentAnalytics.Comparison}}
-                  <tr>
-                    <td><strong>{{.Subject}}</strong></td>
-                    <td>
-                      {{if .HasHalf}}
-                      <span class="res-score-num">{{.HalfMarks}}</span>
-                      <span class="res-grade-badge {{.HalfGradeClass}}">{{.HalfGrade}}</span>
-                      {{else}}<span class="res-muted">—</span>{{end}}
-                    </td>
-                    <td>
-                      {{if .HasFinal}}
-                      <span class="res-score-num">{{.FinalMarks}}</span>
-                      <span class="res-grade-badge {{.FinalGradeClass}}">{{.FinalGrade}}</span>
-                      {{else}}<span class="res-muted">—</span>{{end}}
-                    </td>
-                    <td>
-                      {{if .HasBoth}}
-                        {{if eq .Status "improved"}}
-                        <span class="res-delta-chip delta-up">▲ {{.DiffText}} marks</span>
-                        {{else if eq .Status "declined"}}
-                        <span class="res-delta-chip delta-down">▼ {{.DiffText}} marks</span>
-                        {{else}}
-                        <span class="res-delta-chip delta-flat">— 0 marks</span>
-                        {{end}}
-                      {{else}}<span class="res-muted">Pending</span>{{end}}
-                    </td>
-                    <td>
-                      {{if .HasBoth}}
-                      <div class="res-imp-cell">
-                        <div class="res-imp-bar-track">
-                          <div class="res-imp-bar-fill fill-{{.Status}}" style="width:{{.BarPercent}}%"></div>
-                        </div>
-                        <span class="res-imp-pct text-{{.Status}}">{{.PctText}} · {{.StatusLabel}}</span>
-                      </div>
-                      {{else}}<span class="res-muted">Awaiting both exams</span>{{end}}
-                    </td>
-                  </tr>
-                  {{end}}
-                </tbody>
-                {{if gt .StudentAnalytics.BothCount 0}}
-                <tfoot>
-                  <tr class="res-tfoot-row">
-                    <td><strong>Overall ({{.StudentAnalytics.BothCount}} Comparable Subjects)</strong></td>
-                    <td><strong>{{.StudentAnalytics.HalfBothTotal}} / {{.StudentAnalytics.BothMaxMarks}}</strong> · Avg {{.StudentAnalytics.HalfBothAvg}} · GPA {{.StudentAnalytics.HalfBothGPA}}</td>
-                    <td><strong>{{.StudentAnalytics.FinalBothTotal}} / {{.StudentAnalytics.BothMaxMarks}}</strong> · Avg {{.StudentAnalytics.FinalBothAvg}} · GPA {{.StudentAnalytics.FinalBothGPA}}</td>
-                    <td>
-                      <span class="res-delta-chip {{if .StudentAnalytics.OverallImproved}}delta-up{{else if .StudentAnalytics.OverallDeclined}}delta-down{{else}}delta-flat{{end}}">
-                        {{if .StudentAnalytics.OverallImproved}}▲ {{else if .StudentAnalytics.OverallDeclined}}▼ {{end}}{{.StudentAnalytics.TotalDiffText}} marks
-                      </span>
-                    </td>
-                    <td><strong>Avg {{.StudentAnalytics.AvgDiffText}} · GPA {{.StudentAnalytics.GPADiffText}} ({{.StudentAnalytics.OverallPctText}})</strong></td>
-                  </tr>
-                </tfoot>
-                {{end}}
-              </table>
-            </div>
-          </section>
-          {{end}}
-
-          {{/* 1. YEAR FINAL (ANNUAL EXAMINATION) */}}
-          <section class="sp-card res-exam-card exam-card-emerald" data-view="annual">
-            <div class="res-exam-banner banner-emerald">
-              <div>
-                <span class="res-exam-eyebrow">Final Term Assessment</span>
-                <h3>🏆 {{.StudentAnalytics.YearFinal.Title}}</h3>
-              </div>
-              {{if gt .StudentAnalytics.YearFinal.Count 0}}
-              <div class="res-exam-stats">
-                <span>Total: <strong>{{.StudentAnalytics.YearFinal.TotalMarks}} / {{.StudentAnalytics.YearFinal.MaxMarks}}</strong></span>
-                <span>Avg: <strong>{{.StudentAnalytics.YearFinal.Average}}%</strong></span>
-                <span>GPA: <strong>{{.StudentAnalytics.YearFinal.GPA}}</strong></span>
-                <span>Class Rank: <strong>{{.StudentAnalytics.YearFinal.RankText}}</strong></span>
-                <span class="res-grade-badge {{.StudentAnalytics.YearFinal.OverallClass}}">Grade {{.StudentAnalytics.YearFinal.OverallGrade}}</span>
-              </div>
-              {{end}}
-            </div>
-            {{if gt .StudentAnalytics.YearFinal.Count 0}}
-            <div class="student-db-wrap">
-              <table class="student-db-table res-single-table">
-                <thead>
-                  <tr>
-                    <th>Subject</th>
-                    <th>Score Progress</th>
-                    <th>Marks</th>
-                    <th>Grade Point</th>
-                    <th>Letter Grade</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {{range .StudentAnalytics.YearFinal.Items}}
-                  <tr>
-                    <td><strong>{{.Subject}}</strong></td>
-                    <td><div class="res-mark-track"><div class="res-mark-fill fill-emerald" style="width:{{.Marks}}%"></div></div></td>
-                    <td><strong>{{.Marks}}</strong> <span class="res-outof">/ 100</span></td>
-                    <td><span class="mono">{{.Point}}</span></td>
-                    <td><span class="res-grade-badge {{.GradeClass}}">{{.Grade}}</span></td>
-                  </tr>
-                  {{end}}
-                </tbody>
-              </table>
-            </div>
-            {{else}}
-            <p class="sp-address-text" style="padding:16px 4px 4px">Year Final (Annual Examination) marks have not been published yet.</p>
-            {{end}}
-          </section>
-
-          {{/* 2. HALF-YEARLY EXAMINATION */}}
-          <section class="sp-card res-exam-card exam-card-blue" data-view="halfyearly">
-            <div class="res-exam-banner banner-blue">
-              <div>
-                <span class="res-exam-eyebrow">Mid-Year Term Assessment</span>
-                <h3>📘 {{.StudentAnalytics.HalfYearly.Title}}</h3>
-              </div>
-              {{if gt .StudentAnalytics.HalfYearly.Count 0}}
-              <div class="res-exam-stats">
-                <span>Total: <strong>{{.StudentAnalytics.HalfYearly.TotalMarks}} / {{.StudentAnalytics.HalfYearly.MaxMarks}}</strong></span>
-                <span>Avg: <strong>{{.StudentAnalytics.HalfYearly.Average}}%</strong></span>
-                <span>GPA: <strong>{{.StudentAnalytics.HalfYearly.GPA}}</strong></span>
-                <span>Class Rank: <strong>{{.StudentAnalytics.HalfYearly.RankText}}</strong></span>
-                <span class="res-grade-badge {{.StudentAnalytics.HalfYearly.OverallClass}}">Grade {{.StudentAnalytics.HalfYearly.OverallGrade}}</span>
-              </div>
-              {{end}}
-            </div>
-            {{if gt .StudentAnalytics.HalfYearly.Count 0}}
-            <div class="student-db-wrap">
-              <table class="student-db-table res-single-table">
-                <thead>
-                  <tr>
-                    <th>Subject</th>
-                    <th>Score Progress</th>
-                    <th>Marks</th>
-                    <th>Grade Point</th>
-                    <th>Letter Grade</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {{range .StudentAnalytics.HalfYearly.Items}}
-                  <tr>
-                    <td><strong>{{.Subject}}</strong></td>
-                    <td><div class="res-mark-track"><div class="res-mark-fill fill-blue" style="width:{{.Marks}}%"></div></div></td>
-                    <td><strong>{{.Marks}}</strong> <span class="res-outof">/ 100</span></td>
-                    <td><span class="mono">{{.Point}}</span></td>
-                    <td><span class="res-grade-badge {{.GradeClass}}">{{.Grade}}</span></td>
-                  </tr>
-                  {{end}}
-                </tbody>
-              </table>
-            </div>
-            {{else}}
-            <p class="sp-address-text" style="padding:16px 4px 4px">Half-Yearly Examination marks have not been published yet.</p>
-            {{end}}
-          </section>
-
-          {{/* 3. CLASS TEST */}}
-          <section class="sp-card res-exam-card exam-card-violet" data-view="classtest">
-            <div class="res-exam-banner banner-violet">
-              <div>
-                <span class="res-exam-eyebrow">Continuous Classroom Evaluation</span>
-                <h3>📝 {{.StudentAnalytics.ClassTest.Title}}</h3>
-              </div>
-              {{if gt .StudentAnalytics.ClassTest.Count 0}}
-              <div class="res-exam-stats">
-                <span>Total: <strong>{{.StudentAnalytics.ClassTest.TotalMarks}} / {{.StudentAnalytics.ClassTest.MaxMarks}}</strong></span>
-                <span>Avg: <strong>{{.StudentAnalytics.ClassTest.Average}}%</strong></span>
-                <span>GPA: <strong>{{.StudentAnalytics.ClassTest.GPA}}</strong></span>
-                <span>Class Rank: <strong>{{.StudentAnalytics.ClassTest.RankText}}</strong></span>
-                <span class="res-grade-badge {{.StudentAnalytics.ClassTest.OverallClass}}">Grade {{.StudentAnalytics.ClassTest.OverallGrade}}</span>
-              </div>
-              {{end}}
-            </div>
-            {{if gt .StudentAnalytics.ClassTest.Count 0}}
-            <div class="student-db-wrap">
-              <table class="student-db-table res-single-table">
-                <thead>
-                  <tr>
-                    <th>Subject</th>
-                    <th>Score Progress</th>
-                    <th>Marks</th>
-                    <th>Grade Point</th>
-                    <th>Letter Grade</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {{range .StudentAnalytics.ClassTest.Items}}
-                  <tr>
-                    <td><strong>{{.Subject}}</strong></td>
-                    <td><div class="res-mark-track"><div class="res-mark-fill fill-violet" style="width:{{.Marks}}%"></div></div></td>
-                    <td><strong>{{.Marks}}</strong> <span class="res-outof">/ 100</span></td>
-                    <td><span class="mono">{{.Point}}</span></td>
-                    <td><span class="res-grade-badge {{.GradeClass}}">{{.Grade}}</span></td>
-                  </tr>
-                  {{end}}
-                </tbody>
-              </table>
-            </div>
-            {{else}}
-            <p class="sp-address-text" style="padding:16px 4px 4px">Class Test marks have not been published yet.</p>
-            {{end}}
-          </section>
-
-          {{else}}
-          <section class="sp-card sp-accent-blue">
-            <h3 class="sp-card-title"><span class="sp-title-badge badge-blue">📊</span> Exam results · <span>পরীক্ষার ফলাফল</span></h3>
-            <p class="sp-address-text" data-bn="প্রকাশের পর আপনার পরীক্ষার ফলাফল এখানে দেখা যাবে।">Your examination results will appear here as soon as the school office publishes them.</p>
-          </section>
-          {{end}}
         </div>
-
-        {{/* PANEL 4: ATTENDANCE (subject filter + monthly calendar) */}}
+{{/* PANEL 4: ATTENDANCE (subject filter + monthly calendar) */}}
         <div id="sp-panel-attendance" class="sp-tab-panel" hidden>
-          <section class="sp-card sp-accent-emerald">
+          <section class="sp-card sp-accent-emerald sp-att-calendar">
             <div class="res-section-head">
               <div>
                 <h3 class="sp-card-title" style="margin:0;border:0;padding:0"><span class="sp-title-badge badge-emerald">📅</span> Attendance Calendar · <span>উপস্থিতির ক্যালেন্ডার</span></h3>
@@ -672,7 +364,7 @@
                 <a class="sp-btn-outline sp-btn-sm" href="/student/attendance" style="text-decoration:none">Subject summary page →</a>
                 <div class="att-overall-chip">
                   <span>Overall attendance</span>
-                  <strong>{{.StudentAnalytics.AttendanceRate}}</strong>
+                  <strong>{{if .AttendancePercent}}{{.AttendancePercent}}{{else}}—{{end}}</strong>
                 </div>
               </div>
             </div>
@@ -818,7 +510,7 @@
     </div>
     <script src="/chart.umd.min.js"></script>
     <script>
-      var STUDENT_RESULT_DATA = {{.StudentAnalytics.ChartJSON}};
+      var STUDENT_RESULT_DATA = {};
       var studentChartsRendered = false;
 
       function initStudentResultCharts() {
@@ -949,7 +641,7 @@
         });
       }
 
-      var STUDENT_ATTENDANCE_DATA = {{.StudentAnalytics.AttendanceJSON}};
+      var STUDENT_ATTENDANCE_DATA = {{.AttendanceJSON}};
       var attendanceCalReady = false;
 
       function showResultView(view) {
@@ -1197,10 +889,11 @@
       }
       showResultView();
       initAttendanceCalendar();
-      if (window.location.hash === '#results') {
-        switchStudentTab('results', 'Exam results · পরীক্ষার ফলাফল', document.querySelector('[data-sp-tab=results]'));
-      } else if (window.location.hash === '#attendance') {
+      var tab = '{{.Tab}}';
+      if (tab === 'attendance' || window.location.hash === '#attendance') {
         switchStudentTab('attendance', 'Attendance · উপস্থিতি', document.querySelector('[data-sp-tab=attendance]'));
+      } else if (window.location.hash === '#results') {
+        switchStudentTab('results', 'Exam results · পরীক্ষার ফলাফল', document.querySelector('[data-sp-tab=results]'));
       }
     </script>
           {{else if eq .Mode "attendance"}}
