@@ -1,7 +1,12 @@
 // main.go - starts the school website.
 // It creates the App (all data kept in memory + saved to files in data/),
+//এখানে Website-এর প্রয়োজনীয় Data Memory-তে রাখা হয় এবং File-এ Save করা হয়।
 // loads the page template, creates the Super Admin from environment
 // variables, and then starts the web server.
+//"This file initializes the school website, 
+// loads the necessary data, creates the required accounts,
+//  and finally starts the web server
+//SUPERADMIN_EMAIL=owner@smpilot.edu.bd SUPERADMIN_PASSWORD=MyStrongPass123 SUPERADMIN_NAME="Tusher" go run .
 package main
 
 import (
@@ -76,6 +81,7 @@ func detectTemplatePath() string {
 }
 
 // newApp builds the App and loads saved accounts, teachers and notices from disk.
+//এই অংশের কাজ হলো আগের Information Load করা এবং Website-এর Portal প্রস্তুত করা।"
 func newApp(file string) (*App, error) {
 	a := &App{
 		users:         map[string]User{},
@@ -122,6 +128,7 @@ func newApp(file string) (*App, error) {
 // ensureSuperAdmin creates the Super Admin account from environment variables.
 // The email and password are NOT written in the code, so nobody can read them
 // from GitHub. On the hosting site (Render) we set them in the dashboard.
+//"এই Function-এর কাজ হলো Environment Variables থেকে Super Admin-এর Email ও Password নিয়ে একটি Super Admin Account তৈরি করা। যদি Account আগে থেকেই থাকে, তাহলে নতুন করে তৈরি করে না।"
 func (a *App) ensureSuperAdmin() {
 	email := strings.ToLower(strings.TrimSpace(os.Getenv("SUPERADMIN_EMAIL")))
 	password := os.Getenv("SUPERADMIN_PASSWORD")

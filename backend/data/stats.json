@@ -1,0 +1,26 @@
+{
+  "totalStudents": 1850,
+  "totalTeachers": 84,
+  "totalStaff": 42,
+  "established": 1948,
+  "routinePdfs": {
+    "All": "downloads/results/res-2ef2a20fb330.pdf"
+  },
+  "routineUpdated": {
+    "All": "5 December 2026"
+  },
+  "chairpersonName": "Ferdous Ara",
+  "chairpersonRole": "Chairperson · Upazila Nirbahi Officer, Bancharampur",
+  "chairpersonMessage": "Education is part of life itself. Alongside academic learning, the school aims to support students’ personal development, creativity and confidence, helping them discover their abilities.\n\nA supportive learning environment brings together study, sports, cultural activities and co-curricular opportunities. The message emphasises developing students’ physical and mental abilities through participation and care.",
+  "chairpersonImage": "images/teachers/sample-chairperson.png",
+  "headTeacherName": "Mohammad Atikur Rahman",
+  "headTeacherRole": "Head Teacher",
+  "headTeacherMessage": "Science and information technology have an important place in education. The school’s website is intended to connect students, teachers, guardians and former students with information about learning, examinations, results and school activities.\n\nThe message calls for cooperation from teachers, students, guardians and the wider community to help learners become knowledgeable, responsible citizens and contribute to the country’s development.",
+  "headTeacherImage": "images/teachers/sample-teacher-1.png",
+  "contactPhone": "+8801111111188",
+  "contactEmail": "office@smpilot.edu.bd",
+  "contactAddress": "S. M. Pilot Model School, Bancharampur, Brahmanbaria, Bangladesh.",
+  "contactHours": "Sunday – Thursday, 9:00 AM – 4:00 PM (Closed Friday \u0026 Saturday)",
+  "contactFacebook": "https://www.facebook.com/smpilotmodelschool",
+  "contactInstagram": "https://www.instagram.com/smpilotmodelschool"
+}
