@@ -1,5 +1,8 @@
 .DS_Store
+.gocache/
 **/data/accounts.json
+backend/data/*.json
+backend/data/*.sql
 *.exe
 *.test
 *.out

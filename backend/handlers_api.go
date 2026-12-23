@@ -13,6 +13,8 @@ import (
 	"encoding/json"
 	"net"
 	"net/http"
+	"os"
+	"path/filepath"
 	"strconv"
 	"strings"
 	"time"
@@ -175,6 +177,15 @@ func (a *App) servePublicAPI(w http.ResponseWriter, r *http.Request) bool {
 		}
 		a.mu.Lock()
 		st := a.stats
+		st.TotalStudents = 0
+		for _, user := range a.users {
+			if user.Role == "student" {
+				st.TotalStudents++
+			}
+		}
+		st.TotalTeachers = len(a.teachers)
+		st.TotalStaff = len(a.officeStaff)
+		st.Established = 1948
 		a.mu.Unlock()
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		w.Header().Set("Cache-Control", "no-store")
@@ -195,6 +206,12 @@ func (a *App) servePublicAPI(w http.ResponseWriter, r *http.Request) bool {
 			return true
 		}
 		var app AdmissionApplication
+		var uploadedFiles []string
+		removeUploadedFiles := func() {
+			for _, file := range uploadedFiles {
+				_ = os.Remove(filepath.Join(a.frontendDir, filepath.FromSlash(file)))
+			}
+		}
 		if strings.HasPrefix(r.Header.Get("Content-Type"), "multipart/form-data") {
 			r.Body = http.MaxBytesReader(w, r.Body, 16<<20)
 			if err := r.ParseMultipartForm(16 << 20); err != nil {
@@ -224,14 +241,27 @@ func (a *App) servePublicAPI(w http.ResponseWriter, r *http.Request) bool {
 			app.PreviousRoll = strings.TrimSpace(r.FormValue("previousRoll"))
 			app.Category = strings.TrimSpace(r.FormValue("category"))
 			app.CategoryEvidence = strings.TrimSpace(r.FormValue("categoryEvidence"))
-			if p, err := a.saveUploadedAdmissionFile(r, "studentPhoto"); err == nil {
-				app.StudentPhoto = p
+			var uploadErr error
+			app.StudentPhoto, uploadErr = a.saveUploadedAdmissionFile(r, "studentPhoto")
+			if uploadErr == nil {
+				uploadedFiles = append(uploadedFiles, app.StudentPhoto)
 			}
-			if p, err := a.saveUploadedAdmissionFile(r, "transferCertificate"); err == nil {
-				app.TransferCertificate = p
+			if uploadErr == nil && app.Class != "1" {
+				app.TransferCertificate, uploadErr = a.saveUploadedAdmissionFile(r, "transferCertificate")
+				if uploadErr == nil {
+					uploadedFiles = append(uploadedFiles, app.TransferCertificate)
+				}
 			}
-			if p, err := a.saveUploadedAdmissionFile(r, "academicCertificate"); err == nil {
-				app.AcademicCertificate = p
+			if uploadErr == nil && app.Class != "1" {
+				app.AcademicCertificate, uploadErr = a.saveUploadedAdmissionFile(r, "academicCertificate")
+				if uploadErr == nil {
+					uploadedFiles = append(uploadedFiles, app.AcademicCertificate)
+				}
+			}
+			if uploadErr != nil {
+				removeUploadedFiles()
+				http.Error(w, "Required admission files are missing, invalid, or larger than 5 MB.", http.StatusBadRequest)
+				return true
 			}
 		} else {
 			r.Body = http.MaxBytesReader(w, r.Body, 32768)
@@ -254,6 +284,7 @@ func (a *App) servePublicAPI(w http.ResponseWriter, r *http.Request) bool {
 			}
 		}
 		if app.StudentName == "" || len(app.StudentName) > 120 || app.Class == "" || strings.TrimSpace(app.GuardianPhone) == "" {
+			removeUploadedFiles()
 			http.Error(w, "Missing required applicant fields", 400)
 			return true
 		}
@@ -261,9 +292,18 @@ func (a *App) servePublicAPI(w http.ResponseWriter, r *http.Request) bool {
 		app.ID = "APP-" + strings.ToUpper(token()[:8])
 		app.Status = "Pending"
 		app.SubmittedAt = time.Now().Format("2006-01-02 15:04")
-		a.admissions = append([]AdmissionApplication{app}, a.admissions...)
-		_ = a.saveAdmissions()
+		previousAdmissions := a.admissions
+		a.admissions = append([]AdmissionApplication{app}, previousAdmissions...)
+		saveErr := a.saveAdmissions()
+		if saveErr != nil {
+			a.admissions = previousAdmissions
+		}
 		a.mu.Unlock()
+		if saveErr != nil {
+			removeUploadedFiles()
+			http.Error(w, "Unable to save the application. Please try again later.", http.StatusInternalServerError)
+			return true
+		}
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		w.WriteHeader(http.StatusCreated)
 		_ = json.NewEncoder(w).Encode(map[string]string{"id": app.ID, "status": app.Status})
@@ -331,9 +371,17 @@ func (a *App) servePublicAPI(w http.ResponseWriter, r *http.Request) bool {
 			SubmittedAt: time.Now().Format("2006-01-02 15:04"),
 		}
 		a.mu.Lock()
-		a.contacts = append([]ContactEnquiry{rec}, a.contacts...)
-		_ = a.saveContacts()
+		previousContacts := a.contacts
+		a.contacts = append([]ContactEnquiry{rec}, previousContacts...)
+		saveErr := a.saveContacts()
+		if saveErr != nil {
+			a.contacts = previousContacts
+		}
 		a.mu.Unlock()
+		if saveErr != nil {
+			http.Error(w, "Unable to save your message. Please try again later.", http.StatusInternalServerError)
+			return true
+		}
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		w.WriteHeader(http.StatusCreated)
 		_ = json.NewEncoder(w).Encode(map[string]any{"ok": true, "id": rec.ID})

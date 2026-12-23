@@ -18,18 +18,13 @@
     <h2 data-bn="হোম পেজের পরিসংখ্যান">Home Page Statistics (“School at a Glance”)</h2>
     <a class="external-page-link" href="/home.html" target="_blank">View Home page ↗</a>
   </div>
-  <p class="card-desc">Update the total students, teachers and staff numbers displayed on the public Home page.</p>
-  <form action="/admin" method="post">
-    <input type="hidden" name="csrf" value="{{.CSRF}}">
-    <input type="hidden" name="action" value="stats-update">
-    <div class="form-grid">
-      <div><label for="st_students" data-bn="মোট শিক্ষার্থী">Total students</label><input id="st_students" name="total_students" type="number" min="0" max="50000" value="{{.Stats.TotalStudents}}" required></div>
-      <div><label for="st_teachers" data-bn="মোট শিক্ষক">Total teachers</label><input id="st_teachers" name="total_teachers" type="number" min="0" max="5000" value="{{.Stats.TotalTeachers}}" required></div>
-      <div><label for="st_staff" data-bn="মোট কর্মচারী">Total staff</label><input id="st_staff" name="total_staff" type="number" min="0" max="5000" value="{{.Stats.TotalStaff}}" required></div>
-      <div><label data-bn="প্রতিষ্ঠিত">Established</label><input value="{{.Stats.Established}}" disabled></div>
-    </div>
-    <button class="portal-button" data-bn="পরিসংখ্যান সংরক্ষণ করুন">Save home page numbers</button>
-  </form>
+  <p class="card-desc">Homepage counts follow the school records automatically. Add or remove entries in the related sections to update the totals.</p>
+  <div class="overview-grid">
+    <a class="overview-card" href="/admin?tab=students"><span class="overview-count">{{len .Students}}</span><strong>Students</strong><span>Student accounts</span></a>
+    <a class="overview-card" href="/admin?tab=teachers"><span class="overview-count">{{len .Teachers}}</span><strong>Teachers</strong><span>Teacher directory entries</span></a>
+    <a class="overview-card" href="/admin?tab=office-staff"><span class="overview-count">{{len .OfficeStaff}}</span><strong>Office staff</strong><span>Office staff entries</span></a>
+    <div class="overview-card"><span class="overview-count">1948</span><strong>Established</strong><span>Founding year</span></div>
+  </div>
 </section>
 <div class="admin-layout" style="margin-top:20px">
   <section class="portal-card">

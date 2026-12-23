@@ -445,6 +445,7 @@
   background: #fff;
   border: 1px solid #d5dce6;
   border-radius: 12px;
+  min-width: 0;
 }
 
 .admin-tabs a {
@@ -453,6 +454,21 @@
   color: #142747;
   font-weight: 700;
   text-decoration: none;
+  white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+  .admin-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scrollbar-width: thin;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .admin-tabs a {
+    flex: 0 0 auto;
+  }
 }
 
 .admin-tabs a:hover {
