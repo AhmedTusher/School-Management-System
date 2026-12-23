@@ -9,13 +9,10 @@ type Subject struct{ Name, Bangla string }
 
 func subjectsFor(u User) []Subject {
 	class, err := strconv.Atoi(u.Class)
-	if err != nil || class < 1 || class > 10 {
+	if err != nil || class < 6 || class > 10 {
 		return nil
 	}
 	subjects := []Subject{{"Bangla", "বাংলা"}, {"English", "ইংরেজি"}, {"Mathematics", "গণিত"}}
-	if class <= 2 {
-		return subjects
-	}
 	if class <= 8 {
 		subjects = append(subjects, Subject{"Bangladesh and Global Studies", "বাংলাদেশ ও বিশ্বপরিচয়"}, Subject{"Science", "বিজ্ঞান"}, Subject{"Religious Studies", "ধর্ম শিক্ষা"})
 		if class >= 6 {
@@ -39,7 +36,7 @@ func validGroup(group string) bool {
 	return group == "Science" || group == "Humanities" || group == "Business Studies"
 }
 
-// allSubjectsForClass returns every NCTB subject taught in a given class (1-10),
+// allSubjectsForClass returns every NCTB subject taught in a given class (6-10),
 // including Science, Humanities and Business Studies subjects for Classes 9-10.
 func allSubjectsForClass(class string) []Subject {
 	if class != "9" && class != "10" {

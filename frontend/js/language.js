@@ -13,10 +13,10 @@ const SCHOOL_BANGLA = {
   "Contact": "যোগাযোগ",
   "Student Login": "শিক্ষার্থী লগইন",
   "Login": "লগইন",
-  "S. M. Pilot": "এস. এম. পাইলট",
-  "Model School": "মডেল স্কুল",
-  "S. M. Pilot Model School": "এস. এম. পাইলট মডেল স্কুল",
-  "S. M. Pilot Model School · Established 1948": "এস. এম. পাইলট মডেল স্কুল · প্রতিষ্ঠিত ১৯৪৮",
+  "Bancharampur Govt.": "বাঞ্ছারামপুর সরকারি",
+  "SM Pilot Model High School": "এস. এম. পাইলট মডেল উচ্চ বিদ্যালয়",
+  "Bancharampur Govt. SM Pilot Model High School": "বাঞ্ছারামপুর সরকারি এস. এম. পাইলট মডেল উচ্চ বিদ্যালয়",
+  "Bancharampur Govt. SM Pilot Model High School · Established 1948": "বাঞ্ছারামপুর সরকারি এস. এম. পাইলট মডেল উচ্চ বিদ্যালয় · প্রতিষ্ঠিত ১৯৪৮",
   "A tradition of learning · A future of possibilities": "শিক্ষার ঐতিহ্য · সম্ভাবনাময় ভবিষ্যৎ",
   "Inspiring young minds since 1948.": "১৯৪৮ সাল থেকে নবীনদের অনুপ্রেরণা দিয়ে চলেছি।",
   "Welcome to a place where curiosity grows and every student belongs. With caring teachers, inspiring classrooms, sports and cultural activities, we help young minds build knowledge, confidence and character.": "আমাদের স্কুলে স্বাগতম। যত্নশীল শিক্ষক, অনুপ্রেরণামূলক শ্রেণিকক্ষ, খেলাধুলা ও সাংস্কৃতিক কার্যক্রমের মাধ্যমে আমরা শিক্ষার্থীদের জ্ঞান, আত্মবিশ্বাস ও চরিত্র গঠনে সহায়তা করি।",
@@ -105,7 +105,7 @@ const SCHOOL_BANGLA = {
     const key = normalize(text);
     if (SCHOOL_BANGLA[key]) return SCHOOL_BANGLA[key];
     for (const [en, bn] of [['Admission Process','ভর্তি প্রক্রিয়া'],['Application Form','আবেদন ফর্ম'],['Admission','ভর্তি'],['Gallery','গ্যালারি'],["Teachers' Information",'শিক্ষকদের তথ্য']]) {
-      if (key === `${en} | S. M. Pilot Model School`) return `${bn} | এস. এম. পাইলট মডেল স্কুল`;
+      if (key === `${en} | Bancharampur Govt. SM Pilot Model High School`) return `${bn} | বাঞ্ছারামপুর সরকারি এস. এম. পাইলট মডেল উচ্চ বিদ্যালয়`;
     }
     return null;
   };
@@ -122,8 +122,8 @@ const SCHOOL_BANGLA = {
     'Open menu':'মেনু খুলুন', 'Close menu':'মেনু বন্ধ করুন', 'Menu':'মেনু', 'Cross':'বন্ধ করুন',
     'School at a glance':'এক নজরে স্কুল',
     'Search by subject, role or qualification':'বিষয়, পদবি বা যোগ্যতা দিয়ে খুঁজুন',
-    'S. M. Pilot Model School home':'এস. এম. পাইলট মডেল স্কুলের প্রচ্ছদ',
-    'S. M. Pilot Model School crest':'এস. এম. পাইলট মডেল স্কুলের প্রতীক',
+    'Bancharampur Govt. SM Pilot Model High School home':'বাঞ্ছারামপুর সরকারি এস. এম. পাইলট মডেল উচ্চ বিদ্যালয়ের প্রচ্ছদ',
+    'Bancharampur Govt. SM Pilot Model High School crest':'বাঞ্ছারামপুর সরকারি এস. এম. পাইলট মডেল উচ্চ বিদ্যালয়ের প্রতীক',
     'AI-generated fictional teacher portrait':'কৃত্রিম বুদ্ধিমত্তায় তৈরি কাল্পনিক শিক্ষকের ছবি'
   };
   const attributes=[];

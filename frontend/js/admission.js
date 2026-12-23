@@ -64,7 +64,7 @@ function canStartApplication(value, group = "") {
 function getAdmissionRequirements(value) {
 
   const classNumber = Number(value);
-  const valid = Number.isInteger(classNumber) && classNumber >= 1 && classNumber <= 10;
+  const valid = Number.isInteger(classNumber) && classNumber >= 6 && classNumber <= 10;
 
   return {
     valid,

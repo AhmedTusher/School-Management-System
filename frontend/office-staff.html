@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="language.js" defer></script>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="school-pages.css">
+  <link rel="stylesheet" href="language.css">
+  <title>Office Staff | Bancharampur Govt. SM Pilot Model High School</title>
+  <style>
+    .office-staff-main{max-width:1180px;margin:0 auto;padding:52px 22px 80px}
+    .office-staff-main h1{color:#fff;margin-bottom:8px}
+    .office-staff-intro{color:#d7e1f1;margin:0 0 28px}
+    .office-staff-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:20px}
+    .office-staff-card{overflow:hidden;border:0;border-radius:16px;background:linear-gradient(145deg,#172f56,#10213e);box-shadow:0 12px 30px #02081745}
+    .office-staff-card img{display:block;width:126px;height:162px;margin:22px auto 0;object-fit:cover;object-position:center top;border:0;border-radius:0;background:transparent}
+    .office-staff-info{padding:16px;text-align:center}
+    .office-staff-info h2{margin:0 0 8px;color:#fff;font-size:1.1rem}
+    .office-staff-info a{display:inline-flex;margin-top:3px;color:#f8c985;font-weight:700;text-decoration:none}
+    .office-staff-info a:hover{text-decoration:underline}
+    @media(max-width:560px){.office-staff-main{padding:34px 16px 60px}}
+  </style>
+</head>
+  <body class="school-page">
+  <header class="shared-page-header" id="home">
+    <nav class="navbar">
+      <button class="menu-btn" id="menuBtn" aria-label="Open menu" aria-controls="menu" aria-expanded="false"><span></span><span></span><span></span></button>
+      <a class="logo" href="home.html#home" aria-label="Bancharampur Govt. SM Pilot Model High School home"><img src="images/logo.png" alt="Bancharampur Govt. SM Pilot Model High School crest" width="64" height="64"><span class="brand-text">Bancharampur Govt.<span class="brand-subtitle">SM Pilot Model High School</span></span></a>
+      <ul class="menu" id="menu">
+        <li class="menu-head"><button class="menu-close" id="menuClose" aria-label="Close menu">&times;</button></li>
+        <li><a href="home.html#home">Home</a></li><li><a href="about.html">About</a></li><li><a href="teachers.html">Teachers</a></li>
+        <li><a href="office-staff.html" aria-current="page">Office Staff</a></li><li><a href="achievements.html">Achievements</a></li>
+        <li><a href="admission.html">Admission</a></li><li><a href="alumni.html">Alumni</a></li><li><a href="notice.html">Notice</a></li>
+        <li><a href="gallery.html">Gallery</a></li><li><a href="contact.html">Contact</a></li>
+      </ul>
+      <button class="language-toggle" id="languageToggle" type="button" lang="bn" aria-label="বাংলায় দেখুন">বাংলা</button>
+      <a class="student-login" href="student-login.html">Login</a>
+    </nav>
+  </header>
+  <main class="office-staff-main">
+    <h1 data-bn="অফিস কর্মচারীবৃন্দ">Office Staff</h1>
+    <p class="office-staff-intro">Meet the staff who support the school office. Contact them by phone for school enquiries.</p>
+    <div id="officeStaffGrid" class="office-staff-grid" aria-live="polite"><p>Loading office staff…</p></div>
+  </main>
+  <script src="script.js" defer></script>
+  <script defer>
+    document.addEventListener('DOMContentLoaded', function () {
+      var grid = document.getElementById('officeStaffGrid');
+      fetch('/api/office-staff', {cache:'no-store'}).then(function (res) { if (!res.ok) throw new Error(); return res.json(); }).then(function (staff) {
+        staff = Array.isArray(staff) ? staff : [];
+        grid.replaceChildren();
+        if (!staff.length) { var empty = document.createElement('p'); empty.textContent = 'Office staff details will be added soon.'; grid.appendChild(empty); return; }
+        staff.forEach(function (person) {
+          var card = document.createElement('article'); card.className = 'office-staff-card';
+          var img = document.createElement('img'); img.src = '/' + person.photo; img.alt = person.name; img.loading = 'lazy';
+          var info = document.createElement('div'); info.className = 'office-staff-info';
+          var name = document.createElement('h2'); name.textContent = person.name;
+          var phone = document.createElement('a'); phone.href = 'tel:' + person.phone.replace(/[^+0-9]/g, ''); phone.textContent = person.phone;
+          info.append(name, phone); card.append(img, info); grid.appendChild(card);
+        });
+      }).catch(function () { grid.textContent = 'Office staff details are unavailable right now.'; });
+    });
+  </script>
+</body>
+</html>

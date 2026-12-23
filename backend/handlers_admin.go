@@ -35,18 +35,18 @@ func (a *App) serveAdmin(w http.ResponseWriter, r *http.Request, id string, u Us
 		_, v.TeacherSubjectLabel = teacherSubjectsFor(u, a.teachers, "9")
 	}
 	// Work out which section is open:
-	// - Teachers only have "attendance" and the read-only "progress" (Student Progress).
+	// - Teachers have attendance, subject result entry, and Student Progress.
 	// - School Admins have "students", "student", "results", "admissions", "notices", "teachers", "achievements", "gallery" (plus overview).
 	// - Super Admin additionally has "admins".
 	tab := r.URL.Query().Get("tab")
 	if v.IsTeacher {
-		if tab != "attendance" && tab != "progress" {
+		if tab != "attendance" && tab != "results" && tab != "progress" {
 			tab = "attendance"
 		}
 	} else {
 		switch tab {
 		case "students", "student", "notices", "admissions", "results":
-		case "teachers", "gallery", "achievements", "about", "contact":
+		case "teachers", "gallery", "achievements", "about", "contact", "office-staff":
 		case "admins":
 			if !v.IsSuperAdmin {
 				tab = ""
@@ -76,9 +76,9 @@ func (a *App) serveAdmin(w http.ResponseWriter, r *http.Request, id string, u Us
 		action := r.FormValue("action")
 		// Role boundary check: Teachers may ONLY take attendance. They can never enter or
 		// publish marks - only school admins publish results (403 for every other action).
-		if v.IsTeacher && action != "class-attendance-save" {
+		if v.IsTeacher && action != "class-attendance-save" && action != "teacher-results-save" {
 			if strings.Contains(action, "marks") || strings.Contains(action, "result") {
-				http.Error(w, "Teachers cannot enter or publish marks. Only the school admin can publish results.", 403)
+				http.Error(w, "Teacher result action is not allowed.", 403)
 			} else {
 				http.Error(w, "School administrator access required", 403)
 			}
@@ -444,6 +444,70 @@ func (a *App) serveAdmin(w http.ResponseWriter, r *http.Request, id string, u Us
 					v.Success = "Result PDF (" + removed.Title + ") removed."
 				}
 			}
+		} else if action == "teacher-results-save" {
+			rClass := strings.TrimSpace(r.FormValue("roll_class"))
+			rSubj := strings.TrimSpace(r.FormValue("roll_subject"))
+			exam := strings.TrimSpace(r.FormValue("roll_exam"))
+			allowedSubjs, _ := teacherSubjectsFor(u, a.teachers, rClass)
+			subjAllowed := false
+			for _, s := range allowedSubjs {
+				if s.Name == rSubj {
+					subjAllowed = true
+					break
+				}
+			}
+			examOK := exam == "Half-Yearly Examination" || exam == "Annual Examination" || exam == "Class Test"
+			if !teacherHasClass(u, rClass) {
+				v.Error = "You can only enter results for your assigned classes."
+			} else if !subjAllowed || !examOK {
+				v.Error = "Select your assigned subject and an examination."
+			} else {
+				updates := map[string]User{}
+				for studentEmail, acc := range a.users {
+					if acc.Role != "student" || acc.Class != rClass {
+						continue
+					}
+					raw := strings.TrimSpace(r.FormValue("marks_" + studentEmail))
+					if raw == "" {
+						continue
+					}
+					marks, mErr := strconv.Atoi(raw)
+					if mErr != nil || marks < 0 || marks > 100 {
+						v.Error = "Marks for " + acc.Name + " must be a number from 0 to 100. No results were saved."
+						break
+					}
+					rec := ResultRecord{Exam: exam, Subject: rSubj, Marks: marks, Grade: gradeForMarks(marks)}
+					replaced := false
+					for i := range acc.Results {
+						if acc.Results[i].Exam == exam && acc.Results[i].Subject == rSubj {
+							acc.Results[i] = rec
+							replaced = true
+							break
+						}
+					}
+					if !replaced {
+						acc.Results = append(acc.Results, rec)
+					}
+					updates[studentEmail] = acc
+				}
+				if v.Error == "" && len(updates) == 0 {
+					v.Error = "Enter marks for at least one student."
+				} else if v.Error == "" {
+					originals := make(map[string]User, len(updates))
+					for studentEmail, updated := range updates {
+						originals[studentEmail] = a.users[studentEmail]
+						a.users[studentEmail] = updated
+					}
+					if err := a.save(); err != nil {
+						for studentEmail, original := range originals {
+							a.users[studentEmail] = original
+						}
+						v.Error = "Unable to save class results."
+					} else {
+						v.Success = "Saved " + strconv.Itoa(len(updates)) + " student result(s) for " + rSubj + "."
+					}
+				}
+			}
 		} else if action == "class-attendance-save" {
 			// Teacher marks attendance for an entire class at once (Present or Absent) for their subject.
 			rClass := strings.TrimSpace(r.FormValue("roll_class"))
@@ -668,14 +732,14 @@ func (a *App) serveAdmin(w http.ResponseWriter, r *http.Request, id string, u Us
 					q.Set("exam", ex)
 				}
 			}
-			if tab == "attendance" {
+			if tab == "attendance" || (tab == "results" && v.IsTeacher) {
 				if rc := strings.TrimSpace(r.FormValue("roll_class")); rc != "" {
 					q.Set("roll_class", rc)
 				}
 				if rs := strings.TrimSpace(r.FormValue("roll_subject")); rs != "" {
 					q.Set("roll_subject", rs)
 				}
-				if rd := strings.TrimSpace(r.FormValue("roll_date")); rd != "" {
+				if rd := strings.TrimSpace(r.FormValue("roll_date")); tab == "attendance" && rd != "" {
 					q.Set("roll_date", rd)
 				}
 				if re := strings.TrimSpace(r.FormValue("roll_exam")); re != "" {
@@ -735,7 +799,7 @@ func (a *App) serveAdmin(w http.ResponseWriter, r *http.Request, id string, u Us
 			v.PasswordRequests = append(v.PasswordRequests, p)
 		}
 	}
-	if tab == "attendance" {
+	if tab == "attendance" || (tab == "results" && v.IsTeacher) {
 		rc := strings.TrimSpace(r.URL.Query().Get("roll_class"))
 		if rc == "" {
 			rc = strings.TrimSpace(r.URL.Query().Get("class"))

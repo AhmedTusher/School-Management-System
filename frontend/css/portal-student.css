@@ -1,5 +1,5 @@
 /* ==========================================================================
-   S. M. Pilot Model School - Student Dashboard & Attendance Stylesheet
+   Bancharampur Govt. SM Pilot Model High School - Student Dashboard & Attendance Stylesheet
    ========================================================================== */
 
 /* Student Dashboard Styles */
@@ -407,12 +407,30 @@ body.student-dashboard .portal-main{max-width:1440px;padding:0 0 40px;margin:0 a
 .sp-meta-pill{display:inline-flex;align-items:center;padding:4px 11px;border-radius:999px;background:#f1f5f9;color:#334155;font-size:.78rem;font-weight:700}
 .sp-active-pill{display:inline-flex;align-items:center;padding:4px 11px;border-radius:999px;background:#dcfce7;color:#15803d;font-size:.78rem;font-weight:700}
 .sp-hero-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sp-hero-pill{display:inline-flex;align-items:center;padding:5px 11px;border-radius:999px;background:#f1f5f9;color:#334155;font-size:.82rem;font-weight:700}
+.sp-hero-status{display:inline-flex;align-items:center;padding:5px 11px;border-radius:999px;background:#dcfce7;color:#15803d;font-size:.82rem;font-weight:700}
+.sp-hero-btn-ghost,.sp-hero-btn-solid{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 14px;border-radius:9px;font:inherit;font-size:.86rem;font-weight:700;cursor:pointer;transition:background .15s,border-color .15s}
+.sp-hero-btn-ghost{border:1px solid #cbd5e1;background:#fff;color:#1e293b}
+.sp-hero-btn-ghost:hover{background:#f8fafc;border-color:#94a3b8}
+.sp-hero-btn-solid{border:1px solid #2563eb;background:#2563eb;color:#fff}
+.sp-hero-btn-solid:hover{background:#1d4ed8}
 
 .sp-btn-outline{padding:9px 16px;border-radius:9px;border:1px solid #cbd5e1;background:#ffffff;color:#1e293b;font:inherit;font-size:.86rem;font-weight:700;cursor:pointer;transition:background .15s,border-color .15s}
 .sp-btn-outline:hover{background:#f8fafc;border-color:#94a3b8}
 .sp-btn-sm{padding:6px 12px;font-size:.8rem}
 .sp-btn-primary{padding:9px 18px;border-radius:9px;border:1px solid #2563eb;background:#2563eb;color:#ffffff!important;font:inherit;font-size:.86rem;font-weight:700;cursor:pointer;transition:background .15s}
 .sp-btn-primary:hover{background:#1d4ed8}
+
+.sp-stat-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0 20px}
+.sp-stat-tile{display:flex;align-items:flex-start;gap:12px;min-width:0;padding:15px;border:1px solid #e2e8f0;border-radius:12px;background:#fff;color:#0f172a;box-shadow:0 1px 2px rgba(15,23,42,.03)}
+.sp-stat-btn{width:100%;font:inherit;text-align:left;cursor:pointer;transition:border-color .15s,box-shadow .15s,transform .15s}
+.sp-stat-btn:hover{border-color:#93c5fd;box-shadow:0 4px 14px rgba(15,23,42,.06);transform:translateY(-1px)}
+.sp-stat-btn:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
+.sp-stat-icon{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:#eff6ff;font-size:1rem}
+.sp-stat-label{display:block;margin-bottom:3px;color:#64748b;font-size:.72rem;font-weight:800;letter-spacing:.035em;text-transform:uppercase}
+.sp-stat-val{display:block;color:#0f172a;font-size:1.05rem;font-weight:800;line-height:1.3;overflow-wrap:anywhere}
+.sp-stat-sub{display:block;margin-top:4px;color:#64748b;font-size:.76rem;line-height:1.35}
+.tile-blue .sp-stat-icon{background:#dbeafe;color:#1d4ed8}.tile-amber .sp-stat-icon{background:#fef3c7;color:#b45309}.tile-emerald .sp-stat-icon{background:#d1fae5;color:#047857}.tile-violet .sp-stat-icon{background:#ede9fe;color:#6d28d9}
 
 .sp-readonly-note{font-size:.82rem;color:#64748b;margin:12px 0 18px;line-height:1.5}
 
@@ -426,7 +444,25 @@ body.student-dashboard .portal-main{max-width:1440px;padding:0 0 40px;margin:0 a
 .sp-kv-list dt{font-size:.82rem;color:#64748b;font-weight:600;line-height:1.4}
 .sp-kv-list dt span{color:#94a3b8;font-weight:500}
 .sp-kv-list dd{margin:0;font-size:.9rem;font-weight:700;color:#0f172a;line-height:1.45;overflow-wrap:anywhere}
+.profile-email{overflow-wrap:normal;word-break:normal}
 .sp-address-text{margin:0;font-size:.9rem;font-weight:600;color:#1e293b;line-height:1.6}
+.result-period-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.result-period-card{min-width:0}
+.result-progress-label{display:flex;justify-content:space-between;align-items:center;margin:2px 0 8px;color:#475569;font-size:.85rem}
+.result-progress-label strong{color:#0f172a;font-size:1rem}
+.result-progress-track{height:12px;overflow:hidden;border-radius:999px;background:#e2e8f0;margin-bottom:16px}
+.result-progress-track span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#2563eb,#14b8a6);transition:width .25s ease}
+.result-marks-list{display:grid;gap:8px}
+.result-mark-row{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:9px 0;border-bottom:1px solid #e2e8f0;color:#334155}
+.result-mark-row:last-child{border-bottom:0}
+.result-mark-row strong{font-size:1rem;color:#0f172a}
+.result-mark-values{display:flex;align-items:center;gap:12px;white-space:nowrap}
+.result-mark-values span{font-size:.82rem;font-weight:700;color:#475569}
+.result-question-card{margin-top:18px}
+.result-question-card form{display:grid;gap:10px}
+.result-question-card label{font-size:.88rem;font-weight:700;color:#334155}
+.result-question-card textarea{width:100%;box-sizing:border-box;resize:vertical;padding:12px;border:1px solid #cbd5e1;border-radius:10px;font:inherit;color:#0f172a}
+@media(max-width:700px){.result-period-grid{grid-template-columns:1fr}}
 
 .sp-correction-drawer{margin-bottom:20px;border-color:#93c5fd;background:#f8fbff}
 .sp-correction-form{display:grid;gap:10px}
@@ -440,8 +476,10 @@ body.student-dashboard .portal-main{max-width:1440px;padding:0 0 40px;margin:0 a
   .sp-content{padding:20px 16px 36px}
   .sp-grid{grid-template-columns:1fr}
 }
+@media (max-width:1100px){.sp-stat-strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:520px){
   .sp-kv-list > div{grid-template-columns:1fr;gap:4px}
+  .sp-stat-strip{grid-template-columns:1fr}
 }
 
 /* Student Dashboard Mobile Responsive Breakpoints */

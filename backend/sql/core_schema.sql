@@ -1,5 +1,5 @@
 -- ============================================================================
--- S. M. Pilot Model School — Core Database Schema (Users, Teachers, Attendance, Admissions)
+-- Bancharampur Govt. SM Pilot Model High School — Core Database Schema (Users, Teachers, Attendance, Admissions)
 -- Author: AhmedTusher
 -- Database: PostgreSQL / SQLite compatible SQL
 -- ============================================================================

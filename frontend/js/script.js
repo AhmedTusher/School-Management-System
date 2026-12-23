@@ -227,7 +227,7 @@ if ((statStudentsEl && statTeachersEl && statStaffEl) || leadershipGridEl || con
 
   const DEFAULT_CHAIR_MSG = "Education is part of life itself. Alongside academic learning, the school aims to support students’ personal development, creativity and confidence, helping them discover their abilities.\n\nA supportive learning environment brings together study, sports, cultural activities and co-curricular opportunities. The message emphasises developing students’ physical and mental abilities through participation and care.";
   const DEFAULT_HEAD_MSG = "Science and information technology have an important place in education. The school’s website is intended to connect students, teachers, guardians and former students with information about learning, examinations, results and school activities.\n\nThe message calls for cooperation from teachers, students, guardians and the wider community to help learners become knowledgeable, responsible citizens and contribute to the country’s development.";
-  const DEFAULT_CONTACT_ADDR = "S. M. Pilot Model School, Bancharampur, Brahmanbaria, Bangladesh.";
+  const DEFAULT_CONTACT_ADDR = "Bancharampur Govt. SM Pilot Model High School, Bancharampur, Brahmanbaria, Bangladesh.";
   const DEFAULT_CONTACT_HOURS = "Sunday – Thursday, 9:00 AM – 4:00 PM (Closed Friday & Saturday)";
 
   /*

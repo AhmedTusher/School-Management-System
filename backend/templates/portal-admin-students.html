@@ -14,11 +14,6 @@
             <p class="card-desc" style="margin:2px 0 0;font-size:.85rem">🆔 The Student ID is generated automatically from the class (for example <strong>2609-001</strong> for the first Class 9 student), so classmates share the same ID style.</p>
             <label for="class" data-bn="শ্রেণি">Class</label><select id="class" name="class" required>
               <option value="" data-bn="শ্রেণি নির্বাচন করুন">Select class</option>
-              <option>1</option>
-              <option>2</option>
-              <option>3</option>
-              <option>4</option>
-              <option>5</option>
               <option>6</option>
               <option>7</option>
               <option>8</option>
@@ -54,11 +49,6 @@
           autocomplete="off">
         <select id="dbClass" aria-label="Filter by class">
           <option value="">All classes</option>
-          <option>1</option>
-          <option>2</option>
-          <option>3</option>
-          <option>4</option>
-          <option>5</option>
           <option>6</option>
           <option>7</option>
           <option>8</option>
@@ -79,6 +69,7 @@
         <button type="button" class="secondary-button" id="dbExport">Export CSV</button>
       </div>
       <p class="portal-hint" id="dbCount" role="status"></p>
+      <div class="student-class-roster" id="studentClassRoster" aria-live="polite"></div>
       <div class="student-db-wrap">
         <table class="student-db-table" id="studentDbTable">
           <thead>
@@ -116,14 +107,42 @@
         var count = document.getElementById('dbCount'), empty = document.getElementById('dbEmpty');
         function apply() {
           var term = q.value.trim().toLowerCase(), n = 0;
+          var visible = [];
           rows.forEach(function (r) {
             var t = [].map.call(r.cells, function (x) { return x.textContent.trim() });
             var ok = (!term || (t[1] + ' ' + t[2] + ' ' + t[5]).toLowerCase().indexOf(term) > -1) && (!c.value || t[3] === c.value) && (!g.value || t[4] === g.value) && (!s.value || t[6] === s.value);
             r.hidden = !ok;
-            if (ok) { n++; r.cells[0].textContent = n; }
+            if (ok) { n++; visible.push(r); }
           });
           count.textContent = 'Showing ' + n + ' of ' + rows.length + ' students';
           empty.hidden = n !== 0;
+          var grouped = {};
+          visible.forEach(function (r) { (grouped[r.cells[3].textContent.trim()] ||= []).push(r); });
+          var roster = document.getElementById('studentClassRoster');
+          roster.replaceChildren();
+          Object.keys(grouped).sort(function (a,b) { return Number(a)-Number(b); }).forEach(function (cls) {
+            var section = document.createElement('section'); section.className = 'student-class-group';
+            var heading = document.createElement('div'); heading.className = 'student-class-heading';
+            var title = document.createElement('h3'); title.textContent = 'Class ' + cls;
+            var total = document.createElement('span'); total.textContent = grouped[cls].length + (grouped[cls].length === 1 ? ' student' : ' students');
+            heading.append(title, total); section.appendChild(heading);
+            var table = document.createElement('table'); table.className = 'student-class-table';
+            table.innerHTML = '<thead><tr><th>ID</th><th>Name</th><th>Details</th></tr></thead>';
+            var body = document.createElement('tbody');
+            grouped[cls].forEach(function (r) {
+              var tr = document.createElement('tr');
+              var id = document.createElement('td'); id.className = 'student-roster-id'; id.textContent = r.cells[1].textContent.trim();
+              var name = document.createElement('td'); name.className = 'student-roster-name';
+              name.textContent = r.cells[2].textContent.trim();
+              var meta = document.createElement('small');
+              meta.textContent = [r.cells[4].textContent.trim(), r.cells[5].textContent.trim(), r.cells[6].textContent.trim()].filter(Boolean).join(' · ');
+              name.appendChild(meta);
+              var details = document.createElement('td'), link = r.cells[7].querySelector('a').cloneNode(true);
+              link.textContent = 'View details →'; details.appendChild(link);
+              tr.append(id, name, details); body.appendChild(tr);
+            });
+            table.appendChild(body); section.appendChild(table); roster.appendChild(section);
+          });
         }
         [q, c, g, s].forEach(function (el) { el.addEventListener('input', apply) });
         document.getElementById('dbExport').addEventListener('click', function () {
@@ -260,6 +279,18 @@
           </div>
         </article>
         {{end}}
+      </div>
+    </section>
+    {{end}}
+    {{if .Profile.ResultQuestions}}
+    <section class="portal-card" style="margin-bottom:20px">
+      <h2>Student Result Questions ({{len .Profile.ResultQuestions}})</h2>
+      <p class="card-desc">Questions submitted by {{.Profile.Name}} from the student profile.</p>
+      <div class="account-list">
+        {{range .Profile.ResultQuestions}}<article class="account-row">
+          <p class="notice-summary-text">{{.Message}}</p>
+          <p class="account-email">{{.ID}} · Submitted: {{.SubmittedAt}}</p>
+        </article>{{end}}
       </div>
     </section>
     {{end}}

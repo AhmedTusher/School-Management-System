@@ -16,16 +16,7 @@
             <div>
               <label for="roll_class">Class</label>
               <select id="roll_class" name="roll_class" onchange="this.form.submit()">
-                <option value="1" {{if eq .RollClass "1" }}selected{{end}}>Class 1</option>
-                <option value="2" {{if eq .RollClass "2" }}selected{{end}}>Class 2</option>
-                <option value="3" {{if eq .RollClass "3" }}selected{{end}}>Class 3</option>
-                <option value="4" {{if eq .RollClass "4" }}selected{{end}}>Class 4</option>
-                <option value="5" {{if eq .RollClass "5" }}selected{{end}}>Class 5</option>
-                <option value="6" {{if eq .RollClass "6" }}selected{{end}}>Class 6</option>
-                <option value="7" {{if eq .RollClass "7" }}selected{{end}}>Class 7</option>
-                <option value="8" {{if eq .RollClass "8" }}selected{{end}}>Class 8</option>
-                <option value="9" {{if eq .RollClass "9" }}selected{{end}}>Class 9</option>
-                <option value="10" {{if eq .RollClass "10" }}selected{{end}}>Class 10</option>
+                {{range .RollClasses}}<option value="{{.}}" {{if eq $.RollClass .}}selected{{end}}>Class {{.}}</option>{{end}}
               </select>
             </div>
             <div>
@@ -135,6 +126,51 @@
           {{end}}
         </section>
         {{end}}
+        {{if and (eq .Tab "results") .IsTeacher}}
+        <div class="section-divider-title">
+          <div><span class="eyebrow">Subject marks · {{.TeacherSubjectLabel}}</span><h2>Enter Student Results</h2></div>
+        </div>
+        <section class="portal-card" style="margin-bottom:20px">
+          <p class="card-desc">Choose your assigned class, subject and examination. Saved marks appear in each student’s profile immediately.</p>
+          {{if .RollClasses}}
+          <form action="/admin" method="get" class="student-db-toolbar" style="margin-top:12px">
+            <input type="hidden" name="tab" value="results">
+            <div><label for="result_class">Class</label><select id="result_class" name="roll_class" onchange="this.form.submit()">
+              {{range .RollClasses}}<option value="{{.}}" {{if eq $.RollClass .}}selected{{end}}>Class {{.}}</option>{{end}}
+            </select></div>
+            <div><label for="result_subject">Subject</label><select id="result_subject" name="roll_subject" onchange="this.form.submit()">
+              {{range .RollSubjects}}<option value="{{.Name}}" {{if eq $.RollSubject .Name}}selected{{end}}>{{.Name}}</option>{{end}}
+            </select></div>
+            <div><label for="result_exam">Examination</label><select id="result_exam" name="roll_exam" onchange="this.form.submit()">
+              <option value="Half-Yearly Examination" {{if eq .RollExam "Half-Yearly Examination"}}selected{{end}}>Half-Yearly Examination</option>
+              <option value="Annual Examination" {{if eq .RollExam "Annual Examination"}}selected{{end}}>Final Examination</option>
+              <option value="Class Test" {{if eq .RollExam "Class Test"}}selected{{end}}>Class Test</option>
+            </select></div>
+          </form>
+          {{else}}<p class="empty-state">No classes are assigned to your account yet. Ask the school admin to assign your classes.</p>{{end}}
+        </section>
+        {{if .RollClasses}}
+        <section class="portal-card">
+          <h2>Class {{.RollClass}} · {{.RollSubject}} · {{.RollExam}}</h2>
+          {{if .RollStudents}}
+          <form action="/admin?tab=results" method="post">
+            <input type="hidden" name="csrf" value="{{.CSRF}}">
+            <input type="hidden" name="action" value="teacher-results-save">
+            <input type="hidden" name="roll_class" value="{{.RollClass}}">
+            <input type="hidden" name="roll_subject" value="{{.RollSubject}}">
+            <input type="hidden" name="roll_exam" value="{{.RollExam}}">
+            <div class="student-db-wrap"><table class="student-db-table"><thead><tr><th>Roll</th><th>Student Name</th><th>Marks (0–100)</th></tr></thead><tbody>
+            {{range .RollStudents}}<tr>
+              <td>{{if .RollNo}}{{.RollNo}}{{else}}{{.StudentID}}{{end}}</td><td>{{.Name}}</td>
+              <td><input aria-label="Marks for {{.Name}}" name="marks_{{.Email}}" type="number" min="0" max="100" value="{{.CurrentMarks}}" placeholder="Enter marks" style="max-width:140px"></td>
+            </tr>{{end}}
+          </tbody></table></div>
+            <button class="portal-button" style="margin-top:16px">Save Results</button>
+          </form>
+          {{else}}<p class="empty-state">No students are currently registered in Class {{.RollClass}}.</p>{{end}}
+        </section>
+        {{end}}
+        {{end}}
         {{/* TAB: Student Progress (Teacher, read-only) - chart of a student's published results across the whole course. */}}
         {{if and (eq .Tab "progress") .IsTeacher}}
         <div class="section-divider-title">
@@ -218,12 +254,7 @@
               </select>
               <label for="res_class">Target Class</label>
               <select id="res_class" name="result_class" required>
-                <option value="All">All Classes (1–10)</option>
-                <option value="1">Class 1</option>
-                <option value="2">Class 2</option>
-                <option value="3">Class 3</option>
-                <option value="4">Class 4</option>
-                <option value="5">Class 5</option>
+                <option value="All">All Classes (6–10)</option>
                 <option value="6">Class 6</option>
                 <option value="7">Class 7</option>
                 <option value="8">Class 8</option>

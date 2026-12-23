@@ -4,12 +4,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{{.Title}} | S. M. Pilot Model School</title>
+  <title>{{.Title}} | Bancharampur Govt. SM Pilot Model High School</title>
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/language.css">
   <link rel="stylesheet" href="/portal.css?v=super-admin-ui-8">
   <link rel="stylesheet" href="/portal-admin.css?v=2">
-  <link rel="stylesheet" href="/portal-student.css?v=2">
+  <link rel="stylesheet" href="/portal-student.css?v=3">
   <script src="/language.js" defer></script>
   <script src="/script.js" defer></script>
   <script src="/portal.js?v=2" defer></script>
@@ -20,8 +20,8 @@
     <nav class="navbar">
       <button class="menu-btn" id="menuBtn" aria-label="Open menu" data-label="Menu" aria-controls="menu"
         aria-expanded="false"><span></span><span></span><span></span></button>
-      <a class="logo" href="/home.html"><img src="/images/logo.png" alt="S. M. Pilot Model School crest" width="64"
-          height="64"><span class="brand-text">S. M. Pilot<span class="brand-subtitle">Model School</span></span></a>
+      <a class="logo" href="/home.html"><img src="/images/logo.png" alt="Bancharampur Govt. SM Pilot Model High School crest" width="64"
+          height="64"><span class="brand-text">Bancharampur Govt.<span class="brand-subtitle">SM Pilot Model High School</span></span></a>
       <ul class="menu" id="menu">
         <li class="menu-head"><button class="menu-close" id="menuClose" aria-label="Close menu"
             data-label="Cross">&times;</button></li>
@@ -235,11 +235,12 @@
       </div>
     </div>
     {{end}}
-    {{/* Tab bar. Teachers only see Attendance Roll and Student Progress (read-only); School Admins see office tabs. */}}
+    {{/* Teacher sections */}}
     {{if .IsTeacher}}
     <nav class="admin-tabs" aria-label="Teacher sections">
       <a href="/admin?tab=attendance" class="{{if eq .Tab "attendance"}}active{{end}}">Attendance Roll
         ({{.TeacherSubjectLabel}})</a>
+      <a href="/admin?tab=results" class="{{if eq .Tab "results"}}active{{end}}">Enter Results</a>
       <a href="/admin?tab=progress" class="{{if eq .Tab "progress"}}active{{end}}">Student Progress</a>
     </nav>
     {{else}}
@@ -250,7 +251,9 @@
       <a href="/admin?tab=results" class="{{if eq .Tab "results"}}active{{end}}">Result PDFs</a>
       <a href="/admin?tab=admissions" class="{{if eq .Tab "admissions"}}active{{end}}">Admissions</a>
       <a href="/admin?tab=notices" class="{{if eq .Tab "notices"}}active{{end}}">Notices</a>
+      <a href="/admin?tab=alumni" class="{{if eq .Tab "alumni"}}active{{end}}">Alumni Management</a>
       <a href="/admin?tab=teachers" class="{{if eq .Tab "teachers"}}active{{end}}">Teachers</a>
+      <a href="/admin?tab=office-staff" class="{{if eq .Tab "office-staff"}}active{{end}}">Office Staff</a>
       <a href="/admin?tab=achievements" class="{{if eq .Tab "achievements"}}active{{end}}">Achievements</a>
       <a href="/admin?tab=gallery" class="{{if eq .Tab "gallery"}}active{{end}}">Gallery</a>
       <a href="/admin?tab=about" class="{{if eq .Tab "about"}}active{{end}}">About Page</a>
@@ -268,7 +271,7 @@
         {{template "portal-student" .}}
     {{end}}
   </main>
-  <footer class="portal-footer">S. M. Pilot Model School · Established 1948</footer>
+  <footer class="portal-footer">Bancharampur Govt. SM Pilot Model High School · Established 1948</footer>
 </body>
 
 </html>
