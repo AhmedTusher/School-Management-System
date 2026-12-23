@@ -46,6 +46,7 @@ type View struct {
 	Students                          []User
 	Admins                            []User
 	Teachers                          []Teacher
+	OfficeStaff                       []OfficeStaff
 	Notices                           []NoticeRecord
 	Gallery                           []GalleryItem
 	Seats                             SeatConfig

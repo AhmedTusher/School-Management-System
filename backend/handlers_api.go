@@ -79,6 +79,20 @@ func (a *App) servePublicAPI(w http.ResponseWriter, r *http.Request) bool {
 		return true
 	}
 	// Public list of teachers (JSON). teachers.js reads it so the page updates live.
+	if r.URL.Path == "/api/office-staff" {
+		if r.Method != http.MethodGet {
+			w.WriteHeader(http.StatusMethodNotAllowed)
+			return true
+		}
+		a.mu.Lock()
+		items := append([]OfficeStaff{}, a.officeStaff...)
+		a.mu.Unlock()
+		w.Header().Set("Content-Type", "application/json; charset=utf-8")
+		w.Header().Set("Cache-Control", "no-store")
+		_ = json.NewEncoder(w).Encode(items)
+		return true
+	}
+	// Public list of teachers (JSON). teachers.js reads it so the page updates live.
 	if r.URL.Path == "/api/teachers" {
 		if r.Method != "GET" {
 			w.WriteHeader(http.StatusMethodNotAllowed)

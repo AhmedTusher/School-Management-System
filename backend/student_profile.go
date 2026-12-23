@@ -20,7 +20,7 @@ var studentIDPattern = regexp.MustCompile(`^\d{4}-(0[1-9]|10)-\d{3,}$`)
 // The caller must hold a.mu (or be running before the server starts).
 func (a *App) nextStudentID(class string, year int) string {
 	n, err := strconv.Atoi(class)
-	if err != nil || n < 1 || n > 10 {
+	if err != nil || n < 6 || n > 10 {
 		n = 0
 	}
 	prefix := fmt.Sprintf("%04d-%02d-", year, n)

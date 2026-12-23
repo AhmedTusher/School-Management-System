@@ -1,5 +1,5 @@
 -- ============================================================================
--- S. M. Pilot Model School — Notices, Achievements & Contact Schema
+-- Bancharampur Govt. SM Pilot Model High School — Notices, Achievements & Contact Schema
 -- Author: tahsin-rahman2004
 -- Database: PostgreSQL / SQLite compatible SQL
 -- ============================================================================
