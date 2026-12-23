@@ -115,7 +115,7 @@ func (a *App) writeSQLSnapshot() {
 	dir := filepath.Dir(a.file)
 	_ = os.MkdirAll(dir, 0700)
 	var b strings.Builder
-	b.WriteString("-- Auto-generated SQL snapshot for S. M. Pilot Model School\n")
+	b.WriteString("-- Auto-generated SQL snapshot for Bancharampur Govt. SM Pilot Model High School\n")
 	b.WriteString("BEGIN TRANSACTION;\n\n")
 	for _, u := range a.users {
 		must := "FALSE"

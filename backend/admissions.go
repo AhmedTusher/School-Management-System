@@ -162,7 +162,7 @@ func ensureLeadershipDefaults(st *SchoolStats) {
 	}
 
 	if st.ContactAddress == "" {
-		st.ContactAddress = "S. M. Pilot Model School, Bancharampur, Brahmanbaria, Bangladesh."
+		st.ContactAddress = "Bancharampur Govt. SM Pilot Model High School, Bancharampur, Brahmanbaria, Bangladesh."
 	}
 
 	if st.ContactHours == "" {
@@ -339,7 +339,7 @@ func (a *App) sendSchoolEmail(to, subject, bodyText string) error {
 		return errEmailNotConfigured
 	}
 
-	msg := "From: S. M. Pilot Model School <" + cfg.User + ">\r\n" +
+	msg := "From: Bancharampur Govt. SM Pilot Model High School <" + cfg.User + ">\r\n" +
 		"To: " + to + "\r\n" +
 		"Subject: " + mime.QEncoding.Encode("utf-8", subject) + "\r\n" +
 		"Date: " + time.Now().Format(time.RFC1123Z) + "\r\n" +
@@ -430,12 +430,12 @@ func emailStatusText(err error, at time.Time) string {
 func (a *App) notifyAdmissionGuardian(app *AdmissionApplication) {
 
 	msg := ""
-	subject := "S. M. Pilot Model School — Admission Application " + app.ID + " (" + app.Status + ")"
+	subject := "Bancharampur Govt. SM Pilot Model High School — Admission Application " + app.ID + " (" + app.Status + ")"
 
 	if app.Status == "Approved" {
-		msg = "Dear " + app.GuardianName + ",\n\nCongratulations! The admission application (" + app.ID + ") for " + app.StudentName + " (Class " + app.Class + ") at S. M. Pilot Model School has been APPROVED.\n\nPlease visit the school office with the student's original birth registration certificate and academic documents to complete admission.\n\nRegards,\nOffice of the Headmaster\nS. M. Pilot Model School"
+		msg = "Dear " + app.GuardianName + ",\n\nCongratulations! The admission application (" + app.ID + ") for " + app.StudentName + " (Class " + app.Class + ") at Bancharampur Govt. SM Pilot Model High School has been APPROVED.\n\nPlease visit the school office with the student's original birth registration certificate and academic documents to complete admission.\n\nRegards,\nOffice of the Headmaster\nBancharampur Govt. SM Pilot Model High School"
 	} else if app.Status == "Rejected" {
-		msg = "Dear " + app.GuardianName + ",\n\nRegarding admission application " + app.ID + " for " + app.StudentName + " (Class " + app.Class + ") at S. M. Pilot Model School: we are unable to approve the application at this time.\n\nPlease contact the school office if you have any questions.\n\nRegards,\nOffice of the Headmaster\nS. M. Pilot Model School"
+		msg = "Dear " + app.GuardianName + ",\n\nRegarding admission application " + app.ID + " for " + app.StudentName + " (Class " + app.Class + ") at Bancharampur Govt. SM Pilot Model High School: we are unable to approve the application at this time.\n\nPlease contact the school office if you have any questions.\n\nRegards,\nOffice of the Headmaster\nBancharampur Govt. SM Pilot Model High School"
 	} else {
 		return
 	}

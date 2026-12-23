@@ -29,6 +29,64 @@ func allowTeacherPortrait(img string) bool {
  * returns (handled, httpSent)
  */
 func (a *App) handleOfficeAction(w http.ResponseWriter, r *http.Request, u User, v *View, action string, now time.Time, tempPass, tempEmail, tempAccountType *string) (bool, bool) {
+	if action == "office-staff-add" {
+		if u.Role != "admin" && u.Role != "superadmin" {
+			http.Error(w, "School administrator access required", http.StatusForbidden)
+			return true, true
+		}
+		name := strings.TrimSpace(r.FormValue("staff_name"))
+		phone := strings.TrimSpace(r.FormValue("staff_phone"))
+		if name == "" || len(name) > 100 || !validOfficePhone(phone) {
+			v.Error = "Enter a staff name and a valid phone number."
+			return true, false
+		}
+		photo, err := a.saveUploadedImage(r, "staff_photo", "images/office-staff", "os-")
+		if err != nil {
+			v.Error = "Choose a valid JPEG, PNG or WebP photo up to 5 MB."
+			return true, false
+		}
+		a.officeStaff = append(a.officeStaff, OfficeStaff{ID: "os-" + token()[:10], Name: name, Phone: phone, Photo: photo})
+		if err := a.saveOfficeStaff(); err != nil {
+			a.officeStaff = a.officeStaff[:len(a.officeStaff)-1]
+			_ = os.Remove(filepath.Join(a.frontendDir, filepath.FromSlash(photo)))
+			v.Error = "Unable to save the office staff member."
+		} else {
+			v.Success = "Office staff member added."
+		}
+		return true, false
+	}
+	if action == "office-staff-delete" {
+		if u.Role != "admin" && u.Role != "superadmin" {
+			http.Error(w, "School administrator access required", http.StatusForbidden)
+			return true, true
+		}
+		id := strings.TrimSpace(r.FormValue("staff_id"))
+		index := -1
+		for i := range a.officeStaff {
+			if a.officeStaff[i].ID == id {
+				index = i
+				break
+			}
+		}
+		if index < 0 {
+			v.Error = "Office staff member not found."
+			return true, false
+		}
+		removed := a.officeStaff[index]
+		a.officeStaff = append(a.officeStaff[:index], a.officeStaff[index+1:]...)
+		if err := a.saveOfficeStaff(); err != nil {
+			a.officeStaff = append(a.officeStaff, OfficeStaff{})
+			copy(a.officeStaff[index+1:], a.officeStaff[index:])
+			a.officeStaff[index] = removed
+			v.Error = "Unable to delete the office staff member."
+		} else {
+			if strings.HasPrefix(removed.Photo, "images/office-staff/") {
+				_ = os.Remove(filepath.Join(a.frontendDir, filepath.FromSlash(removed.Photo)))
+			}
+			v.Success = "Office staff member deleted."
+		}
+		return true, false
+	}
 	if action == "alumni-delete" {
 		if u.Role != "admin" && u.Role != "superadmin" {
 			http.Error(w, "School administrator access required", http.StatusForbidden)
@@ -998,7 +1056,7 @@ func (a *App) handleOfficeAction(w http.ResponseWriter, r *http.Request, u User,
 		rClass := strings.TrimSpace(r.FormValue("routine_class"))
 		validClass := rClass == "All"
 
-		for _, c := range []string{"1", "2", "3", "4", "5", "6", "7", "8", "9", "10"} {
+		for _, c := range []string{"6", "7", "8", "9", "10"} {
 			if rClass == c {
 				validClass = true
 			}
@@ -1129,8 +1187,8 @@ func (a *App) handleOfficeAction(w http.ResponseWriter, r *http.Request, u User,
 				default:
 					a.contacts[idx].EmailStatus = "Sending…"
 					_ = a.saveContacts()
-					subj := "Re: " + target.Subject + " — S. M. Pilot Model School"
-					body := "Dear " + target.SenderName + ",\n\n" + replyText + "\n\nRegards,\nOffice of the Headmaster\nS. M. Pilot Model School"
+					subj := "Re: " + target.Subject + " — Bancharampur Govt. SM Pilot Model High School"
+					body := "Dear " + target.SenderName + ",\n\n" + replyText + "\n\nRegards,\nOffice of the Headmaster\nBancharampur Govt. SM Pilot Model High School"
 					go func(id, to, s, b string) {
 						status := emailStatusText(a.sendSchoolEmail(to, s, b), time.Now())
 						a.mu.Lock()

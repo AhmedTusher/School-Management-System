@@ -1,5 +1,5 @@
 /* ==========================================================================
-   S. M. Pilot Model School - Admin & Teacher Console Stylesheet
+   Bancharampur Govt. SM Pilot Model High School - Admin & Teacher Console Stylesheet
    ========================================================================== */
 
 /* ----------------------------------------------------------------
@@ -381,6 +381,28 @@
 
 .student-db-wrap {
   overflow-x: auto;
+}
+
+/* The source table remains available to the roster filters and CSV export. */
+#studentDbTable { display: none; }
+.student-class-roster { display: grid; gap: 18px; }
+.student-class-group { overflow: hidden; border: 1px solid #dce4ee; border-radius: 14px; background: #fff; }
+.student-class-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; background: #f3f7fc; border-bottom: 1px solid #dce4ee; }
+.student-class-heading h3 { margin: 0; color: #142747; font-size: 1.08rem; }
+.student-class-heading span { color: #64748b; font-size: .88rem; }
+.student-class-table { width: 100%; border-collapse: collapse; font-size: .94rem; }
+.student-class-table th, .student-class-table td { padding: 11px 16px; text-align: left; border-bottom: 1px solid #edf1f6; }
+.student-class-table th { color: #64748b; background: #fff; font-size: .76rem; letter-spacing: .05em; text-transform: uppercase; }
+.student-class-table tr:last-child td { border-bottom: 0; }
+.student-class-table tbody tr:hover { background: #f8fafc; }
+.student-class-table .student-roster-id { width: 1%; white-space: nowrap; color: #334155; font-family: ui-monospace, Menlo, Consolas, monospace; }
+.student-class-table .student-roster-name { font-weight: 650; color: #172b4d; }
+.student-class-table .student-roster-name small { display: block; margin-top: 3px; color: #738197; font-size: .78rem; font-weight: 400; }
+.student-class-table a { color: #155eef; font-weight: 650; text-decoration: none; white-space: nowrap; }
+.student-class-table a:hover { text-decoration: underline; }
+@media (max-width: 560px) {
+  .student-class-table th, .student-class-table td { padding: 10px 9px; }
+  .student-class-table .student-roster-name small { max-width: 34vw; overflow-wrap: anywhere; }
 }
 
 .student-db-table {

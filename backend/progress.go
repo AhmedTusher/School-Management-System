@@ -135,14 +135,14 @@ func teacherHasClass(u User, class string) bool {
 	return false
 }
 
-// teacherClassList returns a teacher's assigned classes (1-10), sorted and without duplicates.
+// teacherClassList returns a teacher's assigned classes (6-10), sorted and without duplicates.
 // Both Student Progress and Class Attendance use it, so a teacher sees the same classes in each.
 func teacherClassList(teacher User) []string {
 	var classes []string
 	seen := map[string]bool{}
 	for _, c := range teacher.TeacherClasses {
 		c = strings.TrimSpace(c)
-		if n, err := strconv.Atoi(c); err == nil && n >= 1 && n <= 10 && !seen[c] {
+		if n, err := strconv.Atoi(c); err == nil && n >= 6 && n <= 10 && !seen[c] {
 			seen[c] = true
 			classes = append(classes, c)
 		}
@@ -171,12 +171,12 @@ func progressRoster(teacher User, students []User) ([]string, []ProgressStudent)
 	return classes, out
 }
 
-// parseTeacherClasses turns "9, 10" into ["9" "10"], keeping only classes 1-10.
+// parseTeacherClasses turns "9, 10" into ["9" "10"], keeping only classes 6-10.
 func parseTeacherClasses(raw string) []string {
 	var out []string
 	seen := map[string]bool{}
 	for _, part := range strings.FieldsFunc(raw, func(r rune) bool { return r == ',' || r == ';' || r == ' ' }) {
-		if n, err := strconv.Atoi(part); err == nil && n >= 1 && n <= 10 {
+		if n, err := strconv.Atoi(part); err == nil && n >= 6 && n <= 10 {
 			c := strconv.Itoa(n)
 			if !seen[c] {
 				seen[c] = true

@@ -1,6 +1,6 @@
-# School Management System — S. M. Pilot Model School
+# School Management System — Bancharampur Govt. SM Pilot Model High School
 
-Bilingual (**English / বাংলা**) school website and four-role web portal for **S. M. Pilot Model School** (Bancharampur, Brahmanbaria, Bangladesh), built with a Go standard-library HTTP backend (`net/http`, `html/template`) and vanilla HTML/CSS/JavaScript frontend.
+Bilingual (**English / বাংলা**) school website and four-role web portal for **Bancharampur Govt. SM Pilot Model High School** (Bancharampur, Brahmanbaria, Bangladesh), built with a Go standard-library HTTP backend (`net/http`, `html/template`) and vanilla HTML/CSS/JavaScript frontend.
 
 ---
 

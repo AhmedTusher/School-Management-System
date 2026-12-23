@@ -46,7 +46,7 @@ func (a *App) serveAdmin(w http.ResponseWriter, r *http.Request, id string, u Us
 	} else {
 		switch tab {
 		case "students", "student", "notices", "admissions", "results":
-		case "teachers", "gallery", "achievements", "about", "contact":
+		case "teachers", "gallery", "achievements", "about", "contact", "office-staff":
 		case "admins":
 			if !v.IsSuperAdmin {
 				tab = ""

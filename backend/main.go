@@ -38,6 +38,7 @@ type App struct {
 	mu            sync.Mutex
 	users         map[string]User
 	teachers      []Teacher
+	officeStaff   []OfficeStaff
 	notices       []NoticeRecord
 	gallery       []GalleryItem
 	seats         SeatConfig
@@ -99,6 +100,9 @@ func newApp(file string) (*App, error) {
 		return nil, err
 	}
 	if err := a.loadTeachers(); err != nil {
+		return nil, err
+	}
+	if err := a.loadOfficeStaff(); err != nil {
 		return nil, err
 	}
 	if err := a.loadNotices(); err != nil {

@@ -28,7 +28,7 @@
               <label for="teacher_subject" data-bn="বিষয়">Subject</label><input id="teacher_subject"
                 name="teacher_subject" maxlength="80" placeholder="e.g. Mathematics, English, Science" required>
               <label for="teacher_classes">Assigned classes (for Student Progress)</label><input id="teacher_classes"
-                name="teacher_classes" maxlength="40" placeholder="e.g. 9, 10">
+                name="teacher_classes" maxlength="40" placeholder="e.g. 6, 7, 8, 9, 10">
               <label for="teacher_qualification" data-bn="শিক্ষাগত যোগ্যতা">Qualification</label><input
                 id="teacher_qualification" name="teacher_qualification" maxlength="100" placeholder="e.g. M.Sc., B.Ed."
                 required>
@@ -91,7 +91,7 @@
                       <label data-bn="বিষয়">Subject</label><input name="teacher_subject" value="{{.Subject}}"
                         maxlength="80" required>
                       <label>Assigned classes</label><input name="teacher_classes"
-                        value="{{index $.TeacherClassesByEmail .Email}}" maxlength="40" placeholder="e.g. 9, 10">
+                        value="{{index $.TeacherClassesByEmail .Email}}" maxlength="40" placeholder="e.g. 6, 7, 8, 9, 10">
                       <label data-bn="যোগ্যতা">Qualification</label><input name="teacher_qualification"
                         value="{{.Qualification}}" maxlength="100" required>
                       <label data-bn="ইমেইল">Email</label><input name="teacher_email" type="email" value="{{.Email}}"
@@ -213,6 +213,41 @@
           </section>
         </div>
         {{end}}
+        {{if eq .Tab "office-staff"}}
+        <div class="section-divider-title">
+          <div><span class="eyebrow">School Office</span><h2>Manage Office Staff</h2></div>
+          <a class="external-page-link" href="/office-staff.html" target="_blank">View public Office Staff page ↗</a>
+        </div>
+        <div class="admin-layout">
+          <section class="portal-card">
+            <h2>Add an office staff member</h2>
+            <p class="card-desc">Add their name, public phone number, and photo.</p>
+            <form action="/admin?tab=office-staff" method="post" enctype="multipart/form-data">
+              <input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="action" value="office-staff-add">
+              <label for="staff_name">Name</label><input id="staff_name" name="staff_name" maxlength="100" required>
+              <label for="staff_phone">Phone number</label><input id="staff_phone" name="staff_phone" type="tel" maxlength="25" placeholder="e.g. 017XXXXXXXX" required>
+              <label for="staff_photo">Photo (JPEG, PNG or WebP; up to 5 MB)</label><input id="staff_photo" name="staff_photo" type="file" accept="image/jpeg,image/png,image/webp" required>
+              <button class="portal-button">Add staff member</button>
+            </form>
+          </section>
+          <section class="portal-card">
+            <h2>Office staff ({{len .OfficeStaff}})</h2>
+            {{if .OfficeStaff}}<div class="account-list">
+              {{range .OfficeStaff}}<article class="account-row">
+                <div class="row-header"><div style="display:flex;align-items:center;gap:14px">
+                  <img src="/{{.Photo}}" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:12px">
+                  <div><h3>{{.Name}}</h3><p class="account-email">{{.Phone}}</p></div>
+                </div></div>
+                <div class="row-actions"><a class="secondary-button" href="tel:{{.Phone}}">Call</a>
+                  <form action="/admin?tab=office-staff" method="post" onsubmit="return confirm('Delete {{.Name}} from the Office Staff page?');">
+                    <input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="action" value="office-staff-delete"><input type="hidden" name="staff_id" value="{{.ID}}"><button class="danger-button">Delete</button>
+                  </form>
+                </div>
+              </article>{{end}}
+            </div>{{else}}<p class="empty-state">No office staff have been added yet.</p>{{end}}
+          </section>
+        </div>
+        {{end}}
         {{/* TAB: Gallery - upload or remove photos shown on gallery.html. */}}
         {{if eq .Tab "gallery"}}
         <div class="section-divider-title">
@@ -286,20 +321,12 @@
 
         <section class="portal-card" style="margin-bottom:24px">
           <h2 data-bn="শ্রেণিভিত্তিক শূন্য আসন">Available Seats by Class</h2>
-          <p class="card-desc">Update the number of open seats for each class. Setting a class to 0 closes online
+          <p class="card-desc">Update the number of open seats for Classes 6–10. Setting a class to 0 closes online
             applications for that class immediately.</p>
           <form action="/admin?tab=admissions" method="post" class="profile-form">
             <input type="hidden" name="csrf" value="{{.CSRF}}">
             <input type="hidden" name="action" value="seats-update">
             <div class="form-grid" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr))">
-              <div><label for="s_2">Class 2</label><input id="s_2" name="seat_2" type="number" min="0" max="500"
-                  value="{{index .Seats.Classes "2"}}" required></div>
-              <div><label for="s_3">Class 3</label><input id="s_3" name="seat_3" type="number" min="0" max="500"
-                  value="{{index .Seats.Classes "3"}}" required></div>
-              <div><label for="s_4">Class 4</label><input id="s_4" name="seat_4" type="number" min="0" max="500"
-                  value="{{index .Seats.Classes "4"}}" required></div>
-              <div><label for="s_5">Class 5</label><input id="s_5" name="seat_5" type="number" min="0" max="500"
-                  value="{{index .Seats.Classes "5"}}" required></div>
               <div><label for="s_6">Class 6</label><input id="s_6" name="seat_6" type="number" min="0" max="500"
                   value="{{index .Seats.Classes "6"}}" required></div>
               <div><label for="s_7">Class 7</label><input id="s_7" name="seat_7" type="number" min="0" max="500"
