@@ -17,10 +17,6 @@ const CLASS_9_GROUP_SEATS = {
 };
 
 const CLASS_SEAT_AVAILABILITY = {
-  2: 18,
-  3: 12,
-  4: 0,
-  5: 9,
   6: 40,
   7: 15,
   8: 0,
@@ -55,7 +51,8 @@ function canStartApplication(value, group = "") {
 
   return rules.valid &&
     Number(value) !== 10 &&
-    (Number(value) === 1 || Number.isInteger(CLASS_SEAT_AVAILABILITY[Number(value)]) && CLASS_SEAT_AVAILABILITY[Number(value)] > 0);
+    Number.isInteger(CLASS_SEAT_AVAILABILITY[Number(value)]) &&
+    CLASS_SEAT_AVAILABILITY[Number(value)] > 0;
 }
 
 /*
@@ -68,15 +65,13 @@ function getAdmissionRequirements(value) {
 
   return {
     valid,
-    needsAcademicCertificate: valid && classNumber >= 2 && classNumber <= 9,
-    needsExam: valid && classNumber >= 2 && classNumber <= 9,
+    needsAcademicCertificate: valid && classNumber >= 6 && classNumber <= 9,
+    needsExam: valid && classNumber >= 6 && classNumber <= 9,
     selection: !valid
       ? null
-      : classNumber === 1
-        ? 'lottery'
-        : classNumber <= 9
-          ? 'written-exam'
-          : 'school-notice'
+      : classNumber <= 9
+        ? 'written-exam'
+        : 'school-notice'
   };
 }
 
@@ -353,15 +348,13 @@ function getAdmissionRequirements(value) {
 
     status.textContent = !rules.valid
       ? translate('Choose a class to continue.', 'এগিয়ে যেতে শ্রেণি নির্বাচন করুন।')
-      : Number(classSelect.value) === 1
-        ? translate('Class 1: continue to the lottery application form.', '১ম শ্রেণি: লটারির আবেদন পূরণ করুন।')
-        : Number.isInteger(availability) && availability > 0
-          ? Number(classSelect.value) === 10
-            ? translate(`${availability} seats available. Contact the school office for Class 10 admission; no online application is offered.`, `${availability}টি আসন খালি আছে। ১০ম শ্রেণিতে ভর্তির জন্য স্কুল অফিসে যোগাযোগ করুন; অনলাইন আবেদন নেই।`)
-            : translate(`${availability} seats available — you may continue.`, `${availability}টি আসন খালি আছে — আবেদন পূরণ করতে পারেন।`)
-          : availability === 0
-            ? translate('No seats available in this class. Applications cannot proceed.', 'এই শ্রেণিতে খালি আসন নেই। আবেদন করা যাবে না।')
-            : translate('Seat availability is not confirmed. Contact the school office before applying.', 'খালি আসন নিশ্চিত করা হয়নি। আবেদনের আগে স্কুল অফিসে যোগাযোগ করুন।');
+      : Number.isInteger(availability) && availability > 0
+        ? Number(classSelect.value) === 10
+          ? translate(`${availability} seats available. Contact the school office for Class 10 admission; no online application is offered.`, `${availability}টি আসন খালি আছে। ১০ম শ্রেণিতে ভর্তির জন্য স্কুল অফিসে যোগাযোগ করুন; অনলাইন আবেদন নেই।`)
+          : translate(`${availability} seats available — you may continue.`, `${availability}টি আসন খালি আছে — আবেদন পূরণ করতে পারেন।`)
+        : availability === 0
+          ? translate('No seats available in this class. Applications cannot proceed.', 'এই শ্রেণিতে খালি আসন নেই। আবেদন করা যাবে না।')
+          : translate('Seat availability is not confirmed. Contact the school office before applying.', 'খালি আসন নিশ্চিত করা হয়নি। আবেদনের আগে স্কুল অফিসে যোগাযোগ করুন।');
 
     if (isClass9) {
       const names = groupNames[groupSelect.value];
@@ -389,14 +382,9 @@ function getAdmissionRequirements(value) {
 
     info.textContent = !rules.valid
       ? translate('Choose a class to see its exam and document requirements.', 'পরীক্ষা ও কাগজপত্রের প্রয়োজনীয়তা দেখতে শ্রেণি নির্বাচন করুন।')
-      : (rules.needsAcademicCertificate
-        ? translate('Transfer certificate and previous academic certificate/report card are required, plus birth certificate, photographs and guardian details.', 'ছাড়পত্র, পূর্ববর্তী শিক্ষাগত সনদ/ফলাফল, জন্ম নিবন্ধন সনদ, ছবি ও অভিভাবকের তথ্য প্রয়োজন।')
-        : translate('No previous academic certificate needed for Class 1. Prepare the birth certificate, photographs and guardian details.', '১ম শ্রেণিতে পূর্ববর্তী শিক্ষাগত সনদ প্রয়োজন নেই। জন্ম নিবন্ধন সনদ, ছবি ও অভিভাবকের তথ্য প্রস্তুত রাখুন।'))
-        + ' ' + (rules.needsExam
-          ? translate('Written admission exam: mandatory for Classes 2–9.', '২য়–৯ম শ্রেণির জন্য লিখিত ভর্তি পরীক্ষা বাধ্যতামূলক।')
-          : rules.selection === 'lottery'
-            ? translate('Selection: digital lottery; no admission exam for Class 1.', 'নির্বাচন: ডিজিটাল লটারি; ১ম শ্রেণিতে ভর্তি পরীক্ষা নেই।')
-            : translate('Class 10: TC/e-TC transfer route, subject to a vacant seat, both schools’ approval and board permission.', '১০ম শ্রেণি: টিসি/ই-টিসির মাধ্যমে বদলি; খালি আসন, উভয় স্কুলের অনুমোদন ও বোর্ডের অনুমতি সাপেক্ষে।'));
+      : rules.needsExam
+        ? translate('Transfer certificate and previous academic certificate/report card are required, plus birth certificate, photographs and guardian details. Written admission exam: mandatory for Classes 6–9.', 'ছাড়পত্র, পূর্ববর্তী শিক্ষাগত সনদ/ফলাফল, জন্ম নিবন্ধন সনদ, ছবি ও অভিভাবকের তথ্য প্রয়োজন। ৬ষ্ঠ–৯ম শ্রেণির জন্য লিখিত ভর্তি পরীক্ষা বাধ্যতামূলক।')
+        : translate('Class 10: TC/e-TC transfer route, subject to a vacant seat, both schools’ approval and board permission.', '১০ম শ্রেণি: টিসি/ই-টিসির মাধ্যমে বদলি; খালি আসন, উভয় স্কুলের অনুমোদন ও বোর্ডের অনুমতি সাপেক্ষে।');
   }
 
   classSelect.addEventListener('change', updateClassRequirements);

@@ -46,7 +46,7 @@ backend/
   gallery.go                    Gallery & achievement photo/PDF upload helpers
   notices_db.go                 Notice repository & default notices
   progress.go                   Student academic trend & class average calculations
-  subjects.go                   NCTB Class 1-10 & Class 9-10 group subject mapping
+  subjects.go                   NCTB Class 6-10 & Class 9-10 group subject mapping
   teachers.go                   Teacher records & default faculty list
   main_test.go                  HTTP auth, role boundary, admin tab, and cloud readiness tests
   progress_test.go              Teacher Student Progress & calculation unit tests

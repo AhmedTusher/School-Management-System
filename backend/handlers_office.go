@@ -593,8 +593,8 @@ func (a *App) handleOfficeAction(w http.ResponseWriter, r *http.Request, u User,
 	// ----------------------------------------------------------------
 	if action == "seats-update" {
 
-		// update seat counts for classes 2-8 and 10
-		for _, cls := range []string{"2", "3", "4", "5", "6", "7", "8", "10"} {
+		// update seat counts for classes 6-8 and 10
+		for _, cls := range []string{"6", "7", "8", "10"} {
 			if n, err := strconv.Atoi(strings.TrimSpace(r.FormValue("seat_" + cls))); err == nil && n >= 0 && n <= 500 {
 				a.seats.Classes[cls] = n
 			}

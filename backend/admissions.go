@@ -499,6 +499,10 @@ func ensureSeatDefaults(s *SeatConfig) {
 		s.Dates["classes"] = "01 Jan 2027"
 	}
 
+	for _, oldCls := range []string{"1", "2", "3", "4", "5"} {
+		delete(s.Classes, oldCls)
+	}
+
 	if s.Files == nil {
 		s.Files = map[string]string{}
 	}
@@ -553,10 +557,6 @@ func defaultSeats() SeatConfig {
 
 	s := SeatConfig{
 		Classes: map[string]int{
-			"2":  18,
-			"3":  12,
-			"4":  0,
-			"5":  9,
 			"6":  40,
 			"7":  15,
 			"8":  0,

@@ -92,7 +92,7 @@ func TestAdminCreationResetAndOrigins(t *testing.T) {
 	a.users["office@example.com"] = User{Email: "office@example.com", Role: "admin"}
 	a.sessions["admin-session"] = Session{"office@example.com", "csrf", time.Now().Add(time.Hour)}
 	c := &http.Cookie{Name: "school_session", Value: "admin-session"}
-	form := url.Values{"csrf": {"csrf"}, "action": {"create"}, "email": {"pupil@example.com"}, "name": {"Pupil"}, "student_id": {"1001"}, "class": {"1"}}
+	form := url.Values{"csrf": {"csrf"}, "action": {"create"}, "email": {"pupil@example.com"}, "name": {"Pupil"}, "student_id": {"6001"}, "class": {"6"}}
 	w := request(a, "POST", "/admin", form, c)
 	if w.Code != 303 || w.Header().Get("Location") != "/admin" {
 		t.Fatalf("expected 303 redirect to /admin, got %d", w.Code)
@@ -370,7 +370,7 @@ func TestAttendancePageAccess(t *testing.T) {
 	if w := request(a, "GET", "/student/attendance", nil, nil); w.Header().Get("Location") != "/login" {
 		t.Fatal("attendance accessible anonymously")
 	}
-	a.users["pupil@example.com"] = User{Email: "pupil@example.com", Name: "Own Student", Class: "2", Role: "student", MustChange: true}
+	a.users["pupil@example.com"] = User{Email: "pupil@example.com", Name: "Own Student", Class: "7", Role: "student", MustChange: true}
 	a.sessions["pupil"] = Session{"pupil@example.com", "csrf", time.Now().Add(time.Hour)}
 	c := &http.Cookie{Name: "school_session", Value: "pupil"}
 	if w := request(a, "GET", "/student/attendance", nil, c); w.Header().Get("Location") != "/change-password" {
