@@ -144,8 +144,15 @@ func attendanceCalendarJSON(records []AttendanceRecord, subjects []Subject, now 
 		Subjects:     make([]string, 0, len(subjects)),
 		DefaultMonth: now.Format("2006-01"),
 	}
+	var latestDate time.Time
 	for _, record := range records {
 		data.Records = append(data.Records, attendanceItem{record.Date, record.Subject, record.Status})
+		if date, err := time.Parse("2006-01-02", record.Date); err == nil && date.After(latestDate) {
+			latestDate = date
+		}
+	}
+	if !latestDate.IsZero() {
+		data.DefaultMonth = latestDate.Format("2006-01")
 	}
 	for _, subject := range subjects {
 		data.Subjects = append(data.Subjects, subject.Name)
@@ -455,7 +462,7 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	v := View{User: u, CSRF: s.CSRF, Subjects: subjectsFor(u), Attendance: u.Attendance}
-	if (r.URL.Path == "/student" || r.URL.Path == "/student/attendance") && u.Role == "student" && len(u.Attendance) == 0 {
+	if os.Getenv("SEED_DEMO") == "true" && (r.URL.Path == "/student" || r.URL.Path == "/student/attendance") && u.Role == "student" && len(u.Attendance) == 0 {
 		v.Attendance = sampleAttendance(v.Subjects)
 		v.DemoAttendance = true
 	}

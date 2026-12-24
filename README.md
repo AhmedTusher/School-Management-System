@@ -24,7 +24,7 @@ Bilingual (**English / বাংলা**) school website and four-role web porta
 - **School Admin (`admin`):**
   - Manage student database, detailed bilingual profiles, profile correction requests, exam marks, and Class Result Sheet / Report Card PDFs.
   - Manage Home statistics, **About Page** UNO/Head Teacher portraits & extra quotes, **Contact Page** details & visitor message replies, Faculty accounts, Notices, Gallery photos, Achievements, Class Routine & Academic Calendar PDFs, and **Admissions** (class seats, milestone dates, policy/form PDFs, and approving/rejecting applications with automatic SMTP guardian email & SMS notification).
-- **Teacher (`teacher`):** Subject-scoped **Attendance Roll** marking and a read-only **Student Progress** analytics dashboard (`GET /api/teacher/students/...` with Chart.js multi-exam performance and class-average trends; mark modification is blocked with `403`).
+- **Teacher (`teacher`):** Subject-scoped **Attendance Roll** marking and **Enter Results** for assigned classes, plus a read-only **Student Progress** analytics dashboard (`GET /api/teacher/students/...` with Chart.js multi-exam performance and class-average trends; progress data is read-only).
 - **Student (`student`):** Read-only bilingual profile (`NameBangla`, `RollNo`, `Section`, masked guardian phone & birth registration), profile correction requests, exam results & downloadable Class Result Sheet / Report Card PDFs, Class Routine & Academic Calendar PDFs, and **Subject Attendance** breakdown (`/student/attendance`).
 
 ---
@@ -117,6 +117,8 @@ go test -v ./...
 | `SUPERADMIN_EMAIL` / `SUPERADMIN_PASSWORD` / `SUPERADMIN_NAME` | Bootstrap Super Admin account at startup |
 | `COOKIE_SECURE` | Set to `true` behind HTTPS reverse proxies |
 | `SMTP_HOST` / `SMTP_PORT` / `SMTP_USER` / `SMTP_PASS` | Optional SMTP credentials for guardian admission & contact reply emails (or `data/smtp.json` locally) |
+
+The running server stores accounts and school records in JSON files under `backend/data/` (or beside the path set by `DATA_FILE`). The SQL schemas and repository helpers are not connected to the running server.
 
 ### Demo Accounts (when `SEED_DEMO=true`)
 - **School Admin:** `admin@smpilot.edu.bd` / `AdminPass123` (`/admin/login`)

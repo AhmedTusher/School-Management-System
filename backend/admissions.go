@@ -181,9 +181,9 @@ func ensureLeadershipDefaults(st *SchoolStats) {
 func defaultStats() SchoolStats {
 
 	st := SchoolStats{
-		TotalStudents: 1850,
-		TotalTeachers: 85,
-		TotalStaff:    42,
+		TotalStudents: 0,
+		TotalTeachers: 0,
+		TotalStaff:    0,
 		Established:   1948,
 	}
 

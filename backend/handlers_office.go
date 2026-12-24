@@ -864,26 +864,7 @@ func (a *App) handleOfficeAction(w http.ResponseWriter, r *http.Request, u User,
 	// Home stats & About page leadership quotes
 	// ----------------------------------------------------------------
 	if action == "stats-update" {
-
-		// update "School at a glance" counters on home.html
-		students, sErr := strconv.Atoi(strings.TrimSpace(r.FormValue("total_students")))
-		teachers, tErr := strconv.Atoi(strings.TrimSpace(r.FormValue("total_teachers")))
-		staff, stErr := strconv.Atoi(strings.TrimSpace(r.FormValue("total_staff")))
-
-		if sErr != nil || tErr != nil || stErr != nil || students < 0 || students > 50000 || teachers < 0 || teachers > 5000 || staff < 0 || staff > 5000 {
-			v.Error = "Enter valid numbers for total students, teachers and staff."
-		} else {
-			a.stats.TotalStudents = students
-			a.stats.TotalTeachers = teachers
-			a.stats.TotalStaff = staff
-
-			if err := a.saveStats(); err != nil {
-				v.Error = "Unable to save home page statistics."
-			} else {
-				v.Success = "Home page statistics updated."
-			}
-		}
-
+		v.Error = "Homepage counts update automatically from student, teacher and office staff entries."
 		return true, false
 
 	} else if action == "leadership-update" {

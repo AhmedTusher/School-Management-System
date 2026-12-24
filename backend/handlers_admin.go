@@ -74,8 +74,8 @@ func (a *App) serveAdmin(w http.ResponseWriter, r *http.Request, id string, u Us
 		email := strings.ToLower(strings.TrimSpace(r.FormValue("email")))
 		student, exists := a.users[email]
 		action := r.FormValue("action")
-		// Role boundary check: Teachers may ONLY take attendance. They can never enter or
-		// publish marks - only school admins publish results (403 for every other action).
+		// Teachers may save attendance and subject results for their assigned classes.
+		// Every other office action remains restricted to school administrators.
 		if v.IsTeacher && action != "class-attendance-save" && action != "teacher-results-save" {
 			if strings.Contains(action, "marks") || strings.Contains(action, "result") {
 				http.Error(w, "Teacher result action is not allowed.", 403)
@@ -531,6 +531,7 @@ func (a *App) serveAdmin(w http.ResponseWriter, r *http.Request, id string, u Us
 				v.Error = "Select a valid class, date and your assigned subject."
 			} else {
 				marked := 0
+				originals := make(map[string]User)
 				for k, acc := range a.users {
 					if acc.Role != "student" || acc.Class != rClass {
 						continue
@@ -539,6 +540,7 @@ func (a *App) serveAdmin(w http.ResponseWriter, r *http.Request, id string, u Us
 					if st != "present" && st != "absent" {
 						continue
 					}
+					originals[k] = acc
 					rec := AttendanceRecord{Date: rDate, Subject: rSubj, Status: st}
 					replaced := false
 					for i := range acc.Attendance {
@@ -557,6 +559,9 @@ func (a *App) serveAdmin(w http.ResponseWriter, r *http.Request, id string, u Us
 				if marked == 0 {
 					v.Error = "No students found in Class " + rClass + " to mark."
 				} else if err := a.save(); err != nil {
+					for studentEmail, original := range originals {
+						a.users[studentEmail] = original
+					}
 					v.Error = "Unable to save class attendance."
 				} else {
 					v.Success = "Attendance saved for " + strconv.Itoa(marked) + " student(s) in Class " + rClass + " (" + rSubj + ", " + rDate + ")."

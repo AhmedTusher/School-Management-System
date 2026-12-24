@@ -520,6 +520,40 @@ body.student-dashboard .portal-main{max-width:1440px;padding:0 0 40px;margin:0 a
 .sp-stat strong{font-size:1.2rem;color:#0f172a}
 
 /* Attendance calendar */
+.sp-att-calendar{overflow:hidden}
+.att-controls{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;margin:20px 0 14px}
+.att-field{display:flex;flex-direction:column;gap:6px;min-width:220px}
+.att-field label{font-size:.78rem;font-weight:800;color:#475569}
+.att-field select,.att-field input{min-height:42px;padding:8px 12px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;color:#0f172a;font:inherit}
+.att-field select:focus-visible,.att-field input:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
+.att-month-nav{display:flex;align-items:center;gap:8px}
+.att-month-nav input{min-width:160px}
+.att-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
+.att-sum-chip{display:flex;flex-direction:column;gap:3px;padding:12px 14px;border:1px solid #e2e8f0;border-radius:12px;background:#f8fafc}
+.att-sum-chip span{font-size:.72rem;font-weight:700;color:#64748b}
+.att-sum-chip strong{font-size:1.15rem;color:#0f172a;font-variant-numeric:tabular-nums}
+.att-sum-green strong{color:#047857}.att-sum-red strong{color:#b91c1c}.att-sum-blue strong{color:#1d4ed8}
+.att-cal-title{margin:18px 0 10px;text-align:center;font-size:1.08rem;font-weight:800;color:#0f172a}
+.att-cal-weekdays,.att-cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.att-cal-weekdays{margin-bottom:6px}
+.att-cal-weekdays span{text-align:center;padding:6px 2px;font-size:.72rem;font-weight:800;color:#64748b}
+.att-cal-weekdays .wk-off{color:#94a3b8}
+.att-cal-day{display:flex;min-height:66px;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:1px solid #e2e8f0;border-radius:10px;background:#fff;color:#334155}
+.att-cal-day.is-empty{visibility:hidden;border:0}
+.att-cal-day.is-present{border-color:#86efac;background:#f0fdf4;color:#166534}
+.att-cal-day.is-absent{border-color:#fca5a5;background:#fef2f2;color:#991b1b}
+.att-cal-day.is-mixed{border-color:#fcd34d;background:#fffbeb;color:#92400e}
+.att-cal-day.is-weekend{background:#f8fafc;color:#94a3b8}
+.att-day-num{font-weight:800;font-variant-numeric:tabular-nums}
+.att-day-badge{font-size:.65rem;font-weight:700;line-height:1.2}
+.att-legend{display:flex;gap:8px 18px;flex-wrap:wrap;margin:14px 0 4px;color:#475569;font-size:.76rem}
+.att-legend span{display:inline-flex;align-items:center;gap:6px}
+.att-legend i{width:10px;height:10px;border-radius:3px;background:#e2e8f0}
+.att-legend .lg-present{background:#22c55e}.att-legend .lg-absent{background:#ef4444}.att-legend .lg-mixed{background:#f59e0b}
+.att-overall-chip{display:flex;align-items:center;gap:7px;padding:9px 12px;border:1px solid #dbeafe;border-radius:10px;background:#eff6ff;color:#334155;font-size:.82rem}
+.att-overall-chip strong{color:#1d4ed8;font-size:1rem}
+@media(max-width:700px){.att-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.att-field{flex:1 1 180px;min-width:min(180px,100%)}.att-cal-day{min-height:54px}.att-day-badge{font-size:.58rem}}
+@media(max-width:420px){.att-cal-weekdays,.att-cal-grid{gap:3px}.att-cal-day{min-height:46px;border-radius:7px}.att-day-badge{font-size:.52rem}.att-cal-weekdays span{font-size:.65rem}}
 .sp-calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:14px}
 .sp-cal-head{font-size:.74rem;font-weight:800;color:#64748b;text-align:center;padding:4px 0}
 .sp-cal-day{width:100%;height:56px;border:1px solid transparent;border-radius:10px;font:inherit;font-weight:700;font-size:.9rem;cursor:pointer;color:#0f172a}
