@@ -14,7 +14,7 @@ import (
 
 // Student IDs look like 2026-09-001: admission year, two-digit class, serial.
 // Students admitted to the same class in the same year share the same prefix.
-var studentIDPattern = regexp.MustCompile(`^\d{4}-(0[1-9]|10)-\d{3,}$`)
+var studentIDPattern = regexp.MustCompile(`^\d{4}-(0[6-9]|10)-\d{3,}$`)
 
 // nextStudentID returns the next free ID for a class and year.
 // The caller must hold a.mu (or be running before the server starts).

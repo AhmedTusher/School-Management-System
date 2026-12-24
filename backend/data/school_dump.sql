@@ -1,4 +1,4 @@
--- Auto-generated SQL snapshot for S. M. Pilot Model School
+-- Auto-generated SQL snapshot for Bancharampur Govt. SM Pilot Model High School
 BEGIN TRANSACTION;
 
 INSERT INTO users (email, name, student_id, class, student_grp, role, salt, password_hash, must_change) VALUES ('ali@smpilot.edu.bd', 'Muhammad ali', '', '', '', 'teacher', '78dbf140b98c5aab3dfc8db2dabd5acc1a50081e99e001033e86863d7146fb59', '78182accffb9023d671b9561f1c81701059f9f9fdced8a261806b2714ae7a835', FALSE) ON CONFLICT (email) DO UPDATE SET name=EXCLUDED.name, student_grp=EXCLUDED.student_grp, role=EXCLUDED.role, salt=EXCLUDED.salt, password_hash=EXCLUDED.password_hash, must_change=EXCLUDED.must_change;

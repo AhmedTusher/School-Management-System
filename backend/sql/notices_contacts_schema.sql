@@ -45,7 +45,7 @@ CREATE TABLE IF NOT EXISTS contact_messages (
 -- Seed Data for School Notice Board
 INSERT INTO notices (id, title, category, publish_date, summary, attachment, is_pinned) VALUES
     ('nt-1', 'Class 6 to 9 Admission Open for 2027 Session', 'admission', '2026-11-01', 'Online and offline admission forms are now available for Classes 6 through 9. Review the admission policy and submit applications before the deadline.', 'downloads/admission-policy-2027.pdf', TRUE),
-    ('nt-2', 'Annual Examination Routine Published', 'exam', '2026-10-25', 'The schedule for the upcoming Annual Examinations for Classes 1 to 10 has been published by the academic office.', '', TRUE),
+    ('nt-2', 'Annual Examination Routine Published', 'exam', '2026-10-25', 'The schedule for the upcoming Annual Examinations for Classes 6 to 10 has been published by the academic office.', '', TRUE),
     ('nt-3', 'Inter-House Sports & Cultural Week', 'event', '2026-10-18', 'Students interested in athletics, debate, and cultural competitions should register their names with their respective class teachers.', '', FALSE),
     ('nt-4', 'Science Fair Project Submission', 'academic', '2026-10-10', 'Class 8, 9, and 10 Science group students are invited to submit project proposals for the District Science & Technology Fair.', '', FALSE)
 ON CONFLICT (id) DO NOTHING;

@@ -369,7 +369,7 @@ func TestStudentForgotPasswordNotifiesOffice(t *testing.T) {
 	admin := &http.Cookie{Name: "school_session", Value: "adm"}
 
 	// Same answer for a real student (found by ID without dashes) and an unknown one.
-	for _, login := range []string{"202609001", "2099-01-999"} {
+	for _, login := range []string{"202609001", "2099-06-999"} {
 		w := request(a, "POST", "/forgot-password?who=student", url.Values{"who": {"student"}, "login": {login}}, nil)
 		if w.Code != 303 || w.Header().Get("Location") != "/forgot-password?who=student&sent=1" {
 			t.Fatalf("%s: expected redirect to the thank-you page, got %d %q", login, w.Code, w.Header().Get("Location"))

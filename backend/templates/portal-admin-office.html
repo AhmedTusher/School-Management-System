@@ -473,8 +473,8 @@
                     target="_blank" style="text-decoration:none">📄 Transfer Certificate (TC) ↗</a>{{end}}
                   {{if .AcademicCertificate}}<a class="secondary-button" href="/{{.AcademicCertificate}}"
                     target="_blank" style="text-decoration:none">📄 Academic Certificate ↗</a>{{end}}
-                  {{if .GuardianEmail}}<a class="secondary-button" href="mailto:{{.GuardianEmail}}?subject=S.%20M.%20Pilot%20Model%20School%20Admission%20({{.ID}})&amp;body={{if .NotificationText}}{{.NotificationText}}{{else}}Dear%20{{.GuardianName}},%20regarding%20admission%20application%20{{.ID}}%20for%20{{.StudentName}}%20(Class%20{{.Class}}).{{end}}" style="text-decoration:none">✉️ Email Guardian</a>{{end}}
-                  {{if .GuardianPhone}}<a class="secondary-button" href="sms:{{.GuardianPhone}}?body={{if .NotificationText}}{{.NotificationText}}{{else}}S.%20M.%20Pilot%20Model%20School:%20Admission%20application%20{{.ID}}%20for%20{{.StudentName}}%20(Class%20{{.Class}})%20has%20been%20approved.{{end}}" style="text-decoration:none">📱 SMS Guardian</a>{{end}}
+                  {{if .GuardianEmail}}<a class="secondary-button" href="mailto:{{.GuardianEmail}}?subject=Bancharampur%20Govt.%20SM%20Pilot%20Model%20High%20School%20Admission%20({{.ID}})&amp;body={{if .NotificationText}}{{.NotificationText}}{{else}}Dear%20{{.GuardianName}},%20regarding%20admission%20application%20{{.ID}}%20for%20{{.StudentName}}%20(Class%20{{.Class}}).{{end}}" style="text-decoration:none">✉️ Email Guardian</a>{{end}}
+                  {{if .GuardianPhone}}<a class="secondary-button" href="sms:{{.GuardianPhone}}?body={{if .NotificationText}}{{.NotificationText}}{{else}}Bancharampur%20Govt.%20SM%20Pilot%20Model%20High%20School:%20Admission%20application%20{{.ID}}%20for%20{{.StudentName}}%20(Class%20{{.Class}})%20has%20been%20approved.{{end}}" style="text-decoration:none">📱 SMS Guardian</a>{{end}}
                 </div>
                 <div class="admission-action-buttons">
                   <form action="/admin?tab=admissions" method="post"><input type="hidden" name="csrf"

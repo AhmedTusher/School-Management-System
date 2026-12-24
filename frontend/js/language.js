@@ -83,18 +83,17 @@ const SCHOOL_BANGLA = {
   "Attach a recent passport-size photograph": "সাম্প্রতিক পাসপোর্ট আকারের ছবি সংযুক্ত করুন",
   "School admission overview": "স্কুলে ভর্তির সংক্ষিপ্ত তথ্য",
   "Admission overview": "ভর্তির সংক্ষিপ্ত তথ্য",
-  "Admission application — Classes 1–9": "ভর্তির আবেদন — ১ম–৯ম শ্রেণি",
+  "Admission application — Classes 6–9": "ভর্তির আবেদন — ৬ষ্ঠ–৯ম শ্রেণি",
   "Written exams": "লিখিত পরীক্ষা",
   "Age and documents": "বয়স ও কাগজপত্র",
   "No seats": "খালি আসন নেই",
   "Class 10: check vacancies and contact the school office. No online application.": "১০ম শ্রেণি: খালি আসন যাচাই করে স্কুল অফিসে যোগাযোগ করুন। অনলাইন আবেদন নেই।",
-  "Class 1: digital lottery, birth certificate, photograph and guardian details. No previous academic certificate.": "১ম শ্রেণি: ডিজিটাল লটারি, জন্ম নিবন্ধন সনদ, ছবি ও অভিভাবকের তথ্য। পূর্ববর্তী শিক্ষাগত সনদ প্রয়োজন নেই।",
-  "Classes 2–9: subject to vacancies, written admission exam, transfer certificate and previous academic certificate/report card.": "২য়–৯ম শ্রেণি: খালি আসন সাপেক্ষে লিখিত পরীক্ষা, ছাড়পত্র ও পূর্ববর্তী শিক্ষাগত সনদ/ফলাফল প্রয়োজন।",
-  "Classes 2–5: 1 hour, 50 marks (Bangla 15, English 15, Mathematics 20). Classes 6–9: 2 hours, 100 marks (Bangla 30, English 30, Mathematics 40).": "২য়–৫ম শ্রেণি: ১ ঘণ্টা, ৫০ নম্বর (বাংলা ১৫, ইংরেজি ১৫, গণিত ২০)। ৬ষ্ঠ–৯ম শ্রেণি: ২ ঘণ্টা, ১০০ নম্বর (বাংলা ৩০, ইংরেজি ৩০, গণিত ৪০)।",
-  "Follow the supplied 2027 policy and school-confirmed cut-off dates. Class 1 has an age 6+ target within the policy’s 5–7 range. Higher-class ages follow progressively; special-needs provisions apply as specified in the policy.": "সরবরাহকৃত ২০২৭ নীতিমালা ও স্কুলের নির্ধারিত তারিখ অনুসরণ করুন। প্রথম শ্রেণিতে লক্ষ্যমাত্রা বয়স ৬+, নীতিমালার ৫–৭ বছরের সীমার মধ্যে। পরবর্তী শ্রেণির বয়স ক্রমান্বয়ে বাড়বে; বিশেষ চাহিদাসম্পন্ন শিক্ষার্থীদের ক্ষেত্রে নীতিমালার বিধান প্রযোজ্য।",
+  "Classes 6–9: subject to vacancies, written admission exam, transfer certificate and previous academic certificate/report card.": "৬ষ্ঠ–৯ম শ্রেণি: খালি আসন সাপেক্ষে লিখিত পরীক্ষা, ছাড়পত্র ও পূর্ববর্তী শিক্ষাগত সনদ/ফলাফল প্রয়োজন।",
+  "Classes 6–9: 2 hours, 100 marks (Bangla 30, English 30, Mathematics 40).": "৬ষ্ঠ–৯ম শ্রেণি: ২ ঘণ্টা, ১০০ নম্বর (বাংলা ৩০, ইংরেজি ৩০, গণিত ৪০)।",
+  "Follow the supplied 2027 policy and school-confirmed cut-off dates for secondary classes (Classes 6–9); special-needs provisions apply as specified in the policy.": "সরবরাহকৃত ২০২৭ নীতিমালা ও স্কুলের নির্ধারিত তারিখ অনুসরণ করুন (৬ষ্ঠ–৯ম শ্রেণি); বিশেষ চাহিদাসম্পন্ন শিক্ষার্থীদের ক্ষেত্রে নীতিমালার বিধান প্রযোজ্য।",
   "Prepare birth registration evidence, photographs, guardian information and relevant supporting documents. Dates and fees will be announced by the school.": "জন্ম নিবন্ধন সনদ, ছবি, অভিভাবকের তথ্য ও প্রাসঙ্গিক কাগজপত্র প্রস্তুত রাখুন। তারিখ ও ফি স্কুল ঘোষণা করবে।",
-  "Class 1: digital lottery; no previous academic certificate required. Classes 2–9: written exam, transfer certificate and previous academic certificate required. Follow the school’s official submission process.": "১ম শ্রেণি: ডিজিটাল লটারি; পূর্ববর্তী শিক্ষাগত সনদ প্রয়োজন নেই। ২য়–৯ম শ্রেণি: লিখিত পরীক্ষা, ছাড়পত্র ও পূর্ববর্তী শিক্ষাগত সনদ প্রয়োজন। স্কুলের নির্ধারিত আবেদন পদ্ধতি অনুসরণ করুন।",
-  "Classes 2–9: confirm vacancies with the school before applying. Class 10: contact the school office; do not use this application.": "২য়–৯ম শ্রেণি: আবেদনের আগে স্কুলে খালি আসন নিশ্চিত করুন। ১০ম শ্রেণি: স্কুল অফিসে যোগাযোগ করুন; এই আবেদন ব্যবহার করবেন না।",
+  "Classes 6–9: written exam, transfer certificate and previous academic certificate required. Follow the school’s official submission process.": "৬ষ্ঠ–৯ম শ্রেণি: লিখিত পরীক্ষা, ছাড়পত্র ও পূর্ববর্তী শিক্ষাগত সনদ প্রয়োজন। স্কুলের নির্ধারিত আবেদন পদ্ধতি অনুসরণ করুন।",
+  "Classes 6–9: confirm vacancies with the school before applying. Class 10: contact the school office; do not use this application.": "৬ষ্ঠ–৯ম শ্রেণি: আবেদনের আগে স্কুলে খালি আসন নিশ্চিত করুন। ১০ম শ্রেণি: স্কুল অফিসে যোগাযোগ করুন; এই আবেদন ব্যবহার করবেন না।",
   "Enable JavaScript to check seats and open the application form. You can still download the blank form above.": "খালি আসন যাচাই ও আবেদন ফর্ম খুলতে জাভাস্ক্রিপ্ট চালু করুন। উপরের খালি ফর্মটি ডাউনলোড করতে পারেন।"
 };
 (() => {
@@ -104,7 +103,7 @@ const SCHOOL_BANGLA = {
   const translate = text => {
     const key = normalize(text);
     if (SCHOOL_BANGLA[key]) return SCHOOL_BANGLA[key];
-    for (const [en, bn] of [['Admission Process','ভর্তি প্রক্রিয়া'],['Application Form','আবেদন ফর্ম'],['Admission','ভর্তি'],['Gallery','গ্যালারি'],["Teachers' Information",'শিক্ষকদের তথ্য']]) {
+    for (const [en, bn] of [['Admission Process','ভর্তি প্রক্রিয়া'],['Application Form','আবেদন ফর্ম'],['Admission','ভর্তি'],['Gallery','গ্যালারি'],["Teachers' Information",'শিক্ষকদের তথ্য'],['Office Staff','অফিস কর্মচারীবৃন্দ'],['Our Proud Alumni','আমাদের গর্বিত প্রাক্তন শিক্ষার্থী'],['Alumni Registration','প্রাক্তন শিক্ষার্থী নিবন্ধন'],['Login','লগইন']]) {
       if (key === `${en} | Bancharampur Govt. SM Pilot Model High School`) return `${bn} | বাঞ্ছারামপুর সরকারি এস. এম. পাইলট মডেল উচ্চ বিদ্যালয়`;
     }
     return null;

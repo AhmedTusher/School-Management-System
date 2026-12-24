@@ -257,6 +257,10 @@ func (a *App) servePublicAPI(w http.ResponseWriter, r *http.Request) bool {
 			http.Error(w, "Missing required applicant fields", 400)
 			return true
 		}
+		if app.Class != "6" && app.Class != "7" && app.Class != "8" && app.Class != "9" {
+			http.Error(w, "Online admission is only available for Classes 6–9.", 400)
+			return true
+		}
 		a.mu.Lock()
 		app.ID = "APP-" + strings.ToUpper(token()[:8])
 		app.Status = "Pending"
